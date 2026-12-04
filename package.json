@@ -35,6 +35,7 @@
     "typescript": "5.5.3"
   },
   "overrides": {
-    "postcss": "8.5.28"
+    "postcss": "8.5.28",
+    "cross-spawn": "7.1.2"
   }
 }
