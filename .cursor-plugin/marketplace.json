@@ -99,6 +99,7 @@
         "preservation",
         "m68k"
       ],
+      "logo": "plugins/amiga-decoding/assets/logo.svg",
       "category": "developer-tools"
     },
     {

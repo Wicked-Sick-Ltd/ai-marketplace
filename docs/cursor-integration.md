@@ -6,12 +6,12 @@ Official Cursor docs: [Plugins](https://cursor.com/docs/plugins) and [Plugins re
 
 ## What this repo is
 
-`Wicked-Sick-Ltd/ai-marketplace` is a **catalogue repository**. It lists plugins per host (Claude, Codex, Copilot, Gemini, Cursor) and, for Cursor, contains **vendored copies** of `token-usage`, `publicuniverse`, and `amiga-decoding` under `plugins/`. `pr-flow` is pinned to its own repository.
+`Wicked-Sick-Ltd/ai-marketplace` is a **catalogue repository**. It lists plugins per host (Claude, Codex, Copilot, Gemini, Cursor) and, for Cursor, contains **vendored copies** of `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/`. `red-team-review` is the first-party package in `plugins/red-team-review`. `pr-flow` is pinned to its own repository.
 
 For marketplace review, the headline install path is:
 
 1. Import **`Wicked-Sick-Ltd/ai-marketplace`** as a Cursor Team Marketplace.
-2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding** and **obsidian**. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
+2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and **red-team-review**. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
 
 Upstream source code and releases remain in each plugin's own GitHub repository; vendored trees record the exact commit in `plugins/<name>/VENDORED.md`.
 
@@ -50,7 +50,7 @@ Cursor's published team-marketplace importer still resolves `source` as a direct
 ### 3. Install on a developer machine
 
 1. **Cursor Settings → Plugins** → open the Wicked Sick marketplace.
-2. Install **token-usage**, **publicuniverse**, **amiga-decoding** and/or **obsidian**.
+2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and/or **red-team-review**.
 3. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`). The repository root is the Cursor plugin.
 4. Approve bundled MCP servers when Cursor prompts.
 5. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). Cloud Agents do not pick up this install automatically; see the token-usage section below.
@@ -98,7 +98,8 @@ Requires authenticated `gh`, Bash and `jq`. Review comments from Claude, Bugbot,
 - **Purpose:** Evidence-led Amiga ADF extraction and decompilation to exhaustion, with separate disk, content and semantic coverage. Skill: `amiga-adf-decompile`. Instructions only.
 - **Vendored path:** `plugins/amiga-decoding/`
 - **Manifest:** `plugins/amiga-decoding/.cursor-plugin/plugin.json` (version 1.0.0)
-- **Provenance:** `plugins/amiga-decoding/VENDORED.md` (`5ba30a22df385e75135101e3f886471ee0e9ee9d`). Claude, Codex, Copilot and Gemini install this same directory. No icon.
+- **Provenance:** `plugins/amiga-decoding/VENDORED.md` (`5ba30a22df385e75135101e3f886471ee0e9ee9d`). Claude, Codex, Copilot and Gemini install this same directory.
+- **Logo:** `plugins/amiga-decoding/assets/logo.svg`
 - **Category:** developer-tools
 
 ### obsidian (1.2.0)

@@ -26,7 +26,7 @@ copilot plugin install /absolute/path/to/public-universe
 copilot plugin list
 ```
 
-Copilot CLI 1.0.91 warns that direct installs will be removed in a future release. For public distribution, after the catalog entry is merged and the source is public:
+Copilot CLI 1.0.91 warns that direct installs will be removed in a future release. The Wicked Sick catalogue lists this plugin. That Copilot install is 0.4.1 at `bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56`. Cursor installs 0.4.2 from this directory.
 
 ```sh
 copilot plugin marketplace add Wicked-Sick-Ltd/ai-marketplace

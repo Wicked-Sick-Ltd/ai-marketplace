@@ -82,8 +82,7 @@ The older successful MCP observation below does not establish compatibility of
 was not the build under that October check.
 
 Tested with Codex CLI 0.159.3 on Windows, against the eight-package index of that
-date (the index now has ten entries; `pr-flow` and `publicuniverse` were added
-later):
+date:
 
 - Marketplace registration from GitHub succeeded in an isolated `CODEX_HOME`.
 - All eight entries then listed installed from their pinned remote sources with real native

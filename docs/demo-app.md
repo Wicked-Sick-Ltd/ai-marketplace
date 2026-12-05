@@ -12,12 +12,12 @@ demo app's lint, typecheck, and build are unenforced; run them locally.
 
 ## Tech stack
 
-- **Next.js 15.5.28** (App Router) + **React 18.3** + **TypeScript 5.5**
+- **Next.js** (App Router; version is the `next` pin in [`package.json`](../package.json)) + **React 18.3** + **TypeScript 5.5**
 - **Tailwind CSS 4** for styling
 - **Prisma ORM 5.22** backed by **SQLite** (file-based, zero external dependencies)
 - **Zod 4.6** for request validation
 
-`package.json` pins `next` at `15.5.28`. `eslint-config-next` in the same file is `15.5.25`.
+`package.json` pins `next` (see that file for the version). `eslint-config-next` in the same file is `15.5.25`.
 
 ## Getting started
 
