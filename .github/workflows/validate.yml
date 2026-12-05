@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   catalogs:
     runs-on: ubuntu-latest
@@ -18,3 +21,24 @@ jobs:
         run: python3 scripts/test_validate.py
       - name: Dependabot alerts helper smoke tests
         run: python3 scripts/test_dependabot_alerts.py
+      - name: npm lockfile libc selectors
+        run: python3 scripts/test_npm_lockfile.py
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install demo app dependencies
+        run: npm ci
+      - name: Generate Prisma client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: file:./dev.db
+      - name: Build demo app
+        run: npm run build
+        env:
+          DATABASE_URL: file:./dev.db

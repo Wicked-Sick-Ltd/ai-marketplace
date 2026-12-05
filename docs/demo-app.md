@@ -7,13 +7,16 @@ are the JSON indexes described in the [README](../README.md) and validated by
 `python3 scripts/validate.py`.
 
 CI (`.github/workflows/validate.yml`) runs `scripts/validate.py`,
-`scripts/test_validate.py`, and `scripts/test_dependabot_alerts.py`. The
-demo app's lint, typecheck, and build are unenforced; run them locally.
+`scripts/test_validate.py`, `scripts/test_dependabot_alerts.py`, and
+`scripts/test_npm_lockfile.py`, and builds the demo app (`npm ci`,
+`npx prisma generate`, `npm run build`) against a local SQLite
+`DATABASE_URL` (`file:./dev.db`). `next build` runs ESLint and the TypeScript
+check. `npm run lint` and `npm run typecheck` are the standalone local commands.
 
 ## Tech stack
 
 - **Next.js 15.5.28** (App Router) + **React 18.3** + **TypeScript 5.5**
-- **Tailwind CSS 4** for styling
+- **Tailwind CSS 4.3** via `@tailwindcss/postcss`. `src/app/globals.css` uses `@import "tailwindcss"` and defines the `brand` palette in `@theme`.
 - **Prisma ORM 5.22** backed by **SQLite** (file-based, zero external dependencies)
 - **Zod 4.6** for request validation
 
