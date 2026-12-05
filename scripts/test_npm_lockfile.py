@@ -48,10 +48,12 @@ class NpmLockfileTests(unittest.TestCase):
                 name,
             )
 
-    def test_detect_libc_stays_optional(self) -> None:
+    def test_detect_libc_is_dev_optional(self) -> None:
+        # lightningcss (dev, via @tailwindcss/postcss) requires detect-libc,
+        # and optional sharp does too. npm records that pair as devOptional.
         entry = self.packages["node_modules/detect-libc"]
-        self.assertTrue(entry.get("optional"))
-        self.assertNotIn("devOptional", entry)
+        self.assertTrue(entry.get("devOptional"))
+        self.assertNotIn("optional", entry)
 
 
 if __name__ == "__main__":
