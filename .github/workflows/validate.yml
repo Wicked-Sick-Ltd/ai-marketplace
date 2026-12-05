@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   catalogs:
     runs-on: ubuntu-latest
@@ -18,6 +21,8 @@ jobs:
         run: python3 scripts/test_validate.py
       - name: Dependabot alerts helper smoke tests
         run: python3 scripts/test_dependabot_alerts.py
+      - name: npm lockfile libc selectors
+        run: python3 scripts/test_npm_lockfile.py
 
   demo:
     runs-on: ubuntu-latest
