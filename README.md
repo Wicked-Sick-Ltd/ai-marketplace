@@ -103,7 +103,7 @@ python3 scripts/test_validate.py
 python3 scripts/test_dependabot_alerts.py
 ```
 
-CI (`.github/workflows/validate.yml`) runs those three on every pull request. It does not lint or build the demo app.
+CI (`.github/workflows/validate.yml`) runs those three on every pull request, and builds the demo app with a local SQLite `DATABASE_URL`. It does not lint the demo app.
 
 `scripts/dependabot_alerts.py` lists Dependabot alerts. Cloud Agent app tokens cannot read that API; see [`docs/github-security-api-access.md`](docs/github-security-api-access.md).
 
