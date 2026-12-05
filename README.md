@@ -2,7 +2,7 @@
 
 Cross-host catalogue for agent plugins published by [Wicked Sick Ltd](https://wickedsick.com). This repository is the **headline marketplace** for Cursor team marketplace review: import `Wicked-Sick-Ltd/ai-marketplace` and install the featured Cursor plugins from paths inside this repo.
 
-Plugin behaviour lives in each plugin's own upstream repository. For Cursor, we **vendor** `token-usage`, `publicuniverse`, and `amiga-decoding` under `plugins/` so the Team Marketplace can resolve them as in-repo paths (Cursor's published importer resolves `source` as a directory in this repository). See each plugin's `VENDORED.md` for the upstream repo and commit. Those copies can lag upstream `main`; the `VENDORED.md` files say when they do. **pr-flow** is not vendored: every host pins [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) at `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`.
+Plugin behaviour lives in each plugin's own upstream repository. For Cursor, we **vendor** `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/` so the Team Marketplace can resolve them as in-repo paths (Cursor's published importer resolves `source` as a directory in this repository). See each plugin's `VENDORED.md` for the upstream repo and commit. Those copies can lag upstream `main`; the `VENDORED.md` files say when they do. **red-team-review** is the first-party package in `plugins/red-team-review/`. **pr-flow** is not vendored: every host pins [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) at `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`.
 
 Other hosts (Claude Code, Codex, Copilot, Gemini) use commit-pinned remote sources in their index files in this same repository. **amiga-decoding** is the exception: every host installs the vendored directory in this public repository, because the upstream checkouts are private. **red-team-review** is first-party and published in this repository; every host installs `plugins/red-team-review/`. Its `VENDORED.md` records that there is no separate upstream pin. A host's version can differ from the Cursor copy when the pins do.
 
@@ -17,7 +17,7 @@ Other hosts (Claude Code, Codex, Copilot, Gemini) use commit-pinned remote sourc
 | **obsidian** | 1.2.0 at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` | Vetted Obsidian format skills: Obsidian Flavored Markdown, Bases (`.base`) and JSON Canvas. Instruction-only; no shell, network or credentials. | [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). This catalog pins the reviewed fork [Wicked-Sick-Ltd/obsidian-skills](https://github.com/Wicked-Sick-Ltd/obsidian-skills) `plugins/obsidian` on `wicked-main`. |
 | **red-team-review** | 1.0.0 | Adversarial fact-check and pre-mortem for a claim, plan, launch or merge. The reviewer did not author the work and does not fix it. Instructions only. | This repository, `plugins/red-team-review/` |
 
-Vendored paths: `plugins/token-usage/`, `plugins/publicuniverse/`, `plugins/amiga-decoding/`, `plugins/obsidian/`, `plugins/red-team-review/`.
+Vendored paths: `plugins/token-usage/`, `plugins/publicuniverse/`, `plugins/amiga-decoding/`, `plugins/obsidian/`. First-party path: `plugins/red-team-review/`.
 
 Claude, Codex and Copilot do not install the token-usage or publicuniverse directories. They install the SHAs in the inventory below. `pr-flow` is the same SHA on every host, `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4` (manifests 1.1.3). For `publicuniverse` that pin is 0.4.1, whose MCP URL is still `https://api.sol.wickedsick.com/mcp`. Both Public Universe hosts answer; there is no redirect. **amiga-decoding** is the other way around: every host installs `plugins/amiga-decoding/` from this public repository. **red-team-review** is the same shape: every host installs `plugins/red-team-review/` from this public repository. **obsidian** is pinned at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` on `wicked-main`, path `plugins/obsidian`. Claude, Codex and Copilot install that remote subdirectory. Cursor installs the vendored copy of the same commit. Upstream is [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango).
 
@@ -109,7 +109,7 @@ CI (`.github/workflows/validate.yml`) runs those three on every pull request. It
 
 ## Demo app
 
-A small Next.js 15.5.28 + Prisma app lives in this tree for Cursor Cloud Agent environments. It is not part of the plugin catalog. See [`docs/demo-app.md`](docs/demo-app.md).
+A small Next.js + Prisma app lives in this tree for Cursor Cloud Agent environments. The `next` version is the pin in [`package.json`](package.json). It is not part of the plugin catalog. See [`docs/demo-app.md`](docs/demo-app.md).
 
 ## Contributing
 
