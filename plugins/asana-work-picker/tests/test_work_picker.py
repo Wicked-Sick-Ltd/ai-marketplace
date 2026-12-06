@@ -1012,6 +1012,12 @@ class ClientTests(unittest.TestCase):
             def me(self):
                 return "me"
 
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
             def update_task(self, *args, **kwargs):
                 self.writes.append("update")
 
@@ -1073,6 +1079,12 @@ class ClientTests(unittest.TestCase):
             def list_stories(self, gid):
                 return []
 
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
             def update_custom_fields(self, *args, **kwargs):
                 self.writes.append("fields")
 
@@ -1089,6 +1101,73 @@ class ClientTests(unittest.TestCase):
             )
         self.assertEqual(code, 1)
         self.assertEqual(client.writes, [])
+
+    def test_writes_stop_when_no_project_matches(self):
+        from io import StringIO
+        from contextlib import redirect_stderr
+
+        from asana_work_picker.cli import main
+
+        class Stale:
+            def __init__(self):
+                self.writes = []
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("other", "notes")]
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "other", "name": "notes"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            for argv in (
+                ["claim", "--config", str(path), "--task", "t1"],
+                ["escalate", "--config", str(path), "--task", "t1", "--reason", "unclear"],
+            ):
+                client = Stale()
+                err = StringIO()
+                with redirect_stderr(err):
+                    code = main(argv, client=client)
+                self.assertEqual(code, 1)
+                self.assertEqual(client.writes, [])
+                self.assertIn("no projects matched the config", err.getvalue())
 
     def test_done_sets_the_asana_completed_flag(self):
         from asana_work_picker.cli import main
@@ -1121,6 +1200,9 @@ class ClientTests(unittest.TestCase):
 
             def resolve_workspace(self, name, gid=""):
                 return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
 
             def list_project_fields(self, project_gid):
                 return [

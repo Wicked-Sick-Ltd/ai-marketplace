@@ -552,9 +552,12 @@ def _project_context(asana: AsanaClient, row: dict, preferred: set[str] | None =
 def _matched_gids(asana: AsanaClient, config: Config) -> set[str]:
     try:
         workspace_gid = asana.resolve_workspace(config.workspace, config.workspace_gid)
-        return {project.gid for project in discover_projects(asana, config, workspace_gid)}
-    except Exception:
-        return set()
+        projects = discover_projects(asana, config, workspace_gid)
+    except WorkPickerError:
+        raise
+    except Exception as exc:
+        raise WorkPickerError("project discovery failed") from exc
+    return {project.gid for project in projects}
 
 
 def _claim_root(asana: AsanaClient, config: Config, task_gid: str) -> Task:
