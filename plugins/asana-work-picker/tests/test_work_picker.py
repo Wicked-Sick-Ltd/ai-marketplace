@@ -31,7 +31,6 @@ from asana_work_picker.land import LandFacts, land_decision  # noqa: E402
 from asana_work_picker.model import CustomField, Dep, EnumOption, Project, Story, Task  # noqa: E402
 from asana_work_picker.select import find_cycles, plan_cards  # noqa: E402
 from asana_work_picker.summary import format_summary  # noqa: E402
-from asana_work_picker.textutil import one_line  # noqa: E402
 
 EXAMPLE = ROOT / "work-picker.config.example.yaml"
 
