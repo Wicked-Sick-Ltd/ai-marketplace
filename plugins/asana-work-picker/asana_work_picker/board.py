@@ -49,6 +49,8 @@ def load_board(client: AsanaClient, config: Config, *, dry_run: bool) -> Board:
     names: dict[str, str] = {}
     completed: dict[str, bool] = {}
     seen: set[str] = set()
+    loaded: dict[str, Task] = {}
+    consumed: set[str] = set()
     sequence = 0
     for project in projects:
         sections = client.list_sections(project.gid)
@@ -68,8 +70,11 @@ def load_board(client: AsanaClient, config: Config, *, dry_run: bool) -> Board:
                     section.name,
                     sequence,
                     seen,
+                    loaded,
+                    consumed,
                 )
                 roots.append(task)
+    roots = [root for root in roots if root.gid not in consumed]
     _dependency_closure(client, _all_gids(roots), edges, names, completed)
     return Board(projects, roots, edges, names, completed, changes)
 
@@ -131,19 +136,36 @@ def _load_tree(
     section_name: str,
     sequence: int,
     seen: set[str],
+    loaded: dict[str, Task],
+    consumed: set[str],
 ) -> tuple[Task, int]:
     row = client.get_task(gid)
     deps = tuple(client.list_dependencies(gid))
     stories = tuple(client.list_stories(gid))
     children: list[Task] = []
     for child_gid, child_done in client.list_subtasks(gid):
-        if child_done or child_gid in seen:
+        if child_done:
+            continue
+        if child_gid in loaded:
+            children.append(loaded[child_gid])
+            consumed.add(child_gid)
+            continue
+        if child_gid in seen:
             continue
         seen.add(child_gid)
         child, sequence = _load_tree(
-            client, config, child_gid, project, section_name, sequence, seen
+            client,
+            config,
+            child_gid,
+            project,
+            section_name,
+            sequence,
+            seen,
+            loaded,
+            consumed,
         )
         children.append(child)
+        consumed.add(child_gid)
     sequence += 1
     task = task_from_payload(
         row,
@@ -158,6 +180,7 @@ def _load_tree(
         dependencies=deps,
         stories=stories,
     )
+    loaded[task.gid] = task
     return task, sequence
 
 

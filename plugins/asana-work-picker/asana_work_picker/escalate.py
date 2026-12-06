@@ -88,12 +88,15 @@ def escalate(
         elif dry_run:
             links.append(f"github issue on {repo}")
         else:
-            url = github.create_issue(
-                repo,
-                one_line(f"{task.name}: {reason}", 120),
-                f"{one_line(reason, 400)}\n\nAsana-Task: {task.gid}",
-            )
-            links.append(redact(url))
+            try:
+                url = github.create_issue(
+                    repo,
+                    one_line(f"{task.name}: {reason}", 120),
+                    f"{one_line(reason, 400)}\n\nAsana-Task: {task.gid}",
+                )
+                links.append(redact(url))
+            except Exception:
+                links.append("github issue failed")
     env_name = config.coordination.slack_webhook_env
     if env_name:
         url = os.environ.get(env_name, "")
@@ -115,6 +118,19 @@ def escalate(
     if not dry_run:
         status_writer(task.gid)
     return Escalation(comment=body, links=tuple(links), dry_run=dry_run, task_gid=task.gid)
+
+
+def resolve_slack(override: SlackPost | None) -> SlackPost:
+    """The CLI uses the real poster when a test did not inject one."""
+    return override if override is not None else post_slack
+
+
+def reuse_or_create(finder, creator, project_gid: str, name: str, notes: str, fields: dict):
+    """Reuse a waiting-on-owner card with the same name instead of adding another."""
+    existing = finder(project_gid, name)
+    if existing:
+        return {"gid": existing}
+    return creator(project_gid, name, notes, fields)
 
 
 def post_slack(url: str, text: str, timeout: float = 10) -> None:

@@ -24,7 +24,7 @@ from asana_work_picker.advisor import (  # noqa: E402
 from asana_work_picker.asana import AsanaClient, scrub_env  # noqa: E402
 from asana_work_picker.config import load_config  # noqa: E402
 from asana_work_picker.errors import WorkPickerError  # noqa: E402
-from asana_work_picker.escalate import escalate  # noqa: E402
+from asana_work_picker.escalate import escalate, resolve_slack, reuse_or_create  # noqa: E402
 from asana_work_picker.fields import ensure_project_fields  # noqa: E402
 from asana_work_picker.github_probe import gh_search_argv  # noqa: E402
 from asana_work_picker.land import LandFacts, land_decision  # noqa: E402
@@ -81,6 +81,62 @@ class DiscoverTests(unittest.TestCase):
         config = _config("workspace: Demo\nproject_gids:\n  - listed-extra\n")
         found = discover_projects(Client(), config, "ws")
         self.assertEqual([project.name for project in found], ["code: api", "special"])
+
+    def test_subtask_listed_before_its_parent_is_not_picked_twice(self):
+        from asana_work_picker.board import load_board, select_board
+        from asana_work_picker.model import Section
+
+        class Client:
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_custom_fields(self, workspace_gid):
+                return []
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def list_sections(self, project_gid):
+                return [Section("s", "Ready")]
+
+            def list_section_task_gids(self, section_gid):
+                return [("child", False), ("parent", False)]
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Child" if gid == "child" else "Parent",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def list_subtasks(self, gid):
+                if gid == "parent":
+                    return [("child", False)]
+                return []
+
+        config = _config("workspace: Demo\n")
+        board = load_board(Client(), config, dry_run=True)
+        selection = select_board(board, config, me_gid="me", hits={}, issue_states={})
+        self.assertEqual([task.name for task in selection.picks], ["Child"])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Parent"], "parent_has_incomplete_subtasks")
 
 
 class ConfigTests(unittest.TestCase):
@@ -404,6 +460,13 @@ class AdvisorLandTests(unittest.TestCase):
         self.assertEqual(timed.status, "timeout")
         self.assertEqual(decide_action("unclear", timed), "escalate")
         self.assertEqual(decide_action("unclear", AdvisorResult(status="unconfigured")), "escalate")
+        pending = AdvisorResult(
+            status="no_transport",
+            server="cognitive-proxy",
+            tool="query_twin",
+            arguments={"query": "Is this clear?"},
+        )
+        self.assertEqual(decide_action("unclear", pending), "consult_advisor")
 
     def test_advice_does_not_override_hold_or_land_policy(self):
         config = _config(
@@ -436,6 +499,16 @@ class AdvisorLandTests(unittest.TestCase):
         )
         self.assertEqual(land_decision("needs-review", facts, advice="merge"), "needs-review")
         self.assertEqual(land_decision("merge", facts, advice="stop"), "merge")
+        blocked = LandFacts(
+            True, 0, False, "Ready", repo="acme/other", blast_radius="low", allow=("acme/api",)
+        )
+        self.assertEqual(land_decision("merge", blocked), "needs-review")
+        allowed = LandFacts(
+            True, 0, False, "Ready", repo="acme/api", blast_radius="low", allow=("acme/api",)
+        )
+        self.assertEqual(land_decision("merge", allowed), "merge")
+        unnamed = LandFacts(True, 0, False, "Ready", blast_radius="low", allow=("acme/api",))
+        self.assertEqual(land_decision("merge", unnamed), "needs-review")
         risky = LandFacts(True, 0, False, "Ready", blast_radius="high")
         self.assertEqual(land_decision("merge", risky, advice="merge"), "needs-review")
         held = LandFacts(True, 0, False, "WIP parser", repo="acme/api", blast_radius="low")
@@ -570,6 +643,87 @@ class EscalationTests(unittest.TestCase):
         )
         self.assertIn("Asana-Task: card", seen["body"])
         self.assertIn("Need a decision", seen["body"])
+
+    def test_failed_github_issue_still_marks_stuck(self):
+        config = _config(
+            "workspace: Demo\n"
+            "coordination:\n"
+            "  github_issue: true\n"
+            "  slack_webhook_env: ''\n"
+        )
+        seen = {}
+
+        class Github:
+            def create_issue(self, repo, title, body):
+                raise RuntimeError("gh failed")
+
+        result = escalate(
+            config,
+            _task("card", "Parser"),
+            "Need a decision",
+            repo="acme/api",
+            project_gid_for_waiting="wait",
+            priority_field_gid="",
+            dry_run=False,
+            comment_writer=lambda task_gid, text: seen.setdefault("comment", text),
+            task_writer=lambda *args: {"gid": "waiting"},
+            status_writer=lambda task_gid: seen.setdefault("stuck", task_gid),
+            github=Github(),
+            slack_post=lambda url, text: None,
+            clock="2026-01-01T00:00:00Z",
+        )
+        self.assertEqual(seen["stuck"], "card")
+        self.assertIn("github issue failed", result.comment)
+        self.assertIn("comment", seen)
+
+    def test_slack_sender_posts_without_leaking_the_url(self):
+        import asana_work_picker.escalate as esc
+
+        config = _config("workspace: Demo\n")
+        seen = {}
+        original = esc.post_slack
+
+        def fake(url, text, timeout=10):
+            seen["url"] = url
+            seen["text"] = text
+
+        esc.post_slack = fake
+        os.environ["SLACK_WEBHOOK_URL"] = "https://hooks.slack.com/services/T/B/secret"
+        try:
+            result = escalate(
+                config,
+                _task("card", "Parser"),
+                "Need a decision",
+                repo="",
+                project_gid_for_waiting="",
+                priority_field_gid="",
+                dry_run=False,
+                comment_writer=lambda *args: None,
+                task_writer=lambda *args: {},
+                status_writer=lambda *args: seen.setdefault("stuck", True),
+                github=None,
+                slack_post=resolve_slack(None),
+                clock="2026-01-01T00:00:00Z",
+            )
+        finally:
+            esc.post_slack = original
+            os.environ.pop("SLACK_WEBHOOK_URL", None)
+        self.assertEqual(seen["text"], "Parser: Need a decision")
+        self.assertNotIn("secret", result.comment)
+        self.assertTrue(seen["stuck"])
+
+    def test_waiting_task_is_reused(self):
+        created = []
+        reused = reuse_or_create(
+            lambda project, name: "existing",
+            lambda *args: created.append(args),
+            "wait",
+            "Parser: Need a decision",
+            "Need a decision",
+            {},
+        )
+        self.assertEqual(reused, {"gid": "existing"})
+        self.assertEqual(created, [])
 
 
 class ClientTests(unittest.TestCase):

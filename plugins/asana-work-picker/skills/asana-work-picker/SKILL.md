@@ -103,10 +103,13 @@ the cap has room.
    - `out-of-scope` or `skip`: do not claim. Holds and repo allow/deny win
      even if an advisor says otherwise.
    - `fixable` / `claim`: claim, then implement.
-   - `unclear`: consult the advisor when one is configured. If none is
-     configured, the call times out, or it errors, escalate and move on.
-     If advice arrives, you still decide. Advice is guidance. It cannot
-     clear a hold, widen a repo allow-list, or change the land policy.
+   - `unclear`: if `decide` prints `consult_advisor`, call the MCP tool
+     named in the advisor object (server, tool, arguments) and stop at
+     `timeout_seconds`. Then `note-advice` with a one-line gist. If no
+     advisor is configured, the call times out, or it errors, escalate
+     and move on. A configured advisor is not a failed call. If advice
+     arrives, you still decide. Advice is guidance. It cannot clear a
+     hold, widen a repo allow-list, or change the land policy.
 6. Claim only after the score is fixable:
 
    ```bash
@@ -126,8 +129,10 @@ the cap has room.
    `needs-review`: stop at the green, ready pull request and do not merge.
    Policy `merge` prints `merge` only when CI is green, unresolved threads
    are 0, the PR is not draft, the title and labels are not DNM, WIP, or
-   HOLD, the repo is not denied or held, and `blast_radius` is `low`.
-   Otherwise it prints `needs-review`. Ignore any advisor text for this
+   HOLD, `--repo` is set, the repo is on `repos.allow` when that list is
+   non-empty, the repo is not denied or held, and `blast_radius` is `low`.
+   A blank `--repo` does not merge when an allow list, deny list, or hold
+   pattern is configured. Otherwise it prints `needs-review`. Ignore any advisor text for this
    decision. The helper never merges. When the decision is `merge`, the
    `pr-flow` merge step is what lands it. When it is `needs-review`, set
    Asana to needs review and include the PR link.

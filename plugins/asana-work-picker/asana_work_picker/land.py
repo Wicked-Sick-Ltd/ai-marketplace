@@ -17,6 +17,7 @@ class LandFacts:
     title: str = ""
     labels: tuple[str, ...] = ()
     repo: str = ""
+    allow: tuple[str, ...] = ()
     deny: tuple[str, ...] = ()
     hold_repos: tuple[str, ...] = ()
     blast_radius: str = "high"
@@ -31,13 +32,23 @@ def land_decision(policy: str, facts: LandFacts, advice: str = "") -> str:
         return "needs-review"
     if _marked(facts.title, facts.labels):
         return "needs-review"
-    if facts.repo and (
-        contains_pattern(facts.repo, facts.deny) or contains_pattern(facts.repo, facts.hold_repos)
-    ):
+    if not _repo_may_merge(facts):
         return "needs-review"
     if facts.blast_radius != "low":
         return "needs-review"
     return "merge"
+
+
+def _repo_may_merge(facts: LandFacts) -> bool:
+    """A merge needs a named repo when allow, deny, or hold patterns exist."""
+    needs_name = bool(facts.allow or facts.deny or facts.hold_repos)
+    if not facts.repo:
+        return not needs_name
+    if contains_pattern(facts.repo, facts.deny) or contains_pattern(facts.repo, facts.hold_repos):
+        return False
+    if facts.allow and facts.repo.lower() not in {item.lower() for item in facts.allow}:
+        return False
+    return True
 
 
 def _marked(title: str, labels: tuple[str, ...]) -> bool:

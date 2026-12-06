@@ -271,14 +271,23 @@ class AsanaClient:
         return self._write("POST", "/tasks", {"data": body})
 
     def find_task_by_name(self, project_gid: str, name: str) -> str:
+        matches = self._tasks_named(project_gid, name)
+        if len(matches) != 1:
+            raise WorkPickerError("summary task name did not match one card")
+        return str(matches[0]["gid"])
+
+    def task_gid_named(self, project_gid: str, name: str) -> str:
+        matches = self._tasks_named(project_gid, name)
+        if not matches:
+            return ""
+        return str(matches[0]["gid"])
+
+    def _tasks_named(self, project_gid: str, name: str) -> list[dict]:
         rows = self._get_list(
             f"/projects/{project_gid}/tasks",
             {"opt_fields": "name,gid", "limit": "100"},
         )
-        matches = [row for row in rows if row.get("name") == name]
-        if len(matches) != 1:
-            raise WorkPickerError("summary task name did not match one card")
-        return str(matches[0]["gid"])
+        return [row for row in rows if row.get("name") == name]
 
     def _get(self, path: str, query: dict[str, str]) -> dict:
         payload = self._request("GET", path, query, None)

@@ -34,7 +34,7 @@ from asana_work_picker.asana import AsanaClient, require_token, task_from_payloa
 from asana_work_picker.board import discover_projects, iter_tasks, load_board, select_board
 from asana_work_picker.config import Config, load_config
 from asana_work_picker.errors import WorkPickerError
-from asana_work_picker.escalate import escalate
+from asana_work_picker.escalate import escalate, resolve_slack, reuse_or_create
 from asana_work_picker.fields import ensure_project_fields
 from asana_work_picker.github_probe import GithubProbe
 from asana_work_picker.land import LandFacts, land_decision
@@ -334,7 +334,14 @@ def _escalate(args, client, probe, slack, now) -> int:
         asana.add_comment(task_gid, text)
 
     def task_writer(project_gid: str, name: str, notes: str, custom_fields: dict) -> dict:
-        return asana.create_task(project_gid, name, notes, custom_fields)
+        return reuse_or_create(
+            asana.task_gid_named,
+            asana.create_task,
+            project_gid,
+            name,
+            notes,
+            custom_fields,
+        )
 
     def status_writer(task_gid: str) -> None:
         asana.update_custom_fields(task_gid, stuck_values(config, fields))
@@ -351,7 +358,7 @@ def _escalate(args, client, probe, slack, now) -> int:
         task_writer=task_writer,
         status_writer=status_writer,
         github=github,
-        slack_post=slack,
+        slack_post=resolve_slack(slack),
         clock=_stamp(now),
     )
     print(json.dumps(result.as_dict(), indent=2))
@@ -370,6 +377,7 @@ def _land(args) -> int:
             title=args.title,
             labels=tuple(args.label or []),
             repo=args.repo,
+            allow=config.repo_allow,
             deny=config.repo_deny,
             hold_repos=config.hold_repos,
             blast_radius=args.blast,
