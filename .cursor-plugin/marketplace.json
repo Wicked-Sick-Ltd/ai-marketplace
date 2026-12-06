@@ -5,8 +5,8 @@
     "email": "hello@wickedsick.com"
   },
   "metadata": {
-    "description": "Wicked Sick team marketplace for Cursor: featured plugins for token attribution, public astronomy data, pull-request landing, Amiga disk decompilation, Obsidian format skills, and an adversarial review skill. Import this repository as a Team Marketplace. token-usage, publicuniverse, amiga-decoding, obsidian and red-team-review are paths under plugins/. pr-flow is pinned to Wicked-Sick-Ltd/pr-flow.",
-    "version": "0.4.0"
+    "description": "Wicked Sick team marketplace for Cursor: featured plugins for token attribution, public astronomy data, pull-request landing, Amiga disk decompilation, Obsidian format skills, an adversarial review skill, and an Asana work picker. Import this repository as a Team Marketplace. token-usage, publicuniverse, amiga-decoding, obsidian, red-team-review and asana-work-picker are paths under plugins/. pr-flow is pinned to Wicked-Sick-Ltd/pr-flow.",
+    "version": "0.5.0"
   },
   "plugins": [
     {
@@ -144,6 +144,27 @@
         "adversarial"
       ],
       "logo": "plugins/red-team-review/assets/logo.svg",
+      "category": "developer-tools"
+    },
+    {
+      "name": "asana-work-picker",
+      "source": "plugins/asana-work-picker",
+      "description": "Pick matching Asana work, check it is fixable, claim it, and hand the pull request to pr-flow. Read-only until a card is claimed. Default land policy is needs-review.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "homepage": "https://github.com/Wicked-Sick-Ltd/ai-marketplace/tree/main/plugins/asana-work-picker",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "license": "MIT",
+      "keywords": [
+        "asana",
+        "work-picker",
+        "pull-request",
+        "pr-flow"
+      ],
+      "logo": "plugins/asana-work-picker/assets/logo.svg",
       "category": "developer-tools"
     }
   ]

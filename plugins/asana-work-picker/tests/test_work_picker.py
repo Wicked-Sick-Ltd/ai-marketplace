@@ -1,0 +1,830 @@
+"""Mocked tests for selection, fields, advisor, escalation, and the client."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from asana_work_picker.actions import claim_values, unclaim_values  # noqa: E402
+from asana_work_picker.advisor import (  # noqa: E402
+    AdvisorResult,
+    ambiguity_question,
+    consult,
+    decide_action,
+    gist_from,
+    score_assessment,
+)
+from asana_work_picker.asana import AsanaClient, scrub_env  # noqa: E402
+from asana_work_picker.config import load_config  # noqa: E402
+from asana_work_picker.errors import WorkPickerError  # noqa: E402
+from asana_work_picker.escalate import escalate  # noqa: E402
+from asana_work_picker.fields import ensure_project_fields  # noqa: E402
+from asana_work_picker.github_probe import gh_search_argv  # noqa: E402
+from asana_work_picker.land import LandFacts, land_decision  # noqa: E402
+from asana_work_picker.model import CustomField, Dep, EnumOption, Project, Story, Task  # noqa: E402
+from asana_work_picker.select import find_cycles, plan_cards  # noqa: E402
+from asana_work_picker.summary import format_summary  # noqa: E402
+from asana_work_picker.textutil import one_line  # noqa: E402
+
+EXAMPLE = ROOT / "work-picker.config.example.yaml"
+
+
+def _config(text: str | None = None):
+    if text is None:
+        return load_config(EXAMPLE)
+    handle = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8")
+    handle.write(text)
+    handle.close()
+    try:
+        return load_config(Path(handle.name))
+    finally:
+        os.unlink(handle.name)
+
+
+def _task(gid, name, **kwargs):
+    return Task(gid=gid, name=name, **kwargs)
+
+
+def _plan(roots, config=None, **kwargs):
+    config = config or _config("workspace: Demo\n")
+    defaults = dict(
+        me_gid="me",
+        hits={},
+        issue_states={},
+        edges={},
+        names={},
+        completed={},
+        completed_extra=set(),
+        in_flight=0,
+    )
+    defaults.update(kwargs)
+    return plan_cards(roots, config, **defaults)
+
+
+class DiscoverTests(unittest.TestCase):
+    def test_explicit_gid_is_unioned_with_the_name_pattern(self):
+        from asana_work_picker.board import discover_projects
+
+        class Client:
+            def list_projects(self, workspace_gid):
+                return [Project("p1", "code: api"), Project("p2", "notes")]
+
+            def get_project(self, gid):
+                return Project(gid, "special")
+
+        config = _config("workspace: Demo\nproject_gids:\n  - listed-extra\n")
+        found = discover_projects(Client(), config, "ws")
+        self.assertEqual([project.name for project in found], ["code: api", "special"])
+
+
+class ConfigTests(unittest.TestCase):
+    def test_example_loads_defaults(self):
+        config = _config()
+        self.assertEqual(config.workspace, "Example workspace")
+        self.assertEqual(config.project_name_pattern, "^code: ")
+        self.assertEqual(config.max_prs_in_flight, 3)
+        self.assertEqual(config.land_policy, "needs-review")
+        self.assertTrue(config.ensure_fields)
+        self.assertIn("finance", config.hold_title)
+        self.assertEqual(config.advisor.timeout_seconds, 60)
+        self.assertFalse(config.advisor.enabled)
+        self.assertEqual(config.coordination.slack_webhook_env, "SLACK_WEBHOOK_URL")
+        self.assertEqual(config.fields.status_options.ordered()[0], "to-do")
+
+    def test_example_has_no_secrets_or_gids(self):
+        text = EXAMPLE.read_text(encoding="utf-8")
+        self.assertNotIn("http", text)
+        self.assertNotIn("@", text)
+        self.assertIsNone(__import__("re").search(r"\d{6,}", text))
+
+    def test_minimal_config_keeps_holds(self):
+        config = _config("workspace: Demo\n")
+        self.assertIn("billing", config.hold_repos)
+        self.assertTrue(config.ensure_fields)
+
+    def test_rejects_secret_shaped_values(self):
+        for value in (
+            "https://hooks.slack.com/services/T/B/X",
+            "op://vault/item/field",
+            "person@example.com",
+            "ghp_abcdefghijklmnopqrstuvwxyz",
+        ):
+            with self.assertRaises(WorkPickerError):
+                _config(f"workspace: Demo\nsummary_task: '{value}'\n")
+
+    def test_advisor_requires_names_when_enabled(self):
+        with self.assertRaises(WorkPickerError):
+            _config("workspace: Demo\nadvisor:\n  enabled: true\n")
+
+
+class SelectTests(unittest.TestCase):
+    def test_board_order_and_cap(self):
+        roots = [
+            _task("a", "First", sequence=1),
+            _task("b", "Second", sequence=2),
+            _task("c", "Third", sequence=3),
+        ]
+        selection = _plan(roots, in_flight=0)
+        self.assertEqual([task.name for task in selection.picks], ["First", "Second", "Third"])
+        capped = _plan(roots, in_flight=2)
+        self.assertEqual([task.name for task in capped.picks], ["First"])
+        self.assertEqual([task.name for task in capped.deferred_ready], ["Second", "Third"])
+
+    def test_skips_claimed_assigned_and_existing_work(self):
+        roots = [
+            _task("w", "Worker set", worker_name="other"),
+            _task("s", "In progress", status_name="in progress"),
+            _task("a", "Assigned", assignee_gid="someone"),
+            _task("p", "Has PR", notes="https://github.com/acme/api/pull/4"),
+            _task("t", "To do", status_name="to-do"),
+            _task("e", "Empty status"),
+        ]
+        selection = _plan(roots, hits={"p": ("https://github.com/acme/api/pull/9",)})
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Worker set"], "claimed_worker")
+        self.assertEqual(reasons["In progress"], "claimed_status")
+        self.assertEqual(reasons["Assigned"], "assigned")
+        self.assertEqual(reasons["Has PR"], "existing_work")
+        self.assertEqual([task.name for task in selection.picks], ["To do", "Empty status"])
+
+    def test_hold_and_repo_policy(self):
+        config = _config(
+            "workspace: Demo\n"
+            "repos:\n"
+            "  allow:\n"
+            "    - acme/api\n"
+            "  deny:\n"
+            "    - acme/payroll\n"
+        )
+        roots = [
+            _task("h", "Fix finance export"),
+            _task("t", "Tagged", tags=("infra",)),
+            _task("d", "Denied", notes="https://github.com/acme/payroll"),
+            _task("n", "Not allowed", notes="https://github.com/acme/other"),
+            _task("ok", "Allowed", notes="https://github.com/acme/api"),
+        ]
+        selection = _plan(roots, config=config)
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Fix finance export"], "hold")
+        self.assertEqual(reasons["Tagged"], "hold")
+        self.assertEqual(reasons["Denied"], "repo_denied")
+        self.assertEqual(reasons["Not allowed"], "repo_not_allowed")
+        self.assertEqual([task.name for task in selection.picks], ["Allowed"])
+
+    def test_grandchild_is_the_unit_of_work(self):
+        grand = _task("g", "Grand", sequence=1)
+        mid = _task("m", "Mid", sequence=2, children=(grand,))
+        parent = _task("p", "Parent", sequence=3, children=(mid,))
+        selection = _plan([parent])
+        self.assertEqual([task.name for task in selection.picks], ["Grand"])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Parent"], "parent_has_incomplete_subtasks")
+        self.assertEqual(reasons["Mid"], "parent_has_incomplete_subtasks")
+
+    def test_subtasks_replace_parent(self):
+        child_a = _task("a", "Child A", sequence=1)
+        child_b = _task("b", "Child B", sequence=2)
+        parent = _task("p", "Parent", sequence=3, children=(child_a, child_b))
+        done_child = _task("d", "Done child", completed=True)
+        open_parent = _task("o", "Open parent", sequence=4, children=(done_child,))
+        selection = _plan([parent, open_parent])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Parent"], "parent_has_incomplete_subtasks")
+        self.assertEqual([task.name for task in selection.picks], ["Child A", "Child B", "Open parent"])
+
+    def test_claimed_parent_blocks_subtasks(self):
+        child = _task("c", "Child", sequence=1)
+        parent = _task("p", "Parent", sequence=2, worker_name="someone", children=(child,))
+        selection = _plan([parent])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Child"], "parent_claimed_worker")
+        self.assertEqual(selection.picks, [])
+
+    def test_hold_on_parent_covers_subtasks(self):
+        child = _task("a", "Typo", sequence=1)
+        parent = _task("p", "Billing migration", sequence=2, children=(child,))
+        selection = _plan([parent])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Typo"], "hold")
+        self.assertEqual(selection.picks, [])
+
+    def test_dependency_waves_and_external_block(self):
+        first = _task("b", "Tokenizer", sequence=1, dependencies=(Dep("a", "Parser", completed=False),))
+        second = _task("a", "Parser", sequence=2)
+        external = _task(
+            "c",
+            "Cross project",
+            sequence=3,
+            dependencies=(Dep("x", "Outside", completed=False),),
+        )
+        selection = _plan(
+            [external, first, second],
+            edges={"b": ("a",), "c": ("x",), "a": ()},
+            names={"x": "Outside", "a": "Parser"},
+            completed={"x": False, "a": False},
+        )
+        self.assertEqual([task.name for task in selection.picks], ["Parser"])
+        self.assertEqual([task.name for wave in selection.later_waves for task in wave], ["Tokenizer"])
+        waiting = {task.name: waiting for task, waiting in selection.blocked}
+        self.assertEqual(waiting["Tokenizer"], ("Parser",))
+        self.assertEqual(waiting["Cross project"], ("Outside",))
+
+    def test_completed_dependency_unblocks(self):
+        blocked = _task("a", "After", sequence=1, dependencies=(Dep("b", "Before", completed=False),))
+        selection = _plan(
+            [blocked],
+            edges={"a": ("b",)},
+            names={"b": "Before"},
+            completed={"b": False},
+            completed_extra={"b"},
+        )
+        self.assertEqual([task.name for task in selection.picks], ["After"])
+        self.assertEqual(selection.blocked, [])
+
+    def test_cycle_is_reported_once(self):
+        left = _task("a", "Left", sequence=1, dependencies=(Dep("b", "Right", completed=False),))
+        right = _task("b", "Right", sequence=2, dependencies=(Dep("a", "Left", completed=False),))
+        selection = _plan(
+            [left, right],
+            edges={"a": ("b",), "b": ("a",)},
+            names={"a": "Left", "b": "Right"},
+            completed={"a": False, "b": False},
+        )
+        self.assertEqual(selection.picks, [])
+        self.assertEqual(selection.later_waves, [])
+        nodes = {name for cycle in selection.cycles for name in cycle}
+        self.assertEqual(nodes, {"Left", "Right"})
+        self.assertEqual(find_cycles({"a": ("a",)}), [("a", "a")])
+
+    def test_stuck_resume_and_parent_stuck(self):
+        answered = _task(
+            "s",
+            "Answered",
+            sequence=1,
+            status_name="stuck",
+            worker_name="asana-work-picker",
+            stories=(
+                Story("1", "2026-01-01T00:00:00.000Z", "[asana-work-picker] stuck label"),
+                Story("2", "2026-01-02T00:00:00.000Z", "Yes, proceed with the small fix."),
+            ),
+        )
+        waiting = _task(
+            "w",
+            "Waiting",
+            sequence=2,
+            status_name="stuck",
+            stories=(Story("1", "2026-01-01T00:00:00.000Z", "[asana-work-picker] stuck label"),),
+        )
+        child = _task("c", "Child of stuck", sequence=3)
+        parent = _task("p", "Stuck parent", sequence=4, status_name="stuck", children=(child,), stories=waiting.stories)
+        closed = _task(
+            "i",
+            "Issue closed",
+            sequence=5,
+            status_name="stuck",
+            worker_name="asana-work-picker",
+            stories=(
+                Story(
+                    "9",
+                    "2026-01-01T00:00:00.000Z",
+                    "[asana-work-picker] stuck label\nLinks: https://github.com/acme/api/issues/12",
+                ),
+            ),
+        )
+        selection = _plan(
+            [answered, waiting, parent, closed],
+            issue_states={"https://github.com/acme/api/issues/12": "closed"},
+        )
+        self.assertIn("Answered", [task.name for task in selection.resumes])
+        self.assertIn("Issue closed", [task.name for task in selection.picks])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Waiting"], "stuck")
+        self.assertEqual(reasons["Child of stuck"], "parent_stuck")
+
+
+class FieldTests(unittest.TestCase):
+    def test_creates_missing_fields_and_options(self):
+        store = _FieldStore()
+        project = Project("p1", "code: api")
+        changes = ensure_project_fields(store, "ws", project, _config(), dry_run=False)
+        actions = [change.action for change in changes]
+        self.assertEqual(actions.count("create_field"), 3)
+        self.assertIn("to-do", [change.option for change in changes])
+        self.assertIn("asana-work-picker", [change.option for change in changes])
+        self.assertIn(("create_text", "Responsible bot"), store.writes)
+        self.assertTrue(any(item[0] == "attach" for item in store.writes))
+        self.assertFalse(any(item[0] in ("delete", "rename", "reorder", "put_task") for item in store.writes))
+
+    def test_reuses_workspace_field_and_appends_missing_option(self):
+        status = CustomField(
+            "f-status",
+            "Status",
+            "enum",
+            (EnumOption("o-done", "done"), EnumOption("o-todo", "to-do")),
+        )
+        store = _FieldStore(workspace=[status])
+        changes = ensure_project_fields(
+            store, "ws", Project("p1", "code: api"), _config(), dry_run=False
+        )
+        option_writes = [item for item in store.writes if item[0] == "add_option"]
+        self.assertEqual(
+            [item[2] for item in option_writes if item[1] == "f-status"],
+            ["in progress", "needs review", "stuck"],
+        )
+        self.assertTrue(any(change.action == "add_existing_field" and change.field == "Status" for change in changes))
+        self.assertFalse(any(item[0] == "create_enum" and item[1] == "Status" for item in store.writes))
+
+    def test_dry_run_reports_without_writes(self):
+        store = _FieldStore()
+        changes = ensure_project_fields(
+            store, "ws", Project("p1", "code: api"), _config(), dry_run=True
+        )
+        self.assertTrue(changes)
+        self.assertEqual(store.writes, [])
+
+    def test_disabled_ensure_does_not_read(self):
+        config = _config("workspace: Demo\nensure_fields: false\n")
+
+        class Boom:
+            def list_custom_fields(self, workspace_gid):
+                raise AssertionError("read")
+
+        self.assertEqual(
+            ensure_project_fields(Boom(), "ws", Project("p", "code: api"), config, dry_run=False),
+            [],
+        )
+
+    def test_second_pass_is_empty(self):
+        store = _FieldStore()
+        project = Project("p1", "code: api")
+        config = _config()
+        ensure_project_fields(store, "ws", project, config, dry_run=False)
+        store.project = list(store.workspace)
+        store.writes.clear()
+        again = ensure_project_fields(store, "ws", project, config, dry_run=False)
+        self.assertEqual(again, [])
+        self.assertEqual(store.writes, [])
+
+
+class AdvisorLandTests(unittest.TestCase):
+    def test_gist_is_one_line_and_redacted(self):
+        gist = gist_from("Use the parser ghp_abcdefghijklmnopqrstuvwxyz now.\nmore detail")
+        self.assertNotIn("\n", gist)
+        self.assertNotIn("ghp_", gist)
+        self.assertNotIn("more detail", gist)
+        self.assertIn("***", gist)
+
+    def test_timeout_and_missing_advisor_escalate(self):
+        config = _config(
+            "workspace: Demo\n"
+            "advisor:\n"
+            "  enabled: true\n"
+            "  server: cognitive-proxy\n"
+            "  tool: query_twin\n"
+            "  timeout_seconds: 1\n"
+            "  arguments:\n"
+            "    query: '{question}'\n"
+        )
+        task = _task("t", "Ambiguous card")
+
+        class Slow:
+            def call_tool(self, server, tool, arguments):
+                import time
+
+                time.sleep(2)
+                return "too late"
+
+        timed = consult(config, "Is this clear?", task, Slow())
+        self.assertEqual(timed.status, "timeout")
+        self.assertEqual(decide_action("unclear", timed), "escalate")
+        self.assertEqual(decide_action("unclear", AdvisorResult(status="unconfigured")), "escalate")
+
+    def test_advice_does_not_override_hold_or_land_policy(self):
+        config = _config(
+            "workspace: Demo\n"
+            "advisor:\n"
+            "  enabled: true\n"
+            "  server: cognitive-proxy\n"
+            "  tool: prioritise_items\n"
+        )
+        calls = []
+
+        class Recording:
+            def call_tool(self, server, tool, arguments):
+                calls.append((server, tool, arguments))
+                return {"summary": "Ship it now."}
+
+        task = _task("t", "Update finance rules")
+        score = score_assessment(task, {"acceptance": "unclear", "in_scope": True}, config)
+        self.assertEqual(score, "out-of-scope")
+        self.assertEqual(decide_action(score, AdvisorResult(status="ok", gist="Ship it now.")), "skip")
+        self.assertEqual(calls, [])
+        advice = consult(config, ambiguity_question(task, {"acceptance": "unclear"}), task, Recording())
+        self.assertEqual(advice.gist, "Ship it now.")
+        facts = LandFacts(
+            ci_green=True,
+            unresolved_threads=0,
+            draft=False,
+            title="Ready",
+            blast_radius="low",
+        )
+        self.assertEqual(land_decision("needs-review", facts, advice="merge"), "needs-review")
+        self.assertEqual(land_decision("merge", facts, advice="stop"), "merge")
+        risky = LandFacts(True, 0, False, "Ready", blast_radius="high")
+        self.assertEqual(land_decision("merge", risky, advice="merge"), "needs-review")
+        held = LandFacts(True, 0, False, "WIP parser", repo="acme/api", blast_radius="low")
+        self.assertEqual(land_decision("merge", held), "needs-review")
+
+    def test_unclear_without_marker_and_clear_with_marker(self):
+        config = _config()
+        vague = _task("t", "Do the thing", notes="Please fix it.")
+        clear = _task(
+            "c",
+            "Do the thing",
+            notes="Paste everything below this line\n\nAdd a regression test.",
+        )
+        self.assertEqual(score_assessment(vague, {}, config), "unclear")
+        self.assertEqual(score_assessment(clear, {}, config), "fixable")
+        self.assertEqual(
+            score_assessment(clear, {"design_choice": True}, config),
+            "unclear",
+        )
+
+
+class EscalationTests(unittest.TestCase):
+    def test_dry_run_writes_nothing_and_hides_webhook(self):
+        config = _config(
+            "workspace: Demo\n"
+            "coordination:\n"
+            "  comment: true\n"
+            "  waiting_on_owner_project: Waiting on owner\n"
+            "  github_issue: true\n"
+            "  slack_webhook_env: SLACK_WEBHOOK_URL\n"
+        )
+        writes = []
+        result = escalate(
+            config,
+            _task("t", "Parser"),
+            "Acceptance is missing",
+            repo="acme/api",
+            project_gid_for_waiting="",
+            priority_field_gid="",
+            dry_run=True,
+            comment_writer=lambda *args: writes.append(args),
+            task_writer=lambda *args: writes.append(args),
+            status_writer=lambda *args: writes.append(args),
+            github=None,
+            slack_post=lambda url, text: writes.append(url),
+            clock="2026-01-01T00:00:00Z",
+        )
+        self.assertEqual(writes, [])
+        self.assertTrue(result.dry_run)
+        self.assertNotIn("http", result.comment)
+        self.assertIn("stuck", result.comment)
+        self.assertIn("Waiting on owner", " ".join(result.links))
+
+    def test_live_escalation_sets_stuck_and_priority_on_new_task_only(self):
+        config = _config(
+            "workspace: Demo\n"
+            "coordination:\n"
+            "  waiting_on_owner_project: Waiting on owner\n"
+            "  priority_field: Priority\n"
+            "  priority: 2\n"
+            "  github_issue: false\n"
+            "  slack_webhook_env: SLACK_WEBHOOK_URL\n"
+        )
+        seen = {}
+
+        def task_writer(project_gid, name, notes, fields):
+            seen["fields"] = fields
+            seen["project"] = project_gid
+            return {"permalink_url": "https://app.asana.com/0/1/2"}
+
+        def status_writer(task_gid):
+            seen["status_for"] = task_gid
+
+        def comment_writer(task_gid, text):
+            seen["comment"] = text
+
+        os.environ["SLACK_WEBHOOK_URL"] = "https://hooks.slack.com/services/T/B/secret"
+        try:
+            result = escalate(
+                config,
+                _task("card", "Parser"),
+                "Need a decision",
+                repo="",
+                project_gid_for_waiting="wait-project",
+                priority_field_gid="priority-field",
+                dry_run=False,
+                comment_writer=comment_writer,
+                task_writer=task_writer,
+                status_writer=status_writer,
+                github=None,
+                slack_post=lambda url, text: seen.setdefault("slack", text),
+                clock="2026-01-01T00:00:00Z",
+            )
+        finally:
+            os.environ.pop("SLACK_WEBHOOK_URL", None)
+        self.assertEqual(seen["project"], "wait-project")
+        self.assertEqual(seen["fields"], {"priority-field": 2})
+        self.assertEqual(seen["status_for"], "card")
+        self.assertNotIn("hooks.slack.com", seen["comment"])
+        self.assertNotIn("secret", result.comment)
+        self.assertEqual(seen["slack"], "Parser: Need a decision")
+
+
+    def test_github_issue_body_keeps_the_task_marker(self):
+        config = _config(
+            "workspace: Demo\n"
+            "coordination:\n"
+            "  comment: false\n"
+            "  github_issue: true\n"
+        )
+        seen = {}
+
+        class Github:
+            def create_issue(self, repo, title, body):
+                seen["body"] = body
+                return "https://github.com/acme/api/issues/3"
+
+        escalate(
+            config,
+            _task("card", "Parser"),
+            "Need a decision",
+            repo="acme/api",
+            project_gid_for_waiting="",
+            priority_field_gid="",
+            dry_run=False,
+            comment_writer=lambda *args: None,
+            task_writer=lambda *args: {},
+            status_writer=lambda *args: None,
+            github=Github(),
+            slack_post=None,
+            clock="2026-01-01T00:00:00Z",
+        )
+        self.assertIn("Asana-Task: card", seen["body"])
+        self.assertIn("Need a decision", seen["body"])
+
+
+class ClientTests(unittest.TestCase):
+    def test_token_stays_off_the_url_body_and_errors(self):
+        seen = {}
+
+        def transport(method, url, headers, body):
+            seen["url"] = url
+            seen["headers"] = headers
+            seen["body"] = body
+            if method == "GET":
+                return 200, json.dumps({"data": {"gid": "me"}}).encode()
+            return 500, b'{"errors":[{"message":"nope"}]}'
+
+        token = "1/secret-token-value"
+        client = AsanaClient(token, transport=transport, base="https://app.asana.com/api/1.0")
+        self.assertEqual(repr(client), "AsanaClient(token=set)")
+        self.assertEqual(client.me(), "me")
+        self.assertNotIn(token, seen["url"])
+        self.assertEqual(seen["headers"]["Authorization"], f"Bearer {token}")
+        with self.assertRaises(WorkPickerError) as raised:
+            client.add_comment("task", "hello")
+        self.assertNotIn(token, str(raised.exception))
+        self.assertNotIn(token, seen["body"].decode())
+
+    def test_gh_argv_and_env_do_not_carry_the_token(self):
+        argv = gh_search_argv("task-1")
+        self.assertNotIn("ASANA_ACCESS_TOKEN", " ".join(argv))
+        env = scrub_env({"ASANA_ACCESS_TOKEN": "secret", "SLACK_WEBHOOK_URL": "https://hooks.slack.com/x", "PATH": "/bin"})
+        self.assertNotIn("ASANA_ACCESS_TOKEN", env)
+        self.assertNotIn("SLACK_WEBHOOK_URL", env)
+        self.assertEqual(env["PATH"], "/bin")
+
+    def test_plan_dry_run_shows_blocked_cards_and_does_not_write(self):
+        from asana_work_picker.cli import main
+
+        routes = _world()
+        client = AsanaClient("1/test-token", transport=routes, base="https://asana.test/api/1.0")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        buf = StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text(
+                "workspace: Demo\nensure_fields: true\nsections:\n  - Ready\n",
+                encoding="utf-8",
+            )
+            with redirect_stdout(buf):
+                code = main(
+                    ["--config", str(path), "plan", "--format", "json"],
+                    client=client,
+                    probe=Probe(),
+                )
+        self.assertEqual(code, 0, buf.getvalue())
+        methods = [call[0] for call in routes.calls]
+        self.assertNotIn("POST", methods)
+        self.assertNotIn("PUT", methods)
+        payload = json.loads(buf.getvalue())
+        self.assertEqual(payload["picks"][0]["name"], "Parser")
+        self.assertEqual(payload["blocked"][0]["name"], "Tokenizer")
+        self.assertEqual(payload["blocked"][0]["waiting_on"], ["Parser"])
+        self.assertTrue(payload["field_changes"])
+        self.assertNotIn("Backlog card", buf.getvalue())
+        self.assertFalse(any("/projects/proj-9/" in call[1] for call in routes.calls))
+        self.assertFalse(any("sec-2" in call[1] for call in routes.calls))
+
+    def test_summary_redacts_and_claim_shape(self):
+        text = format_summary(
+            {
+                "worker": "asana-work-picker",
+                "projects": ["code: api"],
+                "field_changes": [
+                    {"action": "create_field", "field": "Status", "project": "code: api"},
+                    {"action": "add_option", "field": "Worker", "option": "asana-work-picker", "project": "code: api"},
+                ],
+                "blocked": [{"name": "Tokenizer", "waiting_on": ["Parser"]}],
+                "cycles": [["Left", "Right"]],
+                "advisor": [{"question": "Which parser?", "gist": "Keep the current one."}],
+                "outcomes": [],
+            }
+        )
+        self.assertIn("Tokenizer waits on: Parser", text)
+        self.assertIn("Left -> Right", text)
+        self.assertIn("create_field Status", text)
+        status = CustomField(
+            "st",
+            "Status",
+            "enum",
+            tuple(EnumOption(name, name) for name in ("to-do", "in progress", "needs review", "stuck", "done")),
+        )
+        worker = CustomField("wk", "Worker", "enum", (EnumOption("opt", "asana-work-picker"),))
+        bot = CustomField("bot", "Responsible bot", "text")
+        values = claim_values(_config(), [status, worker, bot])
+        self.assertEqual(values["st"], "in progress")
+        self.assertEqual(values["wk"], "opt")
+        self.assertEqual(values["bot"], "asana-work-picker")
+        cleared = unclaim_values(_config(), [status, worker, bot], current_bot="asana-work-picker")
+        self.assertIsNone(cleared["wk"])
+        self.assertIsNone(cleared["bot"])
+        self.assertEqual(cleared["st"], "to-do")
+
+    def test_helper_source_does_not_merge(self):
+        package = ROOT / "asana_work_picker"
+        text = "\n".join(path.read_text(encoding="utf-8") for path in package.rglob("*.py"))
+        self.assertNotIn("pr merge", text)
+        self.assertNotIn("--squash", text)
+
+
+class _FieldStore:
+    def __init__(self, workspace=None, project=None):
+        self.workspace = list(workspace or [])
+        self.project = list(project or [])
+        self.writes = []
+
+    def list_custom_fields(self, workspace_gid):
+        return list(self.workspace)
+
+    def list_project_fields(self, project_gid):
+        return list(self.project)
+
+    def create_enum_field(self, workspace_gid, name, options):
+        self.writes.append(("create_enum", name, tuple(options)))
+        field = CustomField(
+            f"new-{name}",
+            name,
+            "enum",
+            tuple(EnumOption(f"o-{option}", option) for option in options),
+        )
+        self.workspace.append(field)
+        return field
+
+    def create_text_field(self, workspace_gid, name):
+        self.writes.append(("create_text", name))
+        field = CustomField(f"new-{name}", name, "text")
+        self.workspace.append(field)
+        return field
+
+    def add_enum_option(self, field_gid, name):
+        self.writes.append(("add_option", field_gid, name))
+
+    def add_field_to_project(self, project_gid, field_gid):
+        self.writes.append(("attach", project_gid, field_gid))
+        match = next(field for field in self.workspace if field.gid == field_gid)
+        if match not in self.project:
+            self.project.append(match)
+
+
+class _Routes:
+    def __init__(self, routes):
+        self.routes = routes
+        self.calls = []
+
+    def __call__(self, method, url, headers, body):
+        self.calls.append((method, url, headers, body))
+        path = url.split("?", 1)[0]
+        matches = [
+            (needle, payload)
+            for item_method, needle, payload in self.routes
+            if item_method == method and path.endswith(needle)
+        ]
+        if not matches:
+            return 404, b'{"errors":[{"message":"missing"}]}'
+        needle, payload = sorted(matches, key=lambda item: len(item[0]), reverse=True)[0]
+        if callable(payload):
+            payload = payload(body)
+        return 200, json.dumps(payload).encode()
+
+
+def _data(obj):
+    return {"data": obj}
+
+
+def _world():
+    task = {
+        "gid": "card-1",
+        "name": "Parser",
+        "notes": "Paste everything below this line\n\nMake it smaller.",
+        "completed": False,
+        "permalink_url": "",
+        "assignee": None,
+        "tags": [],
+        "custom_fields": [],
+        "memberships": [
+            {"project": {"gid": "proj-1", "name": "code: api"}, "section": {"name": "Ready"}}
+        ],
+    }
+    blocked = {
+        "gid": "card-2",
+        "name": "Tokenizer",
+        "notes": "",
+        "completed": False,
+        "assignee": None,
+        "tags": [],
+        "custom_fields": [],
+        "memberships": [
+            {"project": {"gid": "proj-1", "name": "code: api"}, "section": {"name": "Ready"}}
+        ],
+    }
+    routes = [
+        ("GET", "/users/me", _data({"gid": "me"})),
+        ("GET", "/workspaces", _data([{"gid": "ws", "name": "Demo"}])),
+        (
+            "GET",
+            "/workspaces/ws/projects",
+            _data(
+                [
+                    {"gid": "proj-1", "name": "code: api", "archived": False},
+                    {"gid": "proj-9", "name": "notes", "archived": False},
+                ]
+            ),
+        ),
+        (
+            "GET",
+            "/projects/proj-1/sections",
+            _data(
+                [
+                    {"gid": "sec-1", "name": "Ready"},
+                    {"gid": "sec-2", "name": "Backlog"},
+                ]
+            ),
+        ),
+        (
+            "GET",
+            "/sections/sec-1/tasks",
+            _data([{"gid": "card-1", "completed": False}, {"gid": "card-2", "completed": False}]),
+        ),
+        ("GET", "/tasks/card-1/subtasks", _data([])),
+        ("GET", "/tasks/card-2/subtasks", _data([])),
+        ("GET", "/tasks/card-1/stories", _data([])),
+        ("GET", "/tasks/card-2/stories", _data([])),
+        ("GET", "/tasks/card-1/dependencies", _data([])),
+        (
+            "GET",
+            "/tasks/card-2/dependencies",
+            _data([{"gid": "card-1", "name": "Parser", "completed": False}]),
+        ),
+        ("GET", "/tasks/card-1", _data(task)),
+        ("GET", "/tasks/card-2", _data(blocked)),
+        ("GET", "/workspaces/ws/custom_fields", _data([])),
+        ("GET", "/projects/proj-1/custom_field_settings", _data([])),
+    ]
+    return _Routes(routes)
+
+
+if __name__ == "__main__":
+    unittest.main()

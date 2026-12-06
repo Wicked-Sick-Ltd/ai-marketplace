@@ -1,0 +1,94 @@
+# Copy this file to work-picker.config.yaml. The copy is gitignored.
+# Set the workspace name there. Do not put tokens, webhook URLs, email
+# addresses, host names, or workspace gids in either file.
+# ASANA_ACCESS_TOKEN comes from the environment.
+
+workspace: "Example workspace"
+
+# Unioned with projects whose names match project_name_pattern.
+# Leave this empty here. Real gids belong only in the gitignored copy.
+project_gids: []
+
+project_name_pattern: '^code: '
+
+# Section names to include. Empty means every section, in board order.
+sections: []
+
+fields:
+  status:
+    name: Status
+    options:
+      todo: "to-do"
+      in_progress: "in progress"
+      needs_review: "needs review"
+      stuck: stuck
+      done: done
+  worker:
+    name: Worker
+  responsible_bot:
+    name: Responsible bot
+    enabled: true
+
+worker_label: asana-work-picker
+
+max_prs_in_flight: 3
+
+repos:
+  allow: []
+  deny: []
+
+# Case-insensitive substrings. A match is never picked.
+# Omit the whole holds key to keep these same built-in patterns.
+holds:
+  title:
+    - finance
+    - billing
+    - trading
+    - auth
+    - cookie
+    - dns
+    - prod db
+    - infra
+  tags:
+    - finance
+    - billing
+    - trading
+    - auth
+    - cookie
+    - dns
+    - infra
+  repos:
+    - finance
+    - billing
+    - trading
+    - auth
+    - cookie
+    - dns
+    - infra
+
+land_policy: needs-review
+
+ensure_fields: true
+
+# Task name that receives the run summary comment. Empty prints stdout only.
+summary_task: ""
+
+acceptance_marker: "Paste everything below this line"
+
+# Optional MCP tool. Advice never overrides a hold or the land policy.
+advisor:
+  enabled: false
+  server: ""
+  tool: ""
+  timeout_seconds: 60
+  arguments:
+    query: "{question}"
+
+# Raise the question and move on. Never wait for a reply.
+coordination:
+  comment: true
+  waiting_on_owner_project: ""
+  priority_field: ""
+  priority:
+  github_issue: false
+  slack_webhook_env: SLACK_WEBHOOK_URL

@@ -1,0 +1,198 @@
+"""Discover projects and load the incomplete cards on their boards."""
+
+from __future__ import annotations
+
+import re
+
+from asana_work_picker.asana import AsanaClient, task_from_payload
+from asana_work_picker.config import Config
+from asana_work_picker.errors import WorkPickerError
+from asana_work_picker.fields import ensure_project_fields
+from asana_work_picker.model import FieldChange, Project, Selection, Task
+from asana_work_picker.select import plan_cards
+
+
+class Board:
+    def __init__(
+        self,
+        projects: list[Project],
+        roots: list[Task],
+        edges: dict[str, tuple[str, ...]],
+        names: dict[str, str],
+        completed: dict[str, bool],
+        field_changes: list[FieldChange],
+    ) -> None:
+        self.projects = projects
+        self.roots = roots
+        self.edges = edges
+        self.names = names
+        self.completed = completed
+        self.field_changes = field_changes
+
+
+def load_board(client: AsanaClient, config: Config, *, dry_run: bool) -> Board:
+    workspace_gid = client.resolve_workspace(config.workspace, config.workspace_gid)
+    projects = discover_projects(client, config, workspace_gid)
+    changes: list[FieldChange] = []
+    for project in projects:
+        changes.extend(
+            ensure_project_fields(
+                client,
+                workspace_gid,
+                project,
+                config,
+                dry_run=dry_run,
+            )
+        )
+    roots: list[Task] = []
+    edges: dict[str, tuple[str, ...]] = {}
+    names: dict[str, str] = {}
+    completed: dict[str, bool] = {}
+    seen: set[str] = set()
+    sequence = 0
+    for project in projects:
+        sections = client.list_sections(project.gid)
+        if config.sections:
+            wanted = set(config.sections)
+            sections = [section for section in sections if section.name in wanted]
+        for section in sections:
+            for gid, is_complete in client.list_section_task_gids(section.gid):
+                if is_complete or gid in seen:
+                    continue
+                seen.add(gid)
+                task, sequence = _load_tree(
+                    client,
+                    config,
+                    gid,
+                    project,
+                    section.name,
+                    sequence,
+                    seen,
+                )
+                roots.append(task)
+    _dependency_closure(client, _all_gids(roots), edges, names, completed)
+    return Board(projects, roots, edges, names, completed, changes)
+
+
+def discover_projects(client: AsanaClient, config: Config, workspace_gid: str) -> list[Project]:
+    pattern = re.compile(config.project_name_pattern)
+    found: list[Project] = []
+    seen: set[str] = set()
+    for project in client.list_projects(workspace_gid):
+        if pattern.search(project.name) and project.gid not in seen:
+            found.append(project)
+            seen.add(project.gid)
+    for gid in config.project_gids:
+        if gid in seen:
+            continue
+        project = client.get_project(gid)
+        found.append(project)
+        seen.add(project.gid)
+    if not found:
+        raise WorkPickerError("no projects matched the config")
+    return found
+
+
+def iter_tasks(tasks: list[Task]):
+    for task in tasks:
+        yield task
+        yield from iter_tasks(list(task.children))
+
+
+def select_board(
+    board: Board,
+    config: Config,
+    *,
+    me_gid: str,
+    hits: dict[str, tuple[str, ...]],
+    issue_states: dict[str, str],
+    completed_extra: set[str] | None = None,
+    in_flight: int = 0,
+) -> Selection:
+    return plan_cards(
+        board.roots,
+        config,
+        me_gid=me_gid,
+        hits=hits,
+        issue_states=issue_states,
+        edges=board.edges,
+        names=board.names,
+        completed=board.completed,
+        completed_extra=completed_extra,
+        in_flight=in_flight,
+    )
+
+
+def _load_tree(
+    client: AsanaClient,
+    config: Config,
+    gid: str,
+    project: Project,
+    section_name: str,
+    sequence: int,
+    seen: set[str],
+) -> tuple[Task, int]:
+    row = client.get_task(gid)
+    deps = tuple(client.list_dependencies(gid))
+    stories = tuple(client.list_stories(gid))
+    children: list[Task] = []
+    for child_gid, child_done in client.list_subtasks(gid):
+        if child_done or child_gid in seen:
+            continue
+        seen.add(child_gid)
+        child, sequence = _load_tree(
+            client, config, child_gid, project, section_name, sequence, seen
+        )
+        children.append(child)
+    sequence += 1
+    task = task_from_payload(
+        row,
+        project_gid=project.gid,
+        project_name=project.name,
+        section_name=section_name,
+        status_field=config.fields.status,
+        worker_field=config.fields.worker,
+        bot_field=config.fields.responsible_bot,
+        sequence=sequence,
+        children=tuple(children),
+        dependencies=deps,
+        stories=stories,
+    )
+    return task, sequence
+
+
+def _all_gids(tasks: list[Task]) -> list[str]:
+    found: list[str] = []
+
+    def walk(task: Task) -> None:
+        found.append(task.gid)
+        for child in task.children:
+            walk(child)
+
+    for task in tasks:
+        walk(task)
+    return found
+
+
+def _dependency_closure(
+    client: AsanaClient,
+    roots: list[str],
+    edges: dict[str, tuple[str, ...]],
+    names: dict[str, str],
+    completed: dict[str, bool],
+    cap: int = 100,
+) -> None:
+    queue = list(roots)
+    seen: set[str] = set()
+    while queue and len(seen) < cap:
+        gid = queue.pop(0)
+        if gid in seen:
+            continue
+        seen.add(gid)
+        deps = client.list_dependencies(gid)
+        edges[gid] = tuple(dep.gid for dep in deps if not dep.completed)
+        for dep in deps:
+            names[dep.gid] = dep.name
+            completed[dep.gid] = dep.completed
+            if not dep.completed and dep.gid not in seen:
+                queue.append(dep.gid)

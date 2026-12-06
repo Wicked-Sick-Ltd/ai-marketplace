@@ -779,6 +779,118 @@ def red_team_review_is_public() -> None:
         raise SystemExit("gemini/README.md must give Antigravity and Gemini CLI install steps")
 
 
+ASANA_WORK_PICKER_DESCRIPTION = (
+    "Pick matching Asana work, check it is fixable, claim it, and hand the "
+    "pull request to pr-flow. Read-only until a card is claimed. Default land "
+    "policy is needs-review."
+)
+
+
+def asana_work_picker_is_public() -> None:
+    private = (
+        "ultracode",
+        "ultrareview",
+        "ai-grok-repo",
+        "ai-codex-repo",
+        "ai-claude-repo",
+        "ai-copilot-repo",
+        "ai-cursor-repo",
+        "ai-gemini-repo",
+        "skills-port",
+        "code-catalog",
+    )
+    forbidden_sha256 = {
+        "0cf548e7d1b66f356aa4be3ef8884f0ec14158a3c09300fb08ed9651f39ddd25",
+        "6c2a806e0d9ad255834ea0e03f159be06346c0d7718d6e1e31c330243509fdd6",
+    }
+    token_re = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z0-9]+")
+    for key, path in validate.INDEXES.items():
+        data = json.loads(path.read_text())
+        matches = [plugin for plugin in data["plugins"] if plugin.get("name") == "asana-work-picker"]
+        if len(matches) != 1:
+            raise SystemExit(f"{key} should list asana-work-picker once, found {len(matches)}")
+        plugin = matches[0]
+        if plugin.get("description") != ASANA_WORK_PICKER_DESCRIPTION:
+            raise SystemExit(f"{key} asana-work-picker description drifted: {plugin.get('description')!r}")
+        blob = json.dumps(plugin)
+        for token in private:
+            if token in blob:
+                raise SystemExit(f"{key} asana-work-picker still contains {token}")
+        for token in token_re.findall(blob):
+            digest = hashlib.sha256(token.encode()).hexdigest()
+            if digest in forbidden_sha256:
+                raise SystemExit(f"{key} asana-work-picker contains a forbidden token")
+        source = plugin.get("source")
+        if key == "cursor":
+            if source != "plugins/asana-work-picker":
+                raise SystemExit(f"cursor source is {source!r}")
+        elif source != "./plugins/asana-work-picker":
+            raise SystemExit(f"{key} source is {source!r}")
+        if key == "codex":
+            if "version" in plugin:
+                raise SystemExit("codex asana-work-picker must not set version")
+            if plugin.get("category") != "Developer Tools":
+                raise SystemExit(f"codex category is {plugin.get('category')!r}")
+        else:
+            if plugin.get("version") != "1.0.0":
+                raise SystemExit(f"{key} version is {plugin.get('version')!r}")
+            if plugin.get("category") != "developer-tools":
+                raise SystemExit(f"{key} category is {plugin.get('category')!r}")
+    manifest = ROOT / "plugins" / "asana-work-picker" / ".claude-plugin" / "plugin.json"
+    version = json.loads(manifest.read_text())["version"]
+    if version != "1.0.0":
+        raise SystemExit(f"plugin.json version is {version!r}")
+    extension = ROOT / "plugins" / "asana-work-picker" / "gemini-extension.json"
+    if not extension.is_file():
+        raise SystemExit("gemini-extension.json must sit at the plugin root")
+    if "contextFileName" in extension.read_text():
+        raise SystemExit("gemini-extension.json must not set contextFileName")
+    skill = ROOT / "plugins" / "asana-work-picker" / "skills" / "asana-work-picker" / "SKILL.md"
+    skill_text = skill.read_text()
+    for phrase in (
+        "dry-run",
+        "ensure_fields",
+        "pr-flow",
+        "needs-review",
+        "advisor",
+        "dependencies",
+        "ASANA_ACCESS_TOKEN",
+    ):
+        if phrase not in skill_text:
+            raise SystemExit(f"skill is missing {phrase}")
+    package_readme = (ROOT / "plugins" / "asana-work-picker" / "README.md").read_text()
+    for phrase in ("Claude Code", "Codex", "Cursor", "Grok", "agy plugin install"):
+        if phrase not in package_readme:
+            raise SystemExit(f"package README is missing {phrase}")
+    vendored = (ROOT / "plugins" / "asana-work-picker" / "VENDORED.md").read_text()
+    if "no separate upstream pin" not in vendored.lower():
+        raise SystemExit("asana-work-picker VENDORED.md must state there is no separate upstream pin")
+    if re.search(r"`[0-9a-f]{40}`", vendored):
+        raise SystemExit("asana-work-picker VENDORED.md must not invent an upstream commit")
+    text_suffixes = {".py", ".md", ".json", ".yaml", ".yml", ".txt"}
+    plugin_text = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in (ROOT / "plugins" / "asana-work-picker").rglob("*")
+        if path.is_file() and path.suffix in text_suffixes and "__pycache__" not in path.parts
+    )
+    for token in private:
+        if token in plugin_text:
+            raise SystemExit(f"asana-work-picker plugin contains {token}")
+    for token in token_re.findall(plugin_text):
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        if digest in forbidden_sha256:
+            raise SystemExit("asana-work-picker plugin contains a forbidden token")
+    readme = (ROOT / "README.md").read_text()
+    if not any(line.startswith("| asana-work-picker |") for line in readme.splitlines()):
+        raise SystemExit("README inventory is missing asana-work-picker")
+    gemini = (ROOT / "gemini" / "README.md").read_text()
+    if "plugins/asana-work-picker" not in gemini:
+        raise SystemExit("gemini/README.md must document asana-work-picker")
+    section = gemini.split("## Asana work picker", 1)[-1].split("\n## ", 1)[0]
+    if "agy plugin install" not in section or "gemini extensions install" not in section:
+        raise SystemExit("gemini/README.md must give Antigravity and Gemini CLI install steps")
+
+
 def main() -> None:
     run_validate()
     relative_source_records_provenance()
@@ -786,6 +898,7 @@ def main() -> None:
     vendored_relative_source_is_allowed()
     amiga_decoding_is_public()
     red_team_review_is_public()
+    asana_work_picker_is_public()
     pr_flow_pins_dedicated_repo()
     cursor_accepts_pr_flow_github_pin()
     obsidian_pin_is_the_merge_commit()

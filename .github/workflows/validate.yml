@@ -18,3 +18,5 @@ jobs:
         run: python3 scripts/test_validate.py
       - name: Dependabot alerts helper smoke tests
         run: python3 scripts/test_dependabot_alerts.py
+      - name: Asana work picker tests
+        run: python3 -m unittest discover -s plugins/asana-work-picker/tests -v

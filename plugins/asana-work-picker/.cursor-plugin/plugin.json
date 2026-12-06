@@ -1,0 +1,22 @@
+{
+  "name": "asana-work-picker",
+  "displayName": "Asana work picker",
+  "version": "1.0.0",
+  "description": "Pick matching Asana work, check it is fixable, claim it, and hand the pull request to pr-flow. Read-only until a card is claimed. Default land policy is needs-review.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com"
+  },
+  "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+  "homepage": "https://github.com/Wicked-Sick-Ltd/ai-marketplace/tree/main/plugins/asana-work-picker",
+  "license": "MIT",
+  "keywords": [
+    "asana",
+    "work-picker",
+    "pull-request",
+    "pr-flow"
+  ],
+  "category": "developer-tools",
+  "logo": "assets/logo.svg",
+  "skills": "./skills/"
+}

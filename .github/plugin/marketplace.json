@@ -114,6 +114,19 @@
         "email": "hello@wickedsick.com"
       },
       "source": "./plugins/red-team-review"
+    },
+    {
+      "name": "asana-work-picker",
+      "version": "1.0.0",
+      "description": "Pick matching Asana work, check it is fixable, claim it, and hand the pull request to pr-flow. Read-only until a card is claimed. Default land policy is needs-review.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "license": "MIT",
+      "category": "developer-tools",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": "./plugins/asana-work-picker"
     }
   ]
 }
