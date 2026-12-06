@@ -308,6 +308,20 @@ def _repos(task: Task) -> tuple[str, ...]:
     return repo_hints(task.notes, task.name)
 
 
+def card_scope_block(task: Task, config: Config) -> str:
+    """Return hold or repo reason when this card is outside the runner's scope."""
+    return _hold(task, config) or _repo_policy(task, config)
+
+
+def target_repo_block(config: Config, repo: str) -> str:
+    """Return hold or repo reason when a named owner/name target is outside scope."""
+    repo = (repo or "").strip()
+    if not repo:
+        return ""
+    probe = Task(gid="", name="", notes=f"https://github.com/{repo}")
+    return _hold(probe, config) or _repo_policy(probe, config)
+
+
 def _repo_policy(task: Task, config: Config) -> str:
     repos = _repos(task)
     for repo in repos:

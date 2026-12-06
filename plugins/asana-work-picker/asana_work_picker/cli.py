@@ -16,6 +16,7 @@ from asana_work_picker.actions import (
     advice_comment,
     claim_comment,
     claim_values,
+    field_gids,
     status_comment,
     status_values,
     stuck_values,
@@ -39,7 +40,7 @@ from asana_work_picker.fields import ensure_project_fields
 from asana_work_picker.github_probe import GithubProbe
 from asana_work_picker.land import LandFacts, land_decision
 from asana_work_picker.model import Project, Task
-from asana_work_picker.select import plan_cards, render_plan
+from asana_work_picker.select import card_scope_block, plan_cards, render_plan, target_repo_block
 from asana_work_picker.summary import format_summary
 from asana_work_picker.textutil import STUCK_MARKER
 
@@ -356,6 +357,10 @@ def _escalate(args, client, probe, slack, now) -> int:
     preview = _one_task(asana, config, args.task)
     if preview.worker_name and preview.worker_name != config.worker_label:
         raise WorkPickerError("task is owned by another runner")
+    if card_scope_block(preview, config):
+        raise WorkPickerError("task is out of scope")
+    if target_repo_block(config, args.repo):
+        raise WorkPickerError("repo is not allowed")
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
     waiting_gid = ""
     priority_gid = ""
@@ -494,6 +499,7 @@ def _one_task(asana: AsanaClient, config: Config, task_gid: str, preferred: set[
         sequence=0,
         dependencies=tuple(asana.list_dependencies(task_gid)),
         stories=tuple(asana.list_stories(task_gid)),
+        bound_gids=field_gids(config, asana.list_project_fields(project_gid)),
     )
 
 
@@ -591,6 +597,7 @@ def _branch(asana: AsanaClient, config: Config, gid: str, seen: set[str]) -> Tas
         children=tuple(children),
         dependencies=tuple(asana.list_dependencies(gid)),
         stories=tuple(asana.list_stories(gid)),
+        bound_gids=field_gids(config, asana.list_project_fields(project_gid)),
     )
 
 
@@ -618,6 +625,7 @@ def _with_ancestors(asana: AsanaClient, config: Config, node: Task, seen: set[st
         children=(node,),
         dependencies=tuple(asana.list_dependencies(parent_gid)),
         stories=tuple(asana.list_stories(parent_gid)),
+        bound_gids=field_gids(config, asana.list_project_fields(project_gid)),
     )
     return _with_ancestors(asana, config, parent, seen)
 

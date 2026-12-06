@@ -109,6 +109,27 @@ def advice_comment(config: Config, clock: str, question: str, gist: str) -> str:
     )
 
 
+def field_gids(config: Config, fields: list[CustomField]) -> dict[str, str]:
+    """Map Status, Worker, and Responsible bot names to this project's field gids.
+
+    Reads must use these gids. A task can carry another project's field with the
+    same name, and a name-only match would describe the wrong card.
+    """
+    gids: dict[str, str] = {}
+    for name, subtype in (
+        (config.fields.status, "enum"),
+        (config.fields.worker, "enum"),
+    ):
+        try:
+            gids[name] = require_field(fields, name, subtype).gid
+        except WorkPickerError:
+            continue
+    bot = _optional_field(fields, config.fields.responsible_bot)
+    if bot is not None:
+        gids[config.fields.responsible_bot] = bot.gid
+    return gids
+
+
 def _optional_field(fields: list[CustomField], name: str) -> CustomField | None:
     matches = [item for item in fields if item.name == name]
     if not matches:

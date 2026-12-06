@@ -1018,6 +1018,9 @@ class ClientTests(unittest.TestCase):
             def list_projects(self, workspace_gid):
                 return [Project("p", "code: api")]
 
+            def list_project_fields(self, project_gid):
+                return []
+
             def update_task(self, *args, **kwargs):
                 self.writes.append("update")
 
@@ -1060,6 +1063,7 @@ class ClientTests(unittest.TestCase):
                     "completed": False,
                     "custom_fields": [
                         {
+                            "gid": "wk",
                             "name": "Worker",
                             "resource_subtype": "enum",
                             "enum_value": {"gid": "o", "name": "someone-else"},
@@ -1084,6 +1088,9 @@ class ClientTests(unittest.TestCase):
 
             def list_projects(self, workspace_gid):
                 return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return [CustomField("wk", "Worker", "enum", (EnumOption("o", "someone-else"),))]
 
             def update_custom_fields(self, *args, **kwargs):
                 self.writes.append("fields")
@@ -1249,6 +1256,7 @@ class ClientTests(unittest.TestCase):
                     "completed": False,
                     "custom_fields": [
                         {
+                            "gid": "wk",
                             "name": "Worker",
                             "resource_subtype": "enum",
                             "enum_value": {"gid": "o", "name": "someone-else"},
@@ -1284,8 +1292,7 @@ class ClientTests(unittest.TestCase):
                 self.writes.append("comment")
 
             def list_project_fields(self, project_gid):
-                self.writes.append("fields-read")
-                return []
+                return [CustomField("wk", "Worker", "enum", (EnumOption("o", "someone-else"),))]
 
         client = Owned()
         with tempfile.TemporaryDirectory() as tmp:
@@ -1297,6 +1304,160 @@ class ClientTests(unittest.TestCase):
             )
         self.assertEqual(code, 1)
         self.assertEqual(client.writes, [])
+
+    def test_unclaim_uses_the_selected_projects_worker_field(self):
+        from asana_work_picker.asana import task_from_payload
+        from asana_work_picker.cli import main
+
+        row = {
+            "gid": "t1",
+            "name": "Parser",
+            "notes": "",
+            "completed": False,
+            "custom_fields": [
+                {
+                    "gid": "wk-board",
+                    "name": "Worker",
+                    "resource_subtype": "enum",
+                    "enum_value": {"gid": "o", "name": "someone-else"},
+                },
+                {
+                    "gid": "wk-other",
+                    "name": "Worker",
+                    "resource_subtype": "enum",
+                    "enum_value": {"gid": "m", "name": "asana-work-picker"},
+                },
+            ],
+            "memberships": [
+                {"project": {"gid": "p", "name": "code: api"}, "section": {"name": "Ready"}}
+            ],
+        }
+        bound = task_from_payload(
+            row,
+            project_gid="p",
+            project_name="code: api",
+            section_name="Ready",
+            status_field="Status",
+            worker_field="Worker",
+            bot_field="Responsible bot",
+            sequence=0,
+            bound_gids={"Worker": "wk-board"},
+        )
+        self.assertEqual(bound.worker_name, "someone-else")
+
+        class Owned:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                return row
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return [
+                    CustomField(
+                        "wk-board",
+                        "Worker",
+                        "enum",
+                        (EnumOption("o", "someone-else"), EnumOption("m", "asana-work-picker")),
+                    )
+                ]
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        client = Owned()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            code = main(
+                ["unclaim", "--config", str(path), "--task", "t1", "--reason", "wrong card"],
+                client=client,
+            )
+        self.assertEqual(code, 1)
+        self.assertEqual(client.writes, [])
+
+    def test_escalate_refuses_holds_and_disallowed_repos(self):
+        from io import StringIO
+        from contextlib import redirect_stderr
+
+        from asana_work_picker.cli import main
+
+        class Open:
+            def __init__(self, name):
+                self.name = name
+                self.writes = []
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": self.name,
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+            def create_issue(self, *args, **kwargs):
+                self.writes.append("issue")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text(
+                "workspace: Demo\nrepos:\n  allow:\n    - acme/api\n",
+                encoding="utf-8",
+            )
+            cases = (
+                (Open("Fix finance export"), ["escalate", "--config", str(path), "--task", "t1", "--reason", "unclear", "--repo", "acme/api"], "task is out of scope"),
+                (Open("Parser"), ["escalate", "--config", str(path), "--task", "t1", "--reason", "unclear", "--repo", "acme/other"], "repo is not allowed"),
+            )
+            for client, argv, message in cases:
+                err = StringIO()
+                with redirect_stderr(err):
+                    code = main(argv, client=client)
+                self.assertEqual(code, 1)
+                self.assertEqual(client.writes, [])
+                self.assertIn(message, err.getvalue())
 
     def test_claim_uses_the_matched_project_membership(self):
         from asana_work_picker.cli import _project_context

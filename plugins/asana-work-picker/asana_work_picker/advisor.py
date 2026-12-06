@@ -164,23 +164,15 @@ def ambiguity_question(task: Task, assessment: dict) -> str:
 
 def score_assessment(task: Task, assessment: dict, config: Config) -> str:
     """Return fixable, unclear, or out-of-scope. Holds and repo policy win."""
-    from asana_work_picker.select import _hold, _repo_policy
+    from asana_work_picker.select import card_scope_block, target_repo_block
 
-    if _hold(task, config) or _repo_policy(task, config):
+    if card_scope_block(task, config):
         return "out-of-scope"
     if assessment.get("in_scope") is False:
         return "out-of-scope"
     repo = assessment.get("repo") or ""
-    if isinstance(repo, str) and repo:
-        probe = Task(
-            gid=task.gid,
-            name=task.name,
-            notes=f"https://github.com/{repo}",
-            tags=task.tags,
-            project_name=task.project_name,
-        )
-        if _hold(probe, config) or _repo_policy(probe, config):
-            return "out-of-scope"
+    if isinstance(repo, str) and target_repo_block(config, repo):
+        return "out-of-scope"
     acceptance = assessment.get("acceptance")
     if acceptance not in ("clear", "unclear", "missing"):
         acceptance = _infer_acceptance(task, config)

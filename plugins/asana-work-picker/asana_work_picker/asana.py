@@ -419,6 +419,7 @@ def task_from_payload(
     children: tuple[Task, ...] = (),
     dependencies: tuple[Dep, ...] = (),
     stories: tuple[Story, ...] = (),
+    bound_gids: Optional[dict] = None,
 ) -> Task:
     status_name = None
     worker_name = None
@@ -427,6 +428,8 @@ def task_from_payload(
         if not isinstance(custom, dict):
             continue
         name = str(custom.get("name") or "")
+        if bound_gids is not None and str(custom.get("gid") or "") != bound_gids.get(name, ""):
+            continue
         if name == status_field:
             enum_value = custom.get("enum_value") or {}
             if isinstance(enum_value, dict) and enum_value.get("name"):

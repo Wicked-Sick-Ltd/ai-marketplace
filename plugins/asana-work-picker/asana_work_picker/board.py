@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from asana_work_picker.actions import field_gids
 from asana_work_picker.asana import AsanaClient, task_from_payload
 from asana_work_picker.config import Config
 from asana_work_picker.errors import WorkPickerError
@@ -53,6 +54,7 @@ def load_board(client: AsanaClient, config: Config, *, dry_run: bool) -> Board:
     consumed: set[str] = set()
     sequence = 0
     for project in projects:
+        bound = field_gids(config, client.list_project_fields(project.gid))
         sections = client.list_sections(project.gid)
         if config.sections:
             wanted = set(config.sections)
@@ -72,6 +74,7 @@ def load_board(client: AsanaClient, config: Config, *, dry_run: bool) -> Board:
                     seen,
                     loaded,
                     consumed,
+                    bound,
                 )
                 roots.append(task)
     roots = [root for root in roots if root.gid not in consumed]
@@ -138,6 +141,7 @@ def _load_tree(
     seen: set[str],
     loaded: dict[str, Task],
     consumed: set[str],
+    bound_gids: dict[str, str],
 ) -> tuple[Task, int]:
     row = client.get_task(gid)
     deps = tuple(client.list_dependencies(gid))
@@ -163,6 +167,7 @@ def _load_tree(
             seen,
             loaded,
             consumed,
+            bound_gids,
         )
         children.append(child)
         consumed.add(child_gid)
@@ -179,6 +184,7 @@ def _load_tree(
         children=tuple(children),
         dependencies=deps,
         stories=stories,
+        bound_gids=bound_gids,
     )
     loaded[task.gid] = task
     return task, sequence
