@@ -43,6 +43,7 @@ def escalate(
     project_gid_for_waiting: str,
     priority_field_gid: str,
     dry_run: bool,
+    waiting_unavailable: bool = False,
     comment_writer,
     task_writer,
     status_writer,
@@ -61,7 +62,9 @@ def escalate(
     links: list[str] = []
     waiting_project = config.coordination.waiting_on_owner_project
     if waiting_project:
-        if dry_run or not project_gid_for_waiting:
+        if waiting_unavailable:
+            links.append("waiting-on-owner project lookup failed")
+        elif dry_run or not project_gid_for_waiting:
             links.append(f"waiting-on-owner project {waiting_project}")
         else:
             fields: dict[str, object] = {}

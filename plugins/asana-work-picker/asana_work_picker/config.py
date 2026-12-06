@@ -416,7 +416,10 @@ def _coordination(data: object) -> CoordinationConfig:
         isinstance(priority, bool) or not isinstance(priority, (int, float))
     ):
         raise WorkPickerError("config coordination.priority must be a number when set")
-    env_name = _optional_str(data.get("slack_webhook_env", "SLACK_WEBHOOK_URL"), "slack_webhook_env")
+    if "slack_webhook_env" in data:
+        env_name = _optional_str(data.get("slack_webhook_env"), "slack_webhook_env")
+    else:
+        env_name = "SLACK_WEBHOOK_URL"
     if env_name and not _ENV_NAME_RE.fullmatch(env_name):
         raise WorkPickerError("config slack_webhook_env must be an environment variable name")
     return CoordinationConfig(
@@ -427,7 +430,7 @@ def _coordination(data: object) -> CoordinationConfig:
         priority_field=_optional_str(data.get("priority_field"), "priority_field"),
         priority=priority,
         github_issue=github_issue,
-        slack_webhook_env=env_name or "SLACK_WEBHOOK_URL",
+        slack_webhook_env=env_name,
     )
 
 

@@ -158,7 +158,7 @@ class AsanaClient:
     def list_stories(self, gid: str) -> list[Story]:
         rows = self._get_list(
             f"/tasks/{gid}/stories",
-            {"opt_fields": "gid,created_at,text,resource_subtype", "limit": "100"},
+            {"opt_fields": "gid,created_at,text,resource_subtype,created_by.gid", "limit": "100"},
         )
         return [
             Story(
@@ -166,6 +166,7 @@ class AsanaClient:
                 created_at=str(row.get("created_at") or ""),
                 text=str(row.get("text") or ""),
                 subtype=str(row.get("resource_subtype") or ""),
+                created_by_gid=str((row.get("created_by") or {}).get("gid") or ""),
             )
             for row in rows
         ]

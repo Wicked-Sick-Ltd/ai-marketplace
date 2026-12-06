@@ -159,6 +159,10 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn("@", text)
         self.assertIsNone(__import__("re").search(r"\d{6,}", text))
 
+    def test_empty_slack_env_stays_empty(self):
+        config = _config('workspace: Demo\ncoordination:\n  slack_webhook_env: ""\n')
+        self.assertEqual(config.coordination.slack_webhook_env, "")
+
     def test_minimal_config_keeps_holds(self):
         config = _config("workspace: Demo\n")
         self.assertIn("billing", config.hold_repos)
@@ -394,6 +398,33 @@ class SelectTests(unittest.TestCase):
         reasons = {task.name: reason for task, reason in selection.skipped}
         self.assertEqual(reasons["Child"], "repo_denied")
         self.assertEqual(selection.picks, [])
+
+    def test_runner_comments_do_not_resume_a_stuck_card(self):
+        stuck = (
+            Story("1", "2026-01-01T00:00:00.000Z", "[asana-work-picker] stuck label", created_by_gid="me"),
+            Story("2", "2026-01-02T00:00:00.000Z", "asana-work-picker run summary", created_by_gid="me"),
+            Story("3", "2026-01-03T00:00:00.000Z", "Noted.", created_by_gid="me"),
+        )
+        card = _task(
+            "s",
+            "Waiting",
+            sequence=1,
+            status_name="stuck",
+            worker_name="asana-work-picker",
+            stories=stuck,
+        )
+        selection = _plan([card])
+        self.assertEqual(selection.resumes, [])
+        owner = _task(
+            "o",
+            "Answered by owner",
+            sequence=2,
+            status_name="stuck",
+            worker_name="asana-work-picker",
+            stories=stuck[:1] + (Story("4", "2026-01-04T00:00:00.000Z", "Yes, do it.", created_by_gid="owner"),),
+        )
+        resumed = _plan([owner])
+        self.assertEqual([task.name for task in resumed.resumes], ["Answered by owner"])
 
 
 class FieldTests(unittest.TestCase):
@@ -734,6 +765,28 @@ class EscalationTests(unittest.TestCase):
         self.assertIn("[asana-work-picker] stuck", seen["comment"])
         self.assertIn("waiting-on-owner task failed", result.comment)
 
+    def test_missing_waiting_project_still_marks_stuck(self):
+        config = _config("workspace: Demo\ncoordination:\n  waiting_on_owner_project: Waiting\n")
+        seen = {}
+        result = escalate(
+            config,
+            _task("card", "Parser"),
+            "Need a decision",
+            repo="",
+            project_gid_for_waiting="",
+            priority_field_gid="",
+            dry_run=False,
+            waiting_unavailable=True,
+            comment_writer=lambda task_gid, text: seen.setdefault("comment", text),
+            task_writer=lambda *args: (_ for _ in ()).throw(AssertionError("create")),
+            status_writer=lambda task_gid: seen.setdefault("stuck", task_gid),
+            github=None,
+            slack_post=lambda url, text: None,
+            clock="2026-01-01T00:00:00Z",
+        )
+        self.assertEqual(seen["stuck"], "card")
+        self.assertIn("project lookup failed", result.comment)
+
     def test_slack_sender_posts_without_leaking_the_url(self):
         config = _config("workspace: Demo\n")
         seen = {}
@@ -1017,6 +1070,19 @@ class ClientTests(unittest.TestCase):
             )
         self.assertEqual(code, 0)
         self.assertIs(client.completed, True)
+
+    def test_claim_uses_the_matched_project_membership(self):
+        from asana_work_picker.cli import _project_context
+
+        row = {
+            "gid": "t",
+            "memberships": [
+                {"project": {"gid": "other", "name": "notes"}, "section": {"name": "A"}},
+                {"project": {"gid": "board", "name": "code: api"}, "section": {"name": "Ready"}},
+            ],
+        }
+        self.assertEqual(_project_context(None, row, {"board"})[0], "board")
+        self.assertEqual(_project_context(None, row, set())[0], "other")
 
     def test_summary_redacts_and_claim_shape(self):
         text = format_summary(

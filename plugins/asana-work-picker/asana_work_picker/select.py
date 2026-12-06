@@ -334,7 +334,7 @@ def _skip_reason(
     todo = config.fields.status_options.todo
     stuck = config.fields.status_options.stuck
     if status and status.lower() == stuck.lower():
-        if _stuck_answered(task, issue_states):
+        if _stuck_answered(task, issue_states, me_gid):
             if not task.worker_name or task.worker_name == config.worker_label:
                 return "resume"
             return "claimed_worker"
@@ -346,7 +346,14 @@ def _skip_reason(
     return ""
 
 
-def _stuck_answered(task: Task, issue_states: dict[str, str]) -> bool:
+def _runner_story(story, me_gid: str) -> bool:
+    if me_gid and story.created_by_gid == me_gid:
+        return True
+    text = story.text.lstrip()
+    return text.startswith(RUNNER_PREFIX) or text.startswith("asana-work-picker")
+
+
+def _stuck_answered(task: Task, issue_states: dict[str, str], me_gid: str) -> bool:
     comments = [
         story
         for story in task.stories
@@ -359,7 +366,7 @@ def _stuck_answered(task: Task, issue_states: dict[str, str]) -> bool:
     for story in comments:
         if story.created_at <= last.created_at:
             continue
-        if story.text.startswith(RUNNER_PREFIX):
+        if _runner_story(story, me_gid):
             continue
         if story.text.strip():
             return True

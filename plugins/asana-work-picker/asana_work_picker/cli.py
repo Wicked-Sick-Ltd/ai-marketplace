@@ -353,16 +353,21 @@ def _escalate(args, client, probe, slack, now) -> int:
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
     waiting_gid = ""
     priority_gid = ""
+    waiting_unavailable = False
     if config.coordination.waiting_on_owner_project and not args.dry_run:
-        workspace_gid = asana.resolve_workspace(config.workspace, config.workspace_gid)
-        waiting_gid = _project_named(
-            asana, workspace_gid, config.coordination.waiting_on_owner_project
-        )
-        if config.coordination.priority_field and config.coordination.priority is not None:
-            for field in asana.list_custom_fields(workspace_gid):
-                if field.name == config.coordination.priority_field and field.subtype == "number":
-                    priority_gid = field.gid
-                    break
+        try:
+            workspace_gid = asana.resolve_workspace(config.workspace, config.workspace_gid)
+            waiting_gid = _project_named(
+                asana, workspace_gid, config.coordination.waiting_on_owner_project
+            )
+            if config.coordination.priority_field and config.coordination.priority is not None:
+                for field in asana.list_custom_fields(workspace_gid):
+                    if field.name == config.coordination.priority_field and field.subtype == "number":
+                        priority_gid = field.gid
+                        break
+        except WorkPickerError:
+            waiting_unavailable = True
+            waiting_gid = ""
     github = probe or _probe(config)
 
     def comment_writer(task_gid: str, text: str) -> None:
@@ -389,6 +394,7 @@ def _escalate(args, client, probe, slack, now) -> int:
         project_gid_for_waiting=waiting_gid,
         priority_field_gid=priority_gid,
         dry_run=args.dry_run,
+        waiting_unavailable=waiting_unavailable,
         comment_writer=comment_writer,
         task_writer=task_writer,
         status_writer=status_writer,
@@ -453,7 +459,7 @@ def _summary(args, client) -> int:
 
 
 def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields: bool):
-    task = _one_task(asana, config, task_gid)
+    task = _one_task(asana, config, task_gid, _matched_gids(asana, config))
     workspace_gid = asana.resolve_workspace(config.workspace, config.workspace_gid)
     if write_fields and config.ensure_fields:
         ensure_project_fields(
@@ -467,9 +473,10 @@ def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields
     return task, fields
 
 
-def _one_task(asana: AsanaClient, config: Config, task_gid: str) -> Task:
+def _one_task(asana: AsanaClient, config: Config, task_gid: str, preferred: set[str] | None = None) -> Task:
     row = asana.get_task(task_gid)
-    project_gid, project_name, section_name = _project_context(asana, row)
+    chosen = preferred if preferred is not None else _matched_gids(asana, config)
+    project_gid, project_name, section_name = _project_context(asana, row, chosen)
     return task_from_payload(
         row,
         project_gid=project_gid,
@@ -491,27 +498,45 @@ def _membership(row: dict) -> tuple[str, str, str]:
     return found
 
 
-def _membership_or_none(row: dict) -> tuple[str, str, str] | None:
+def _memberships(row: dict) -> list[tuple[str, str, str]]:
+    found: list[tuple[str, str, str]] = []
     for membership in row.get("memberships") or []:
         if not isinstance(membership, dict):
             continue
         project = membership.get("project") or {}
         section = membership.get("section") or {}
         if project.get("gid"):
-            return (
-                str(project["gid"]),
-                str(project.get("name") or ""),
-                str(section.get("name") or ""),
+            found.append(
+                (
+                    str(project["gid"]),
+                    str(project.get("name") or ""),
+                    str(section.get("name") or ""),
+                )
             )
-    return None
+    return found
 
 
-def _project_context(asana: AsanaClient, row: dict) -> tuple[str, str, str]:
+def _choose_membership(row: dict, preferred: set[str]) -> tuple[str, str, str] | None:
+    found = _memberships(row)
+    for item in found:
+        if item[0] in preferred:
+            return item
+    if preferred:
+        return None
+    return found[0] if found else None
+
+
+def _membership_or_none(row: dict) -> tuple[str, str, str] | None:
+    return _choose_membership(row, set())
+
+
+def _project_context(asana: AsanaClient, row: dict, preferred: set[str] | None = None) -> tuple[str, str, str]:
+    wanted = preferred or set()
     seen: set[str] = set()
     current = row
     while isinstance(current, dict) and current.get("gid") and str(current["gid"]) not in seen:
         seen.add(str(current["gid"]))
-        found = _membership_or_none(current)
+        found = _choose_membership(current, wanted)
         if found is not None:
             return found
         parent_gid = str((current.get("parent") or {}).get("gid") or "")
@@ -519,6 +544,14 @@ def _project_context(asana: AsanaClient, row: dict) -> tuple[str, str, str]:
             break
         current = asana.get_task(parent_gid)
     raise WorkPickerError("task is not in a project")
+
+
+def _matched_gids(asana: AsanaClient, config: Config) -> set[str]:
+    try:
+        workspace_gid = asana.resolve_workspace(config.workspace, config.workspace_gid)
+        return {project.gid for project in discover_projects(asana, config, workspace_gid)}
+    except Exception:
+        return set()
 
 
 def _claim_root(asana: AsanaClient, config: Config, task_gid: str) -> Task:
@@ -531,7 +564,7 @@ def _branch(asana: AsanaClient, config: Config, gid: str, seen: set[str]) -> Tas
         raise WorkPickerError("task parent cycle")
     seen.add(gid)
     row = asana.get_task(gid)
-    project_gid, project_name, section_name = _project_context(asana, row)
+    project_gid, project_name, section_name = _project_context(asana, row, _matched_gids(asana, config))
     children = []
     for child_gid, done in asana.list_subtasks(gid):
         if done or child_gid in seen:
@@ -561,7 +594,9 @@ def _with_ancestors(asana: AsanaClient, config: Config, node: Task, seen: set[st
     if not parent_gid or parent_gid in seen:
         return node
     parent_row = asana.get_task(parent_gid)
-    project_gid, project_name, section_name = _project_context(asana, parent_row)
+    project_gid, project_name, section_name = _project_context(
+        asana, parent_row, _matched_gids(asana, config)
+    )
     parent = task_from_payload(
         parent_row,
         project_gid=project_gid,

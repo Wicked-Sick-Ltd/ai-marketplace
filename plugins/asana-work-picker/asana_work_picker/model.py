@@ -11,6 +11,7 @@ class Story:
     created_at: str
     text: str
     subtype: str = "comment"
+    created_by_gid: str = ""
 
 
 @dataclass(frozen=True)
