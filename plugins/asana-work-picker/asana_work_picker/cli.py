@@ -293,6 +293,9 @@ def _claim(args, client, now, probe) -> int:
 def _set_status(args, client, now) -> int:
     config = _config(args)
     asana = _client(client)
+    preview = _one_task(asana, config, args.task)
+    if preview.worker_name and preview.worker_name != config.worker_label:
+        raise WorkPickerError("task is owned by another runner")
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
     values = status_values(config, fields, args.status)
     text = status_comment(config, args.status, _stamp(now), args.pr_url)

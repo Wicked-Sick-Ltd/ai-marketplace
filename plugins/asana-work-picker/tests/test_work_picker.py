@@ -1234,6 +1234,70 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIs(client.completed, True)
 
+    def test_set_status_refuses_another_runners_card(self):
+        from asana_work_picker.cli import main
+
+        class Owned:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [
+                        {
+                            "name": "Worker",
+                            "resource_subtype": "enum",
+                            "enum_value": {"gid": "o", "name": "someone-else"},
+                        }
+                    ],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+            def list_project_fields(self, project_gid):
+                self.writes.append("fields-read")
+                return []
+
+        client = Owned()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            code = main(
+                ["set-status", "--config", str(path), "--task", "t1", "--status", "done"],
+                client=client,
+            )
+        self.assertEqual(code, 1)
+        self.assertEqual(client.writes, [])
+
     def test_claim_uses_the_matched_project_membership(self):
         from asana_work_picker.cli import _project_context
 
