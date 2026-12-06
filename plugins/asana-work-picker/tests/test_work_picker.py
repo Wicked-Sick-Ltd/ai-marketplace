@@ -426,6 +426,36 @@ class SelectTests(unittest.TestCase):
         resumed = _plan([owner])
         self.assertEqual([task.name for task in resumed.resumes], ["Answered by owner"])
 
+    def test_resume_waits_on_an_open_dependency(self):
+        answered = _task(
+            "s",
+            "Answered",
+            sequence=1,
+            status_name="stuck",
+            worker_name="asana-work-picker",
+            dependencies=(Dep("b", "Before", completed=False),),
+            stories=(
+                Story("1", "2026-01-01T00:00:00.000Z", "[asana-work-picker] stuck label"),
+                Story("2", "2026-01-02T00:00:00.000Z", "Yes, do it.", created_by_gid="owner"),
+            ),
+        )
+        selection = _plan(
+            [answered],
+            edges={"s": ("b",)},
+            names={"b": "Before"},
+            completed={"b": False},
+        )
+        self.assertEqual(selection.picks, [])
+        self.assertEqual(selection.resumes, [])
+        self.assertEqual(selection.blocked[0][0].name, "Answered")
+
+    def test_query_string_does_not_hide_a_denied_repo(self):
+        config = _config("workspace: Demo\nrepos:\n  deny:\n    - acme/payroll\n")
+        card = _task("d", "Payroll link", notes="https://github.com/acme/payroll?tab=readme")
+        selection = _plan([card], config=config)
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Payroll link"], "repo_denied")
+
 
 class FieldTests(unittest.TestCase):
     def test_creates_missing_fields_and_options(self):
@@ -1005,6 +1035,57 @@ class ClientTests(unittest.TestCase):
                 ["claim", "--config", str(path), "--task", "t1"],
                 client=client,
                 probe=Probe(),
+            )
+        self.assertEqual(code, 1)
+        self.assertEqual(client.writes, [])
+
+    def test_escalate_refuses_another_runners_card(self):
+        from asana_work_picker.cli import main
+
+        class Owned:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [
+                        {
+                            "name": "Worker",
+                            "resource_subtype": "enum",
+                            "enum_value": {"gid": "o", "name": "someone-else"},
+                        }
+                    ],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        client = Owned()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            code = main(
+                ["escalate", "--config", str(path), "--task", "t1", "--reason", "unclear"],
+                client=client,
             )
         self.assertEqual(code, 1)
         self.assertEqual(client.writes, [])

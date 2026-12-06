@@ -151,6 +151,8 @@ def plan_cards(
 
     slots = max(0, config.max_prs_in_flight - max(0, in_flight))
     first = waves[0] if waves else []
+    pick_ids = {task.gid for task in first[:slots]}
+    resumes = [task for task in resumes if task.gid in pick_ids]
     blocked: list[tuple[Task, tuple[str, ...]]] = []
     for task in remaining:
         waiting = _open_blockers(effective.get(task.gid, ()), set(extra) | {

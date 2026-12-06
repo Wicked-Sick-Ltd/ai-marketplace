@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 REPO_RE = re.compile(
-    r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?(?=/|\s|$|[)\]>])"
+    r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?(?=[/?#&\s,)'\"\]>]|$)"
 )
 PR_OR_BRANCH_RE = re.compile(
     r"https?://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(?:pull/\d+|tree/[^\s)]+)"

@@ -275,7 +275,7 @@ def _claim(args, client, now, probe) -> int:
         names={},
         completed={},
     )
-    allowed = {task.gid for task in selection.picks} | {task.gid for task in selection.resumes}
+    allowed = {task.gid for task in selection.picks}
     if args.task not in allowed:
         raise WorkPickerError("task is not eligible to claim")
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
@@ -350,6 +350,9 @@ def _note_advice(args, client, now) -> int:
 def _escalate(args, client, probe, slack, now) -> int:
     config = _config(args)
     asana = _client(client)
+    preview = _one_task(asana, config, args.task)
+    if preview.worker_name and preview.worker_name != config.worker_label:
+        raise WorkPickerError("task is owned by another runner")
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
     waiting_gid = ""
     priority_gid = ""
