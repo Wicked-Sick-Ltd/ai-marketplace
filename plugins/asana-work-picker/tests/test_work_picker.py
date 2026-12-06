@@ -735,17 +735,15 @@ class EscalationTests(unittest.TestCase):
         self.assertIn("waiting-on-owner task failed", result.comment)
 
     def test_slack_sender_posts_without_leaking_the_url(self):
-        import asana_work_picker.escalate as esc
-
         config = _config("workspace: Demo\n")
         seen = {}
-        original = esc.post_slack
+        original = resolve_slack.__globals__["post_slack"]
 
         def fake(url, text, timeout=10):
             seen["url"] = url
             seen["text"] = text
 
-        esc.post_slack = fake
+        resolve_slack.__globals__["post_slack"] = fake
         os.environ["SLACK_WEBHOOK_URL"] = "https://hooks.slack.com/services/T/B/secret"
         try:
             result = escalate(
@@ -764,7 +762,7 @@ class EscalationTests(unittest.TestCase):
                 clock="2026-01-01T00:00:00Z",
             )
         finally:
-            esc.post_slack = original
+            resolve_slack.__globals__["post_slack"] = original
             os.environ.pop("SLACK_WEBHOOK_URL", None)
         self.assertEqual(seen["text"], "Parser: Need a decision")
         self.assertNotIn("secret", result.comment)
