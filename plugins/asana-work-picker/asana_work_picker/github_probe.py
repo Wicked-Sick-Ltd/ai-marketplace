@@ -28,8 +28,9 @@ def gh_issue_create_argv(repo: str, title: str, body: str) -> list[str]:
 
 
 class GithubProbe:
-    def __init__(self, runner: Runner | None = None) -> None:
+    def __init__(self, runner: Runner | None = None, hidden_env: tuple[str, ...] = ()) -> None:
         self._runner = runner or _subprocess_runner
+        self._hidden_env = hidden_env
         self.warning = ""
 
     def search(self, gid: str, title: str) -> tuple[str, ...]:
@@ -73,7 +74,7 @@ class GithubProbe:
         return states
 
     def _run(self, argv: list[str]) -> tuple[int, str, str]:
-        return self._runner(argv, scrub_env())
+        return self._runner(argv, scrub_env(extra=self._hidden_env))
 
 
 def _subprocess_runner(argv: list[str], env: dict[str, str]) -> tuple[int, str, str]:

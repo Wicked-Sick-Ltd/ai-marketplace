@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
+import threading
 from dataclasses import dataclass
 
 from asana_work_picker.config import AdvisorConfig, Config
@@ -103,26 +103,32 @@ def consult(
             tool=spec.tool,
             arguments=call["arguments"],
         )
-    pool = ThreadPoolExecutor(max_workers=1)
-    future = pool.submit(client.call_tool, spec.server, spec.tool, call["arguments"])
-    try:
-        raw = future.result(timeout=spec.timeout_seconds)
-    except FuturesTimeout:
+    box: dict[str, object] = {}
+
+    def run() -> None:
+        try:
+            box["raw"] = client.call_tool(spec.server, spec.tool, call["arguments"])
+        except Exception as exc:
+            box["error"] = exc
+
+    worker = threading.Thread(target=run, name="asana-work-picker-advisor", daemon=True)
+    worker.start()
+    worker.join(spec.timeout_seconds)
+    if worker.is_alive():
         return AdvisorResult(
             status="timeout",
             question=one_line(question),
             server=spec.server,
             tool=spec.tool,
         )
-    except Exception:
+    if "error" in box:
         return AdvisorResult(
             status="error",
             question=one_line(question),
             server=spec.server,
             tool=spec.tool,
         )
-    finally:
-        pool.shutdown(wait=False, cancel_futures=True)
+    raw = box.get("raw")
     return AdvisorResult(
         status="ok",
         question=one_line(question),

@@ -116,10 +116,15 @@ the cap has room.
    python3 "<plugin-root>/scripts/asana_work_picker.py" claim --config work-picker.config.yaml --task TASK_GID
    ```
 
-   That sets Worker to `worker_label`, Status to in progress, Responsible
-   bot when that field is enabled, and a claim comment with the label and
-   timestamp. A card in `resumes` is already ours: set status back to
+   Claim re-reads the card and its parent first. It refuses a card that is
+   held, denied, blocked, completed, assigned, or already owned by someone
+   else. It then sets Worker to `worker_label`, Status to in progress,
+   Responsible bot when that field is enabled, and a claim comment with the
+   label and timestamp. A card in `resumes` is already ours: set status back to
    `in_progress` and continue, instead of treating it as a new card.
+   `unclaim` only runs when Worker is this runner's label. `--status done`
+   also marks the Asana task completed, which is what later dependency checks
+   read.
 7. Implement on a feature branch. Open the pull request ready for review
    through the `pr-flow` `landing-prs` skill. The PR body must contain a
    line `Asana-Task: TASK_GID` so the next run can find it. Do not wait for
@@ -199,7 +204,9 @@ python3 "<plugin-root>/scripts/asana_work_picker.py" escalate --config work-pick
   --task TASK_GID --reason "What is unclear" --repo owner/name
 ```
 
-`--dry-run` prints the comment and the targets and writes nothing.
+The stuck comment is always posted. It is the marker a later run uses to
+see that the question was answered. `--dry-run` prints the comment and the
+targets and writes nothing.
 
 On a later run, a stuck card is resumed when a non-runner comment appears
 after the stuck comment, or when a GitHub issue linked from that comment is

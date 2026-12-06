@@ -10,7 +10,7 @@ import os
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable
+from typing import Callable, Optional, Tuple
 
 from asana_work_picker.errors import WorkPickerError
 from asana_work_picker.model import (
@@ -24,7 +24,7 @@ from asana_work_picker.model import (
 )
 
 API_ROOT = "https://app.asana.com/api/1.0"
-Transport = Callable[[str, str, dict[str, str], bytes | None], tuple[int, bytes]]
+Transport = Callable[[str, str, dict, Optional[bytes]], Tuple[int, bytes]]
 
 _TASK_FIELDS = ",".join(
     [
@@ -55,11 +55,12 @@ def require_token() -> str:
     return token
 
 
-def scrub_env(source: dict[str, str] | None = None) -> dict[str, str]:
-    """Environment for child processes that must not see Asana or Slack secrets."""
+def scrub_env(source: dict[str, str] | None = None, extra: tuple[str, ...] = ()) -> dict[str, str]:
+    """Environment for child processes that must not see Asana or webhook secrets."""
     env = dict(source or os.environ)
+    hidden = {name for name in extra if name}
     for key in list(env):
-        if key == "ASANA_ACCESS_TOKEN" or "SLACK" in key or "WEBHOOK" in key:
+        if key == "ASANA_ACCESS_TOKEN" or key in hidden or "SLACK" in key or "WEBHOOK" in key:
             env.pop(key, None)
     return env
 
@@ -249,7 +250,21 @@ class AsanaClient:
         )
 
     def update_custom_fields(self, task_gid: str, values: dict[str, object]) -> None:
-        self._write("PUT", f"/tasks/{task_gid}", {"data": {"custom_fields": values}})
+        self.update_task(task_gid, custom_fields=values)
+
+    def update_task(
+        self,
+        task_gid: str,
+        custom_fields: dict[str, object] | None = None,
+        completed: bool | None = None,
+    ) -> None:
+        data: dict[str, object] = {}
+        if custom_fields is not None:
+            data["custom_fields"] = custom_fields
+        if completed is not None:
+            data["completed"] = completed
+        if data:
+            self._write("PUT", f"/tasks/{task_gid}", {"data": data})
 
     def add_comment(self, task_gid: str, text: str) -> None:
         self._write("POST", f"/tasks/{task_gid}/stories", {"data": {"text": text}})

@@ -62,4 +62,4 @@ def format_summary(report: dict) -> str:
         lines.append(f"  - {item.get('name')}: {item.get('result')}{pr}")
     if not report.get("outcomes"):
         lines.append("  - none")
-    return "\n".join(lines)
+    return redact("\n".join(lines))

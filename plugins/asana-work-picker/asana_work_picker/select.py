@@ -58,18 +58,22 @@ def plan_cards(
             if gid not in extra and not completed.get(gid, False)
         )
         reason = inherited_skip or _skip_reason(task, config, me_gid, hits, issue_states)
+        repo_reason = _repo_policy(task, config)
         children = tuple(child for child in task.children if not child.completed)
         if children:
-            skipped.append((task, "parent_has_incomplete_subtasks"))
             child_skip = inherited_skip
             if hold:
                 child_skip = child_skip or "hold"
+            if repo_reason:
+                child_skip = child_skip or repo_reason
             elif reason == "stuck":
                 child_skip = child_skip or "parent_stuck"
             elif reason and reason != "resume":
                 child_skip = child_skip or f"parent_{reason}"
-            # An answered stuck parent is not a claim on its subtasks.
-            passed_skip = "" if reason == "resume" else child_skip
+            # An answered stuck parent is not a claim on its subtasks,
+            # unless a hold or repo rule still applies.
+            passed_skip = "" if reason == "resume" and not child_skip else child_skip
+            skipped.append((task, repo_reason or "parent_has_incomplete_subtasks"))
             for child in children:
                 walk(child, hold, deps, passed_skip)
             return
@@ -79,6 +83,9 @@ def plan_cards(
         if hold:
             skipped.append((task, "hold"))
             return
+        if repo_reason:
+            skipped.append((task, repo_reason))
+            return
         if reason == "resume":
             resumes.append(task)
             leaves.append(task)
@@ -86,10 +93,6 @@ def plan_cards(
             return
         if reason:
             skipped.append((task, reason))
-            return
-        repo_reason = _repo_policy(task, config)
-        if repo_reason:
-            skipped.append((task, repo_reason))
             return
         leaves.append(task)
         effective[task.gid] = deps
@@ -332,7 +335,9 @@ def _skip_reason(
     stuck = config.fields.status_options.stuck
     if status and status.lower() == stuck.lower():
         if _stuck_answered(task, issue_states):
-            return "resume"
+            if not task.worker_name or task.worker_name == config.worker_label:
+                return "resume"
+            return "claimed_worker"
         return "stuck"
     if task.worker_name:
         return "claimed_worker"

@@ -39,7 +39,7 @@ from asana_work_picker.fields import ensure_project_fields
 from asana_work_picker.github_probe import GithubProbe
 from asana_work_picker.land import LandFacts, land_decision
 from asana_work_picker.model import Project, Task
-from asana_work_picker.select import render_plan
+from asana_work_picker.select import plan_cards, render_plan
 from asana_work_picker.summary import format_summary
 from asana_work_picker.textutil import STUCK_MARKER
 
@@ -63,7 +63,7 @@ def main(
         if args.command == "decide":
             return _decide(args, client, advisor)
         if args.command == "claim":
-            return _claim(args, client, now)
+            return _claim(args, client, now, probe)
         if args.command == "set-status":
             return _set_status(args, client, now)
         if args.command == "unclaim":
@@ -91,23 +91,29 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     plan = sub.add_parser("plan", help="Read-only pick list")
+    _common(plan)
     _plan_flags(plan)
     dry = sub.add_parser("dry-run", help="Alias of plan")
+    _common(dry)
     _plan_flags(dry)
 
     ensure = sub.add_parser("ensure-fields", help="Add missing fields and options")
+    _common(ensure)
     ensure.add_argument("--dry-run", action="store_true")
 
     decide = sub.add_parser("decide", help="Score one card after a read-only scan")
+    _common(decide)
     decide.add_argument("--task", required=True)
     decide.add_argument("--assessment", required=True, help="JSON object from the feasibility scan")
     decide.add_argument("--dry-run", action="store_true")
 
     claim = sub.add_parser("claim")
+    _common(claim)
     claim.add_argument("--task", required=True)
     claim.add_argument("--dry-run", action="store_true")
 
     status = sub.add_parser("set-status")
+    _common(status)
     status.add_argument("--task", required=True)
     status.add_argument(
         "--status",
@@ -118,28 +124,33 @@ def _parser() -> argparse.ArgumentParser:
     status.add_argument("--dry-run", action="store_true")
 
     unclaim = sub.add_parser("unclaim")
+    _common(unclaim)
     unclaim.add_argument("--task", required=True)
     unclaim.add_argument("--reason", required=True)
     unclaim.add_argument("--dry-run", action="store_true")
 
     comment = sub.add_parser("comment")
+    _common(comment)
     comment.add_argument("--task", required=True)
     comment.add_argument("--text", required=True)
     comment.add_argument("--dry-run", action="store_true")
 
     advice = sub.add_parser("note-advice")
+    _common(advice)
     advice.add_argument("--task", required=True)
     advice.add_argument("--question", required=True)
     advice.add_argument("--gist", required=True)
     advice.add_argument("--dry-run", action="store_true")
 
     escalated = sub.add_parser("escalate")
+    _common(escalated)
     escalated.add_argument("--task", required=True)
     escalated.add_argument("--reason", required=True)
     escalated.add_argument("--repo", default="")
     escalated.add_argument("--dry-run", action="store_true")
 
     land = sub.add_parser("land-check")
+    _common(land)
     land.add_argument("--policy", choices=("needs-review", "merge"))
     land.add_argument("--ci-green", action="store_true")
     land.add_argument("--threads", type=int, default=0)
@@ -151,9 +162,14 @@ def _parser() -> argparse.ArgumentParser:
     land.add_argument("--advice", default="")
 
     summary = sub.add_parser("summary")
+    _common(summary)
     summary.add_argument("--from", dest="source", required=True)
     summary.add_argument("--dry-run", action="store_true")
     return parser
+
+
+def _common(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--config", default=argparse.SUPPRESS)
 
 
 def _plan_flags(parser: argparse.ArgumentParser) -> None:
@@ -165,7 +181,7 @@ def _plan_flags(parser: argparse.ArgumentParser) -> None:
 def _plan(args, client, probe) -> int:
     config = _config(args)
     asana = _client(client)
-    github = probe or GithubProbe()
+    github = probe or _probe(config)
     board = load_board(asana, config, dry_run=True)
     hits, states = _signals(github, board.roots)
     selection = select_board(
@@ -243,9 +259,25 @@ def _decide(args, client, advisor) -> int:
     return 0
 
 
-def _claim(args, client, now) -> int:
+def _claim(args, client, now, probe) -> int:
     config = _config(args)
     asana = _client(client)
+    root = _claim_root(asana, config, args.task)
+    github = probe or _probe(config)
+    hits, states = _signals(github, [root])
+    selection = plan_cards(
+        [root],
+        config,
+        me_gid=asana.me(),
+        hits=hits,
+        issue_states=states,
+        edges={},
+        names={},
+        completed={},
+    )
+    allowed = {task.gid for task in selection.picks} | {task.gid for task in selection.resumes}
+    if args.task not in allowed:
+        raise WorkPickerError("task is not eligible to claim")
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
     values = claim_values(config, fields)
     text = claim_comment(config, _stamp(now))
@@ -267,7 +299,8 @@ def _set_status(args, client, now) -> int:
     if args.dry_run:
         print(json.dumps({"dry_run": True, "comment": text}, indent=2))
         return 0
-    asana.update_custom_fields(task.gid, values)
+    completed = True if args.status == "done" else False if args.status == "todo" else None
+    asana.update_task(task.gid, custom_fields=values, completed=completed)
     asana.add_comment(task.gid, text)
     print(text)
     return 0
@@ -277,12 +310,14 @@ def _unclaim(args, client, now) -> int:
     config = _config(args)
     asana = _client(client)
     task, fields = _prepared(asana, config, args.task, write_fields=False)
+    if task.worker_name != config.worker_label:
+        raise WorkPickerError("task is owned by another runner")
     values = unclaim_values(config, fields, current_bot=task.responsible_bot)
     text = unclaim_comment(config, _stamp(now), args.reason)
     if args.dry_run:
         print(json.dumps({"dry_run": True, "comment": text}, indent=2))
         return 0
-    asana.update_custom_fields(task.gid, values)
+    asana.update_task(task.gid, custom_fields=values, completed=False)
     asana.add_comment(task.gid, text)
     print(text)
     return 0
@@ -328,7 +363,7 @@ def _escalate(args, client, probe, slack, now) -> int:
                 if field.name == config.coordination.priority_field and field.subtype == "number":
                     priority_gid = field.gid
                     break
-    github = probe or GithubProbe()
+    github = probe or _probe(config)
 
     def comment_writer(task_gid: str, text: str) -> None:
         asana.add_comment(task_gid, text)
@@ -434,7 +469,7 @@ def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields
 
 def _one_task(asana: AsanaClient, config: Config, task_gid: str) -> Task:
     row = asana.get_task(task_gid)
-    project_gid, project_name, section_name = _membership(row)
+    project_gid, project_name, section_name = _project_context(asana, row)
     return task_from_payload(
         row,
         project_gid=project_gid,
@@ -450,6 +485,13 @@ def _one_task(asana: AsanaClient, config: Config, task_gid: str) -> Task:
 
 
 def _membership(row: dict) -> tuple[str, str, str]:
+    found = _membership_or_none(row)
+    if found is None:
+        raise WorkPickerError("task is not in a project")
+    return found
+
+
+def _membership_or_none(row: dict) -> tuple[str, str, str] | None:
     for membership in row.get("memberships") or []:
         if not isinstance(membership, dict):
             continue
@@ -461,7 +503,79 @@ def _membership(row: dict) -> tuple[str, str, str]:
                 str(project.get("name") or ""),
                 str(section.get("name") or ""),
             )
+    return None
+
+
+def _project_context(asana: AsanaClient, row: dict) -> tuple[str, str, str]:
+    seen: set[str] = set()
+    current = row
+    while isinstance(current, dict) and current.get("gid") and str(current["gid"]) not in seen:
+        seen.add(str(current["gid"]))
+        found = _membership_or_none(current)
+        if found is not None:
+            return found
+        parent_gid = str((current.get("parent") or {}).get("gid") or "")
+        if not parent_gid:
+            break
+        current = asana.get_task(parent_gid)
     raise WorkPickerError("task is not in a project")
+
+
+def _claim_root(asana: AsanaClient, config: Config, task_gid: str) -> Task:
+    leaf = _branch(asana, config, task_gid, set())
+    return _with_ancestors(asana, config, leaf, set())
+
+
+def _branch(asana: AsanaClient, config: Config, gid: str, seen: set[str]) -> Task:
+    if gid in seen:
+        raise WorkPickerError("task parent cycle")
+    seen.add(gid)
+    row = asana.get_task(gid)
+    project_gid, project_name, section_name = _project_context(asana, row)
+    children = []
+    for child_gid, done in asana.list_subtasks(gid):
+        if done or child_gid in seen:
+            continue
+        children.append(_branch(asana, config, child_gid, seen))
+    return task_from_payload(
+        row,
+        project_gid=project_gid,
+        project_name=project_name,
+        section_name=section_name,
+        status_field=config.fields.status,
+        worker_field=config.fields.worker,
+        bot_field=config.fields.responsible_bot,
+        sequence=0,
+        children=tuple(children),
+        dependencies=tuple(asana.list_dependencies(gid)),
+        stories=tuple(asana.list_stories(gid)),
+    )
+
+
+def _with_ancestors(asana: AsanaClient, config: Config, node: Task, seen: set[str]) -> Task:
+    if node.gid in seen:
+        return node
+    seen.add(node.gid)
+    row = asana.get_task(node.gid)
+    parent_gid = str((row.get("parent") or {}).get("gid") or "")
+    if not parent_gid or parent_gid in seen:
+        return node
+    parent_row = asana.get_task(parent_gid)
+    project_gid, project_name, section_name = _project_context(asana, parent_row)
+    parent = task_from_payload(
+        parent_row,
+        project_gid=project_gid,
+        project_name=project_name,
+        section_name=section_name,
+        status_field=config.fields.status,
+        worker_field=config.fields.worker,
+        bot_field=config.fields.responsible_bot,
+        sequence=0,
+        children=(node,),
+        dependencies=tuple(asana.list_dependencies(parent_gid)),
+        stories=tuple(asana.list_stories(parent_gid)),
+    )
+    return _with_ancestors(asana, config, parent, seen)
 
 
 def _project_named(asana: AsanaClient, workspace_gid: str, name: str) -> str:
@@ -527,8 +641,13 @@ def _brief(task: Task) -> dict:
     }
 
 
+def _probe(config: Config) -> GithubProbe:
+    return GithubProbe(hidden_env=(config.coordination.slack_webhook_env,))
+
+
 def _config(args) -> Config:
-    path = Path(args.config) if args.config else _default_config_path()
+    chosen = getattr(args, "config", "") or ""
+    path = Path(chosen) if chosen else _default_config_path()
     return load_config(path)
 
 

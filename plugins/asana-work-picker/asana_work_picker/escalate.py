@@ -71,12 +71,16 @@ def escalate(
                 and config.coordination.priority_field
             ):
                 fields[priority_field_gid] = config.coordination.priority
-            created = task_writer(
-                project_gid_for_waiting,
-                one_line(f"{task.name}: {reason}", 120),
-                one_line(reason, 500),
-                fields,
-            )
+            try:
+                created = task_writer(
+                    project_gid_for_waiting,
+                    one_line(f"{task.name}: {reason}", 120),
+                    one_line(reason, 500),
+                    fields,
+                )
+            except Exception:
+                links.append("waiting-on-owner task failed")
+                created = None
             permalink = ""
             if isinstance(created, dict):
                 permalink = str(created.get("permalink_url") or created.get("gid") or "")
@@ -113,7 +117,9 @@ def escalate(
             except Exception:
                 links.append(f"slack failed via {env_name}")
     body = _comment(config, task, reason, links, clock)
-    if config.coordination.comment and not dry_run:
+    # The stuck comment is the resume anchor, so it is written even when
+    # coordination.comment is false.
+    if not dry_run:
         comment_writer(task.gid, body)
     if not dry_run:
         status_writer(task.gid)

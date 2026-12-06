@@ -363,6 +363,38 @@ class SelectTests(unittest.TestCase):
         self.assertEqual(reasons["Waiting"], "stuck")
         self.assertEqual(reasons["Child of stuck"], "parent_stuck")
 
+    def test_other_runners_stuck_card_is_not_resumed(self):
+        answered = _task(
+            "s",
+            "Theirs",
+            sequence=1,
+            status_name="stuck",
+            worker_name="someone-else",
+            stories=(
+                Story("1", "2026-01-01T00:00:00.000Z", "[asana-work-picker] stuck label"),
+                Story("2", "2026-01-02T00:00:00.000Z", "Go ahead."),
+            ),
+        )
+        selection = _plan([answered])
+        self.assertEqual(selection.resumes, [])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Theirs"], "claimed_worker")
+
+    def test_denied_parent_blocks_subtasks(self):
+        config = _config("workspace: Demo\nrepos:\n  deny:\n    - acme/payroll\n")
+        child = _task("c", "Child", sequence=1)
+        parent = _task(
+            "p",
+            "Parent",
+            sequence=2,
+            notes="https://github.com/acme/payroll",
+            children=(child,),
+        )
+        selection = _plan([parent], config=config)
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Child"], "repo_denied")
+        self.assertEqual(selection.picks, [])
+
 
 class FieldTests(unittest.TestCase):
     def test_creates_missing_fields_and_options(self):
@@ -676,6 +708,32 @@ class EscalationTests(unittest.TestCase):
         self.assertIn("github issue failed", result.comment)
         self.assertIn("comment", seen)
 
+    def test_waiting_task_failure_still_marks_stuck(self):
+        config = _config("workspace: Demo\ncoordination:\n  waiting_on_owner_project: Waiting\n  comment: false\n")
+        seen = {}
+
+        def boom(*args):
+            raise WorkPickerError("denied")
+
+        result = escalate(
+            config,
+            _task("card", "Parser"),
+            "Need a decision",
+            repo="",
+            project_gid_for_waiting="wait",
+            priority_field_gid="",
+            dry_run=False,
+            comment_writer=lambda task_gid, text: seen.setdefault("comment", text),
+            task_writer=boom,
+            status_writer=lambda task_gid: seen.setdefault("stuck", task_gid),
+            github=None,
+            slack_post=lambda url, text: None,
+            clock="2026-01-01T00:00:00Z",
+        )
+        self.assertEqual(seen["stuck"], "card")
+        self.assertIn("[asana-work-picker] stuck", seen["comment"])
+        self.assertIn("waiting-on-owner task failed", result.comment)
+
     def test_slack_sender_posts_without_leaking_the_url(self):
         import asana_work_picker.escalate as esc
 
@@ -756,6 +814,14 @@ class ClientTests(unittest.TestCase):
         self.assertNotIn("ASANA_ACCESS_TOKEN", env)
         self.assertNotIn("SLACK_WEBHOOK_URL", env)
         self.assertEqual(env["PATH"], "/bin")
+        hidden = scrub_env(
+            {"NOTIFY_URL": "https://hooks.example/secret", "PATH": "/bin"},
+            extra=("NOTIFY_URL",),
+        )
+        self.assertNotIn("NOTIFY_URL", hidden)
+        source = (ROOT / "asana_work_picker" / "asana.py").read_text(encoding="utf-8")
+        alias = next(line for line in source.splitlines() if line.startswith("Transport = "))
+        self.assertNotIn("|", alias)
 
     def test_plan_dry_run_shows_blocked_cards_and_does_not_write(self):
         from asana_work_picker.cli import main
@@ -801,6 +867,159 @@ class ClientTests(unittest.TestCase):
         self.assertFalse(any("/projects/proj-9/" in call[1] for call in routes.calls))
         self.assertFalse(any("sec-2" in call[1] for call in routes.calls))
 
+    def test_config_flag_works_after_the_subcommand(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        from asana_work_picker.cli import main
+
+        routes = _world()
+        client = AsanaClient("1/test-token", transport=routes, base="https://asana.test/api/1.0")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        buf = StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nsections:\n  - Ready\n", encoding="utf-8")
+            with redirect_stdout(buf):
+                code = main(
+                    ["plan", "--config", str(path), "--format", "json"],
+                    client=client,
+                    probe=Probe(),
+                )
+        self.assertEqual(code, 0, buf.getvalue())
+
+    def test_claim_refuses_a_held_card_without_writing(self):
+        from asana_work_picker.cli import main
+
+        class HoldClient:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Fix finance export",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        client = HoldClient()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            code = main(
+                ["claim", "--config", str(path), "--task", "t1"],
+                client=client,
+                probe=Probe(),
+            )
+        self.assertEqual(code, 1)
+        self.assertEqual(client.writes, [])
+
+    def test_done_sets_the_asana_completed_flag(self):
+        from asana_work_picker.cli import main
+        from asana_work_picker.model import CustomField, EnumOption
+
+        class DoneClient:
+            def __init__(self):
+                self.completed = None
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_project_fields(self, project_gid):
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(
+                            EnumOption(name, name)
+                            for name in ("to-do", "in progress", "needs review", "stuck", "done")
+                        ),
+                    )
+                ]
+
+            def update_task(self, task_gid, custom_fields=None, completed=None):
+                self.completed = completed
+
+            def add_comment(self, task_gid, text):
+                return None
+
+        client = DoneClient()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nensure_fields: false\n", encoding="utf-8")
+            code = main(
+                ["set-status", "--config", str(path), "--task", "t1", "--status", "done"],
+                client=client,
+            )
+        self.assertEqual(code, 0)
+        self.assertIs(client.completed, True)
+
     def test_summary_redacts_and_claim_shape(self):
         text = format_summary(
             {
@@ -819,6 +1038,17 @@ class ClientTests(unittest.TestCase):
         self.assertIn("Tokenizer waits on: Parser", text)
         self.assertIn("Left -> Right", text)
         self.assertIn("create_field Status", text)
+        leaked = format_summary(
+            {
+                "worker": "asana-work-picker",
+                "projects": ["ghp_abcdefghijklmnopqrstuvwxyz"],
+                "picks": ["ghp_abcdefghijklmnopqrstuvwxyz"],
+                "blocked": [],
+                "cycles": [],
+                "outcomes": [],
+            }
+        )
+        self.assertNotIn("ghp_", leaked)
         status = CustomField(
             "st",
             "Status",
