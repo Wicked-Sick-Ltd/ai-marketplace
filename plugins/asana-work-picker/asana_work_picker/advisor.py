@@ -204,6 +204,6 @@ def decide_action(score: str, advice: AdvisorResult) -> str:
         return "skip"
     if score == "fixable":
         return "claim"
-    if advice.status in ("unconfigured", "timeout", "error", "no_transport"):
+    if advice.status in ("unconfigured", "timeout", "error"):
         return "escalate"
     return "agent_decides"

@@ -404,6 +404,12 @@ class AdvisorLandTests(unittest.TestCase):
         self.assertEqual(timed.status, "timeout")
         self.assertEqual(decide_action("unclear", timed), "escalate")
         self.assertEqual(decide_action("unclear", AdvisorResult(status="unconfigured")), "escalate")
+        pending = consult(config, "Is this clear?", task, None)
+        self.assertEqual(pending.status, "no_transport")
+        self.assertEqual(pending.server, "cognitive-proxy")
+        self.assertEqual(pending.tool, "query_twin")
+        self.assertEqual(pending.arguments, {"query": "Is this clear?"})
+        self.assertEqual(decide_action("unclear", pending), "agent_decides")
 
     def test_advice_does_not_override_hold_or_land_policy(self):
         config = _config(
