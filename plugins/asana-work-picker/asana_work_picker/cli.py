@@ -278,20 +278,18 @@ def _claim(args, client, now, probe) -> int:
     root = _claim_root(asana, config, args.task)
     github = probe or _probe(config)
     hits, states = _signals(github, [root])
-    selection = plan_cards(
-        [root],
-        config,
-        me_gid=asana.me(),
-        hits=hits,
-        issue_states=states,
-        edges={},
-        names={},
-        completed={},
-    )
-    allowed = {task.gid for task in selection.picks}
-    if args.task not in allowed:
+    # The search above can take long enough for another runner to claim the
+    # card. Read the card again and decide from that read.
+    if not _claim_allowed(asana, config, args.task, hits, states):
         raise WorkPickerError("task is not eligible to claim")
-    task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
+
+    def guard(task: Task) -> None:
+        if _taken_by_someone_else(task, config, asana.me()) or card_scope_block(task, config):
+            raise WorkPickerError("task is not eligible to claim")
+
+    task, fields = _prepared(
+        asana, config, args.task, write_fields=not args.dry_run, guard=guard
+    )
     values = claim_values(config, fields)
     text = claim_comment(config, _stamp(now))
     if args.dry_run:
@@ -309,7 +307,14 @@ def _set_status(args, client, now) -> int:
     preview = _one_task(asana, config, args.task)
     if preview.worker_name and preview.worker_name != config.worker_label:
         raise WorkPickerError("task is owned by another runner")
-    task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
+
+    def guard(task: Task) -> None:
+        if task.worker_name and task.worker_name != config.worker_label:
+            raise WorkPickerError("task is owned by another runner")
+
+    task, fields = _prepared(
+        asana, config, args.task, write_fields=not args.dry_run, guard=guard
+    )
     values = status_values(config, fields, args.status)
     text = status_comment(config, args.status, _stamp(now), args.pr_url)
     if args.dry_run:
@@ -381,7 +386,23 @@ def _escalate(args, client, probe, slack, now) -> int:
         raise WorkPickerError("task is owned by another runner")
     if ancestor_block == "hold":
         raise WorkPickerError("task is out of scope")
-    task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
+
+    def guard(task: Task) -> None:
+        if task.worker_name and task.worker_name != config.worker_label:
+            raise WorkPickerError("task is owned by another runner")
+        if task.assignee_gid and task.assignee_gid != asana.me():
+            raise WorkPickerError("task is assigned to someone else")
+        if card_scope_block(task, config):
+            raise WorkPickerError("task is out of scope")
+        fresh = _ancestor_block(_claim_root(asana, config, args.task), config, asana.me(), args.task)
+        if fresh == "owned":
+            raise WorkPickerError("task is owned by another runner")
+        if fresh == "hold":
+            raise WorkPickerError("task is out of scope")
+
+    task, fields = _prepared(
+        asana, config, args.task, write_fields=not args.dry_run, guard=guard
+    )
     waiting_gid = ""
     priority_gid = ""
     waiting_unavailable = False
@@ -489,8 +510,33 @@ def _summary(args, client) -> int:
     return 0
 
 
-def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields: bool):
+def _claim_allowed(asana: AsanaClient, config: Config, task_gid: str, hits, states) -> bool:
+    root = _claim_root(asana, config, task_gid)
+    selection = plan_cards(
+        [root],
+        config,
+        me_gid=asana.me(),
+        hits=hits,
+        issue_states=states,
+        edges={},
+        names={},
+        completed={},
+    )
+    return task_gid in {task.gid for task in selection.picks}
+
+
+def _taken_by_someone_else(task: Task, config: Config, me_gid: str) -> bool:
+    if task.worker_name and task.worker_name != config.worker_label:
+        return True
+    if task.assignee_gid and task.assignee_gid != me_gid:
+        return True
+    return False
+
+
+def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields: bool, guard=None):
     task = _one_task(asana, config, task_gid, _matched_gids(asana, config))
+    if guard is not None:
+        guard(task)
     workspace_gid = asana.resolve_workspace(config.workspace, config.workspace_gid)
     if write_fields and config.ensure_fields:
         ensure_project_fields(
