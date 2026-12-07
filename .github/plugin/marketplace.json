@@ -136,38 +136,26 @@
     {
       "name": "onboarding",
       "version": "1.0.0",
-      "description": "Check prerequisites, installed plugins and portfolio setup; guide installation through the vendor repository bootstrap.",
-      "repository": "https://github.com/Wicked-Sick-Ltd/ai-copilot-repo",
+      "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
       "category": "developer-tools",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
       },
-      "source": {
-        "source": "github",
-        "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
-        "path": "plugins/onboarding",
-        "ref": "main",
-        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
-      }
+      "source": "./plugins/onboarding"
     },
     {
       "name": "product-lifecycle",
       "version": "1.0.1",
       "description": "Skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
-      "repository": "https://github.com/Wicked-Sick-Ltd/ai-copilot-repo",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
       "category": "developer-tools",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
       },
-      "source": {
-        "source": "github",
-        "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
-        "path": "plugins/product-lifecycle",
-        "ref": "main",
-        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
-      }
+      "source": "./plugins/product-lifecycle"
     },
     {
       "name": "session-lifecycle",

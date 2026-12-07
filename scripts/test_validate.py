@@ -817,6 +817,79 @@ def red_team_review_is_public() -> None:
         raise SystemExit("gemini/README.md must give Antigravity and Gemini CLI install steps")
 
 
+def public_setup_plugins_are_local() -> None:
+    """onboarding and product-lifecycle install from this repo and name no vault."""
+    versions = {"onboarding": "1.0.0", "product-lifecycle": "1.0.1"}
+    forbidden = (
+        "op://",
+        "Shared-Secrets",
+        "gmail.com",
+        "llm1",
+        "coordctl",
+        "Developer/GitHub",
+        "Jarvis-WS",
+    )
+    readme = (ROOT / "README.md").read_text()
+    private_doc = (ROOT / "docs" / "private-plugins.md").read_text()
+    for needle in ("gh auth login", "gh auth setup-git", "GITHUB_TOKEN", "session-lifecycle", "wizzo-fleet-presence"):
+        if needle not in private_doc:
+            raise SystemExit(f"docs/private-plugins.md is missing {needle}")
+    if "docs/private-plugins.md" not in readme:
+        raise SystemExit("README must link the private-plugin note")
+    for name, version in versions.items():
+        for key, path in validate.INDEXES.items():
+            data = json.loads(path.read_text())
+            matches = [plugin for plugin in data["plugins"] if plugin.get("name") == name]
+            if len(matches) != 1:
+                raise SystemExit(f"{key} should list {name} once, found {len(matches)}")
+            plugin = matches[0]
+            source = plugin.get("source")
+            expected = f"plugins/{name}" if key == "cursor" else f"./plugins/{name}"
+            if source != expected:
+                raise SystemExit(f"{key} {name} source is {source!r}")
+            blob = json.dumps(plugin)
+            for token in forbidden:
+                if token in blob:
+                    raise SystemExit(f"{key} {name} catalog entry contains {token}")
+            if key == "codex":
+                if "version" in plugin:
+                    raise SystemExit(f"codex {name} must not set version")
+            elif plugin.get("version") != version:
+                raise SystemExit(f"{key} {name} version is {plugin.get('version')!r}")
+        manifest = json.loads((ROOT / "plugins" / name / ".claude-plugin" / "plugin.json").read_text())
+        if manifest.get("version") != version:
+            raise SystemExit(f"{name} plugin.json version is {manifest.get('version')!r}")
+        for rel in (
+            ".claude-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+            ".github/plugin/plugin.json",
+            ".plugin/plugin.json",
+            "gemini-extension.json",
+            "VENDORED.md",
+        ):
+            if not (ROOT / "plugins" / name / rel).is_file():
+                raise SystemExit(f"{name} is missing {rel}")
+        codex_manifest = json.loads((ROOT / "plugins" / name / ".codex-plugin" / "plugin.json").read_text())
+        prompt = codex_manifest.get("interface", {}).get("defaultPrompt")
+        if not isinstance(prompt, list) or not all(isinstance(item, str) for item in prompt):
+            raise SystemExit(f"{name} Codex defaultPrompt must be a list of strings")
+        for path in (ROOT / "plugins" / name).rglob("*"):
+            if not path.is_file() or path.name == "VENDORED.md":
+                continue
+            text = path.read_text()
+            for token in forbidden + ("ai-claude-repo", "ai-codex-repo"):
+                if token in text:
+                    raise SystemExit(f"{path.relative_to(ROOT)} contains {token}")
+        vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
+        for sha in (
+            "fdea66a23473481e5a11d9ba178ec6850014d3e0",
+            "06f5c0a19808e91ccc53bba9111346fdbb86ee23",
+        ):
+            if f"`{sha}`" not in vendored:
+                raise SystemExit(f"{name} VENDORED.md is missing {sha}")
+
+
 def main() -> None:
     run_validate()
     relative_source_records_provenance()
@@ -834,6 +907,7 @@ def main() -> None:
     sha_pin_is_enforced()
     duplicate_names_fail_on_every_catalog()
     agent_workflows_points_at_source_repos()
+    public_setup_plugins_are_local()
     print("ok: validate tests passed")
 
 

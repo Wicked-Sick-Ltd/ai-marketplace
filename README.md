@@ -55,10 +55,10 @@ Then install plugins by name from that marketplace (for example `claude plugin i
 
 | Client | File | Notes |
 | --- | --- | --- |
-| Cursor | `.cursor-plugin/marketplace.json` | In-repo paths for vendored plugins. External plugins use a `github` pin and sha, with `path` when the plugin is a subdirectory. Marketplace `metadata.version` is `0.5.0`. |
-| Claude Code / Grok | `.claude-plugin/marketplace.json` | GitHub SHA pins, except amiga-decoding at `./plugins/amiga-decoding` and red-team-review at `./plugins/red-team-review`. Marketplace name `wickedsick`. |
-| ChatGPT / Codex | `.agents/plugins/marketplace.json` | Native Codex packages, SHA pins, except amiga-decoding at `./plugins/amiga-decoding` and red-team-review at `./plugins/red-team-review` |
-| Copilot CLI | `.github/plugin/marketplace.json` | SHA pins, except amiga-decoding at `./plugins/amiga-decoding` and red-team-review at `./plugins/red-team-review`. Marketplace `metadata.version` is `0.1.0`. |
+| Cursor | `.cursor-plugin/marketplace.json` | In-repo paths for vendored plugins, including onboarding and product-lifecycle. External plugins use a `github` pin and sha, with `path` when the plugin is a subdirectory. Marketplace `metadata.version` is `0.5.0`. |
+| Claude Code / Grok | `.claude-plugin/marketplace.json` | GitHub SHA pins, except amiga-decoding, red-team-review, onboarding and product-lifecycle at `./plugins/<name>`. Marketplace name `wickedsick`. |
+| ChatGPT / Codex | `.agents/plugins/marketplace.json` | Native Codex packages, SHA pins, except amiga-decoding, red-team-review, onboarding and product-lifecycle at `./plugins/<name>` |
+| Copilot CLI | `.github/plugin/marketplace.json` | SHA pins, except amiga-decoding, red-team-review, onboarding and product-lifecycle at `./plugins/<name>`. Marketplace `metadata.version` is `0.1.0`. |
 | Antigravity / Gemini | [`gemini/README.md`](gemini/README.md) | Antigravity (`~/.gemini/config/plugins/`, `agy plugin`) and legacy Gemini CLI. No JSON catalog. |
 
 ## Catalog inventory
@@ -75,8 +75,10 @@ Versions and SHAs are the values in the index files and `VENDORED.md` files on t
 | red-team-review | 1.0.0, `./plugins/red-team-review` | same directory, no version field | 1.0.0, same directory | 1.0.0, this directory | this directory (`gemini/README.md`) |
 | ponytail | 4.10.0 `e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156` | same SHA | 4.10.0, same SHA | 4.10.0, same SHA (`github` pin) | install guide only |
 | wizzo-fleet-presence | 0.1.0 `a41deeb46c1bb016676ec55821dc3fb985586b0f` (`ai-claude-repo` `plugins/wizzo-fleet-presence`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/wizzo-fleet-presence`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/wizzo-fleet-presence`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/wizzo-fleet-presence`) | not in this index |
-| estate-maintenance, onboarding | `fdea66a23473481e5a11d9ba178ec6850014d3e0` (`ai-claude-repo` `plugins/<name>`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/<name>`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/<name>`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/<name>`) | not in this index |
-| product-lifecycle, session-lifecycle | same Claude pin as estate-maintenance | same Codex pin as estate-maintenance | same Copilot pin as estate-maintenance | same Cursor pin as estate-maintenance | not in this index |
+| estate-maintenance | `fdea66a23473481e5a11d9ba178ec6850014d3e0` (`ai-claude-repo` `plugins/estate-maintenance`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/estate-maintenance`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/estate-maintenance`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/estate-maintenance`) | not in this index |
+| onboarding | 1.0.0, `./plugins/onboarding` | same directory, no version field | 1.0.0, same directory | 1.0.0, this directory | this directory (`gemini-extension.json`) |
+| product-lifecycle | 1.0.1, `./plugins/product-lifecycle` | same directory, no version field | 1.0.1, same directory | 1.0.1, this directory | this directory (`gemini-extension.json`) |
+| session-lifecycle | `fdea66a23473481e5a11d9ba178ec6850014d3e0` (`ai-claude-repo` `plugins/session-lifecycle`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/session-lifecycle`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/session-lifecycle`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/session-lifecycle`) | not in this index |
 | agent-workflows (`ultracode`, `ultrareview`, and three more skills) | 1.2.0 `8d51c2a182668efee8490c9f456e1429de5a7a6a` (`Wicked-Sick-Ltd/agent-workflows`) | same SHA, no version field | 1.2.0, same SHA | 1.2.0, same SHA | no JSON catalog; see [`gemini/README.md`](gemini/README.md) |
 
 Codex descriptions, from `.agents/plugins/marketplace.json`:
@@ -94,7 +96,9 @@ Codex descriptions, from `.agents/plugins/marketplace.json`:
 
 `agent-workflows` 1.2.0 is the public repository [Wicked-Sick-Ltd/agent-workflows](https://github.com/Wicked-Sick-Ltd/agent-workflows). `ultracode` is a parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default. The same package also ships `directory-submission-pack`, `say-it-then-do-it`, and a copy of the `red-team-review` skill. The canonical catalog plugin for that skill remains `plugins/red-team-review` in this repository. Installing both packages gives two copies of the skill. Claude Code also has ultracode built in; the catalog still lists this package so the other skills are available.
 
-Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`, `session-lifecycle`, `wizzo-fleet-presence`) stay pinned to the host repository that contains that agent's manifest. Installs need GitHub access to those repositories, the same way `pr-flow` does. Cursor's published importer still resolves `source` as a directory inside the imported repository, so a team that wants an external pin also imports that repository.
+`onboarding` and `product-lifecycle` install from this repository. Their skill text does not name a vault or a secret. Supply your own 1Password reference if a check needs one.
+
+Private plugins (`estate-maintenance`, `session-lifecycle`, `wizzo-fleet-presence`) stay pinned to private host repositories. A machine with no GitHub credentials cannot clone them. See [Private plugins](docs/private-plugins.md). Cursor's published importer still resolves an external `source` as a directory inside the imported repository, so a team that wants one of those pins also imports that repository.
 
 ## Daily pin refresh
 

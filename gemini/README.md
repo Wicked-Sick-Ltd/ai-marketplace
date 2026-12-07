@@ -103,7 +103,9 @@ gemini extensions install /path/to/ai-marketplace/plugins/amiga-decoding
 gemini extensions list
 ```
 
-The private [ai-gemini-repo](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo) ships the compiled Antigravity workflow plugins (`session-lifecycle`, `product-lifecycle`, `estate-maintenance`, `onboarding`, `wizzo-fleet-presence`) under `plugins/<name>/`. An earlier note in this file cited checkout `ecae8ed7404c5b9029c8b97744fd18bb8f5ad455`. On 2026-11-14 `main` was `58a0ff0f20caead17107d8a0ecd0c1413c7b1c7e` (ready-for-review rule, #8). This repository does not pin that repo in a JSON catalog. `pr-flow` installs from `Wicked-Sick-Ltd/pr-flow` at the commit in the section above. The Ponytail runtime remains in upstream Ponytail.
+`onboarding` and `product-lifecycle` install from this repository (`plugins/onboarding`, `plugins/product-lifecycle`). Each directory has `plugin.json` and `gemini-extension.json`. `session-lifecycle`, `estate-maintenance` and `wizzo-fleet-presence` stay in private host repositories and need GitHub read access. See [Private plugins](../docs/private-plugins.md).
+
+The private [ai-gemini-repo](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo) still ships compiled Antigravity copies of the private plugins. This repository does not pin that repo in a JSON catalog. `pr-flow` installs from `Wicked-Sick-Ltd/pr-flow` at the commit in the section above. The Ponytail runtime remains in upstream Ponytail.
 
 ## Red-team review
 

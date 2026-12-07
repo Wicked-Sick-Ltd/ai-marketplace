@@ -165,36 +165,26 @@
     },
     {
       "name": "onboarding",
-      "source": {
-        "source": "github",
-        "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
-        "path": "plugins/onboarding",
-        "sha": "44908d0accdcaa2de6520bd395d43c6bffc79e77"
-      },
-      "description": "Check prerequisites, installed Cursor plugins and portfolio setup; guide installation through the vendor repository bootstrap.",
+      "source": "plugins/onboarding",
+      "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
       "version": "1.0.0",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
       },
-      "repository": "https://github.com/Wicked-Sick-Ltd/ai-cursor-repo",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
       "category": "developer-tools"
     },
     {
       "name": "product-lifecycle",
-      "source": {
-        "source": "github",
-        "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
-        "path": "plugins/product-lifecycle",
-        "sha": "44908d0accdcaa2de6520bd395d43c6bffc79e77"
-      },
-      "description": "Cursor skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
+      "source": "plugins/product-lifecycle",
+      "description": "Skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
       "version": "1.0.1",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
       },
-      "repository": "https://github.com/Wicked-Sick-Ltd/ai-cursor-repo",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
       "category": "developer-tools"
     },
     {

@@ -226,21 +226,15 @@
     },
     {
       "name": "onboarding",
-      "description": "Check prerequisites, installed plugins and portfolio setup; guide installation through the vendor repository bootstrap.",
+      "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
       "version": "1.0.0",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
       },
       "category": "developer-tools",
-      "repository": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
-        "path": "plugins/onboarding",
-        "ref": "main",
-        "sha": "fdea66a23473481e5a11d9ba178ec6850014d3e0"
-      }
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "source": "./plugins/onboarding"
     },
     {
       "name": "product-lifecycle",
@@ -251,14 +245,8 @@
         "email": "hello@wickedsick.com"
       },
       "category": "developer-tools",
-      "repository": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
-        "path": "plugins/product-lifecycle",
-        "ref": "main",
-        "sha": "fdea66a23473481e5a11d9ba178ec6850014d3e0"
-      }
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "source": "./plugins/product-lifecycle"
     },
     {
       "name": "session-lifecycle",
