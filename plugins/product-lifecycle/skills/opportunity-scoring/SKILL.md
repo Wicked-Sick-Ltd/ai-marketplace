@@ -1,6 +1,6 @@
 ---
 name: opportunity-scoring
-description: Decide whether an offer deserves investment, using the Wicked Sick Opportunity Score. Use when the user asks "should we build this", "is this worth investing in", "score this offer", "what's the opportunity score for X", "is there a market for this", "should we kill this product", or brings a new product idea for a go/no-go. Eight weighted criteria to 100, with evidence gates that make an unevidenced score impossible rather than optimistic. Explains the rubric, routes to the right /product-* commands, and refuses to produce a number the evidence does not support.
+description: Explain the Wicked Sick Opportunity Score and compute a provisional number when the evidence gates exist. Use when the user asks "should we build this", "is this worth investing in", "score this offer", "what's the opportunity score for X", "is there a market for this", "should we kill this product", or brings a new product idea for a go/no-go. Eight weighted criteria to 100. An unevidenced score is refused. The investment decision (build, hold, or stop) is a human approval. This skill does not record that decision.
 version: 0.1.0
 ---
 

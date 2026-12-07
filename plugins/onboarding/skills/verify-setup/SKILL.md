@@ -46,9 +46,10 @@ Write `$WS_PORTFOLIO_ROOT/CONVENTIONS.md` if it is missing. Copy it from the pri
    memory cycle, and `CONVENTIONS.md` is present.
 3. **Estate scripts:** `Wicked-Sick-Ltd/wicked-repo-inventory` cloned under the root
    (estate-maintenance runs `findings-sync.py` / `deepsec-rollout.py` from there).
-4. **Plugins:** `onboarding`, `session-lifecycle`, `pr-flow`, `estate-maintenance`,
-   `product-lifecycle`, `token-usage`, `ponytail` installed
-   from either `wickedsick` or `wicked-sick-codex` (one copy each); `wizzo-twin` only for the `owner` profile.
+4. **Plugins:** `onboarding` and `product-lifecycle` from this public catalogue.
+   `session-lifecycle`, `pr-flow`, `estate-maintenance`, `token-usage`, and `ponytail`
+   from the same catalogue when the host can read them. The private entries need
+   GitHub read access. One copy of each. `wizzo-twin` only for the `owner` profile.
 5. **Secrets:** reading your own 1Password item succeeds, with stdout and stderr suppressed.
    You supply the vault, item, and field. This package names none of them. Never print the value.
    Otherwise use `--policy-file` / `--manifest`, or ask your admin for access to your own secret store.
@@ -61,9 +62,8 @@ Write `$WS_PORTFOLIO_ROOT/CONVENTIONS.md` if it is missing. Copy it from the pri
 - **owner** — dev plus `wizzo-twin` (the Acsendr judgment MCP + the `mesh` and
   `queue-work` skills). the owner profile.
 
-`wizzo-fleet-presence` (the four presence hooks) is on neither profile — it's an
-optional `codex plugin add wizzo-fleet-presence@wicked-sick-codex`. The existing
-Claude fleet policy does not reconcile Codex plugins. Don't report its absence as a failed check.
+`wizzo-fleet-presence` is on neither profile. It is an optional install from its
+private pin and needs GitHub read access. Don't report its absence as a failed check.
 
 ## After verifying
 Orient the user from `CONVENTIONS.md` and point them at `$onboard`

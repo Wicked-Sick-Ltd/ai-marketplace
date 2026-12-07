@@ -903,6 +903,21 @@ def public_setup_plugins_are_local() -> None:
                     raise SystemExit(f"{skill} still sends every host to the bootstrap")
                 if "mkdir -p" not in text or "CONVENTIONS.md" not in text:
                     raise SystemExit(f"{skill} has no portfolio-root setup for Cursor and Copilot")
+            verify = (ROOT / "plugins" / name / "skills" / "verify-setup" / "SKILL.md").read_text()
+            if "wicked-sick-codex" in verify:
+                raise SystemExit("verify-setup still installs only from the private Codex catalogue")
+        legal = (ROOT / "plugins" / "product-lifecycle" / "skills" / "product-legal" / "SKILL.md").read_text()
+        legal_description = legal.split("---", 2)[1]
+        if "execute the DPA" in legal_description:
+            raise SystemExit("product-legal description still says it executes the DPA")
+        if "does not approve, sign, or execute" not in legal_description:
+            raise SystemExit("product-legal description must keep the signature boundary")
+        scoring = (ROOT / "plugins" / "product-lifecycle" / "skills" / "opportunity-scoring" / "SKILL.md").read_text()
+        scoring_description = scoring.split("---", 2)[1]
+        if "Decide whether" in scoring_description:
+            raise SystemExit("opportunity-scoring description still records the investment decision")
+        if "human approval" not in scoring_description:
+            raise SystemExit("opportunity-scoring description must leave the decision to a person")
         vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
         for sha in (
             "fdea66a23473481e5a11d9ba178ec6850014d3e0",

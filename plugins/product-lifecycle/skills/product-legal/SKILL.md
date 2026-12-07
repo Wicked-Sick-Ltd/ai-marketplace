@@ -1,10 +1,10 @@
 ---
 name: product-legal
-description: "Route an offer to the MSA or Product Terms, confirm it is named in Clause 4 (raise a master amendment if not), draft the addendum, execute the DPA, and surface any vendor EULA."
+description: "Route an offer to the MSA or Product Terms, check Clause 4, and draft an addendum. A missing Clause 4 name is a director's amendment, not something this skill files. This skill does not approve, sign, or execute a DPA. It reports DPA status and any vendor EULA."
 ---
 
 You are running **legal and terms** for one offer. Playbook: *3 · Launch Planning*,
-step 4. Execution marker: 🤝 **Codex does the groundwork, then stops**.
+step 4. Execution marker: 🤝 **The agent does the groundwork, then stops**.
 
 RUN CONFIG:
 - OFFER: the offer name in the user's arguments for this skill. If empty, ask and stop.
@@ -46,10 +46,8 @@ If it is absent, **raise a master amendment** — and be explicit that this is a
 **director sign-off, not a product-team task**. Do not proceed to drafting an
 addendum as though the gap were closed.
 
-Two standing instances to be aware of: **Business Health Check** is in the register
-but not named in the MSA. Six director-signed services — Speaking & Workshops,
-Fractional C-Suite, Community Advisory, Playtesting Solutions, PR & Marketing,
-KPI Dashboards — are named in Clause 4 but have no register row.
+Compare Clause 4 with the register yourself. Do not treat a list of offer names in
+this skill as current. Report names that appear on only one side.
 
 ## Step 3 — Draft the product addendum
 Only what genuinely differs: **SLA · data handling · licence grant · acceptable
