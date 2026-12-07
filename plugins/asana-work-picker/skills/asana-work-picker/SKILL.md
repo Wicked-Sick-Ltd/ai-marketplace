@@ -129,9 +129,9 @@ the cap has room.
    Responsible bot when that field is enabled, and a claim comment with the
    label and timestamp. A card in `resumes` is already ours: set status back to
    `in_progress` and continue, instead of treating it as a new card.
-   `unclaim` only runs when Worker is this runner's label. `--status done`
-   also marks the Asana task completed, which is what later dependency checks
-   read.
+   `unclaim` only runs when Worker is this runner's label. `set-status`
+   refuses a card assigned to someone else. `--status done` also marks the
+   Asana task completed, which is what later dependency checks read.
 7. Implement on a feature branch. Open the pull request ready for review
    through the `pr-flow` `landing-prs` skill. The PR body must contain a
    line `Asana-Task: TASK_GID` so the next run can find it. Do not wait for

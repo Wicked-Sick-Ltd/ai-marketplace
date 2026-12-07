@@ -1761,6 +1761,169 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(client.writes, [])
 
+    def test_claim_refuses_a_card_completed_on_the_final_read(self):
+        from asana_work_picker.cli import main
+
+        class CompletedLater:
+            def __init__(self):
+                self.reads = 0
+                self.writes = []
+
+            def get_task(self, gid):
+                self.reads += 1
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": self.reads >= 5,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(
+                            EnumOption(name, name)
+                            for name in ("to-do", "in progress", "needs review", "stuck", "done")
+                        ),
+                    ),
+                    CustomField("wk", "Worker", "enum", (EnumOption("opt", "asana-work-picker"),)),
+                ]
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append(("fields", self.reads))
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append(("comment", self.reads))
+
+        client = CompletedLater()
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nensure_fields: false\n", encoding="utf-8")
+            code = main(
+                ["claim", "--config", str(path), "--task", "t1"],
+                client=client,
+                probe=Probe(),
+            )
+        self.assertEqual(code, 1, f"reads={client.reads} writes={client.writes}")
+        self.assertEqual(client.writes, [])
+
+    def test_set_status_refuses_another_assignee_on_the_fresh_read(self):
+        from asana_work_picker.cli import main
+
+        class Reassigned:
+            def __init__(self):
+                self.reads = 0
+                self.writes = []
+
+            def get_task(self, gid):
+                self.reads += 1
+                assignee = {"gid": "someone"} if self.reads > 1 else None
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "assignee": assignee,
+                    "custom_fields": [
+                        {
+                            "gid": "wk",
+                            "name": "Worker",
+                            "resource_subtype": "enum",
+                            "enum_value": {"gid": "o", "name": "asana-work-picker"},
+                        }
+                    ],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(
+                            EnumOption(name, name)
+                            for name in ("to-do", "in progress", "needs review", "stuck", "done")
+                        ),
+                    ),
+                    CustomField("wk", "Worker", "enum", (EnumOption("o", "asana-work-picker"),)),
+                ]
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        client = Reassigned()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nensure_fields: false\n", encoding="utf-8")
+            code = main(
+                ["set-status", "--config", str(path), "--task", "t1", "--status", "done"],
+                client=client,
+            )
+        self.assertEqual(code, 1, f"reads={client.reads}")
+        self.assertEqual(client.writes, [])
+
     def test_claim_refuses_a_card_outside_configured_sections(self):
         from asana_work_picker.cli import main
 

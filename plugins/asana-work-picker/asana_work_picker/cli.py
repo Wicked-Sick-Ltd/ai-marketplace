@@ -284,7 +284,11 @@ def _claim(args, client, now, probe) -> int:
         raise WorkPickerError("task is not eligible to claim")
 
     def guard(task: Task) -> None:
-        if _taken_by_someone_else(task, config, asana.me()) or card_scope_block(task, config):
+        if (
+            task.completed
+            or _taken_by_someone_else(task, config, asana.me())
+            or card_scope_block(task, config)
+        ):
             raise WorkPickerError("task is not eligible to claim")
 
     task, fields = _prepared(
@@ -307,10 +311,14 @@ def _set_status(args, client, now) -> int:
     preview = _one_task(asana, config, args.task)
     if preview.worker_name and preview.worker_name != config.worker_label:
         raise WorkPickerError("task is owned by another runner")
+    if preview.assignee_gid and preview.assignee_gid != asana.me():
+        raise WorkPickerError("task is assigned to someone else")
 
     def guard(task: Task) -> None:
         if task.worker_name and task.worker_name != config.worker_label:
             raise WorkPickerError("task is owned by another runner")
+        if task.assignee_gid and task.assignee_gid != asana.me():
+            raise WorkPickerError("task is assigned to someone else")
 
     task, fields = _prepared(
         asana, config, args.task, write_fields=not args.dry_run, guard=guard
