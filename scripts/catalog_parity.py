@@ -9,6 +9,7 @@ scripts/catalog_allowlist.json with a reason that also appears in the README.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -72,6 +73,64 @@ def load_allowlist(path: Path) -> dict[str, dict[str, str]]:
     return parsed
 
 
+_EXTERNAL_SOURCES = {"github", "url", "git-subdir"}
+
+
+def _in_repo_relative(source: object) -> str | None:
+    """Return a relative path when this source is a directory in the catalog repo."""
+    if isinstance(source, str):
+        rel = source[2:] if source.startswith("./") else source
+    elif isinstance(source, dict):
+        if source.get("source") in _EXTERNAL_SOURCES:
+            return None
+        path = source.get("path")
+        if not isinstance(path, str):
+            return None
+        rel = path[2:] if path.startswith("./") else path
+    else:
+        return None
+    normalized = rel.replace("\\", "/")
+    parts = [part for part in normalized.split("/") if part not in ("", ".")]
+    if (
+        not normalized.strip()
+        or normalized.startswith(("/", "~"))
+        or re.match(r"^[A-Za-z]:", normalized)
+        or ".." in parts
+    ):
+        return None
+    return normalized
+
+
+def local_package_dirs(catalogs: dict[str, dict], root: Path) -> list[tuple[str, Path]]:
+    """Directories this catalog actually installs, including Cursor pluginRoot."""
+    found: list[tuple[str, Path]] = []
+    seen: set[tuple[str, Path]] = set()
+    root_resolved = root.resolve()
+    for host, data in catalogs.items():
+        plugin_root = ""
+        if host == "cursor" and isinstance(data.get("metadata"), dict):
+            plugin_root = str(data["metadata"].get("pluginRoot") or "")
+        for plugin in data.get("plugins") or []:
+            if not isinstance(plugin, dict):
+                continue
+            name = plugin.get("name")
+            rel = _in_repo_relative(plugin.get("source"))
+            if not isinstance(name, str) or rel is None:
+                continue
+            base = root / plugin_root if plugin_root else root
+            path = (base / rel).resolve()
+            try:
+                path.relative_to(root_resolved)
+            except ValueError:
+                continue
+            key = (name, path)
+            if key in seen:
+                continue
+            seen.add(key)
+            found.append(key)
+    return found
+
+
 def check_parity(
     catalogs: dict[str, dict],
     allowlist: dict[str, dict[str, str]],
@@ -106,10 +165,11 @@ def check_parity(
                     f"README must name {name!r} and its {host} allowlist reason "
                     "on the same line"
                 )
-    for name in sorted(union):
-        plugin_dir = root / "plugins" / name
-        if not plugin_dir.is_dir():
+    for name, plugin_dir in local_package_dirs(catalogs, root):
+        if name not in union:
             continue
+        if not plugin_dir.is_dir():
+            fail(f"plugin {name!r} source is not a directory: {plugin_dir}")
         required = []
         for host, rels in MANIFESTS_BY_HOST.items():
             if name in allowlist.get(host, {}):

@@ -110,7 +110,8 @@ def allowlist_skips_the_excluded_host_manifest() -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"name": "beta"}))
         catalogs = {
-            host: {"plugins": [{"name": "beta"}]} for host in catalog_parity.HOSTS
+            host: {"plugins": [{"name": "beta", "source": "plugins/beta"}]}
+            for host in catalog_parity.HOSTS
         }
         catalogs["codex"] = {"plugins": []}
         allow = {host: {} for host in catalog_parity.HOSTS}
@@ -125,6 +126,42 @@ def allowlist_skips_the_excluded_host_manifest() -> None:
             allow,
             "beta has no Codex runtime\nbeta has no Copilot runtime\n",
             root,
+        )
+
+
+def plugin_root_and_nested_sources_are_enforced() -> None:
+    """Manifests are required on the directory the catalog source names."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        nested = root / "vendor" / "plugins" / "beta"
+        for rel in (
+            ".claude-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+            ".github/plugin/plugin.json",
+            ".plugin/plugin.json",
+        ):
+            path = nested / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"name": "beta"}))
+        decoy = root / "plugins" / "beta" / ".cursor-plugin"
+        decoy.mkdir(parents=True)
+        (decoy / "plugin.json").write_text(json.dumps({"name": "beta"}))
+        catalogs = {
+            host: {"plugins": [{"name": "beta", "source": {"source": "github", "repo": "a/b", "sha": "a" * 40}}]}
+            for host in catalog_parity.HOSTS
+        }
+        catalogs["cursor"] = {
+            "metadata": {"pluginRoot": "vendor"},
+            "plugins": [{"name": "beta", "source": "plugins/beta"}],
+        }
+        allow = {host: {} for host in catalog_parity.HOSTS}
+        catalog_parity.check_parity(catalogs, allow, "", root)
+        (nested / ".cursor-plugin" / "plugin.json").unlink()
+        expect_fail(
+            "a pluginRoot package missing its Cursor manifest",
+            "missing .cursor-plugin/plugin.json",
+            lambda: catalog_parity.check_parity(catalogs, allow, "", root),
         )
 
 
@@ -188,6 +225,7 @@ def main() -> None:
     gap_is_rejected()
     allowlist_requires_readme_reason()
     allowlist_skips_the_excluded_host_manifest()
+    plugin_root_and_nested_sources_are_enforced()
     token_usage_cursor_package_is_loadable()
     print("ok: catalog parity tests passed")
 
