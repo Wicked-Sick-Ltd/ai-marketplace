@@ -248,13 +248,15 @@ def _cursor_external_github_pin(name: str, source: dict) -> None:
     path = source.get("path")
     if path is None:
         return
-    parts = Path(path).parts
+    if not isinstance(path, str) or not path.strip():
+        fail(f"Cursor plugin {name!r} path must be a non-empty string")
+    normalized = path.replace("\\", "/")
+    parts = [part for part in normalized.split("/") if part not in ("", ".")]
     if (
-        not isinstance(path, str)
-        or not path.strip()
-        or path.startswith(("/", "\\", "~"))
+        path.startswith("~")
+        or normalized.startswith("/")
+        or re.match(r"^[A-Za-z]:", normalized)
         or ".." in parts
-        or any(part in ("", ".") for part in parts)
     ):
         fail(f"Cursor plugin {name!r} path must stay inside the source repository")
 

@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +78,38 @@ def allowlist_requires_readme_reason() -> None:
     )
 
 
+def allowlist_skips_the_excluded_host_manifest() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        plugin = root / "plugins" / "beta"
+        for rel in (
+            ".claude-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
+            ".github/plugin/plugin.json",
+            ".plugin/plugin.json",
+        ):
+            path = plugin / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"name": "beta"}))
+        catalogs = {
+            host: {"plugins": [{"name": "beta"}]} for host in catalog_parity.HOSTS
+        }
+        catalogs["codex"] = {"plugins": []}
+        allow = {host: {} for host in catalog_parity.HOSTS}
+        allow["codex"] = {"beta": "beta has no Codex runtime"}
+        catalog_parity.check_parity(catalogs, allow, "beta has no Codex runtime\n", root)
+        for rel in (".github/plugin/plugin.json", ".plugin/plugin.json"):
+            (plugin / rel).unlink()
+        catalogs["copilot"] = {"plugins": []}
+        allow["copilot"] = {"beta": "beta has no Copilot runtime"}
+        catalog_parity.check_parity(
+            catalogs,
+            allow,
+            "beta has no Codex runtime\nbeta has no Copilot runtime\n",
+            root,
+        )
+
+
 def token_usage_cursor_package_is_loadable() -> None:
     """The vendored Cursor package contains every file the manifest and MCP server read."""
     plugin = ROOT / "plugins" / "token-usage"
@@ -136,6 +169,7 @@ def main() -> None:
     live_catalogs_match()
     gap_is_rejected()
     allowlist_requires_readme_reason()
+    allowlist_skips_the_excluded_host_manifest()
     token_usage_cursor_package_is_loadable()
     print("ok: catalog parity tests passed")
 

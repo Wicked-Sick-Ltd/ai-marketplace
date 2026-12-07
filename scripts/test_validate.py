@@ -164,6 +164,30 @@ def cursor_accepts_external_github_pin() -> None:
             {**sub, "path": "../secrets"},
         ),
     )
+    expect_fail(
+        "a Windows path that escapes with backslashes",
+        "stay inside the source repository",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": "plugins\\..\\..\\outside"},
+        ),
+    )
+    expect_fail(
+        "a drive-qualified Windows path",
+        "stay inside the source repository",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": "C:\\outside"},
+        ),
+    )
+    expect_fail(
+        "a non-string path",
+        "non-empty string",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": 12},
+        ),
+    )
 
 
 def cursor_rejects_github_source() -> None:

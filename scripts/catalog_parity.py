@@ -23,13 +23,12 @@ INDEXES = {
 }
 # Copilot packages in this tree publish both paths. amiga-decoding and
 # red-team-review already do; token-usage upstream uses .plugin/plugin.json.
-MANIFESTS = (
-    ".claude-plugin/plugin.json",
-    ".cursor-plugin/plugin.json",
-    ".codex-plugin/plugin.json",
-    ".github/plugin/plugin.json",
-    ".plugin/plugin.json",
-)
+MANIFESTS_BY_HOST = {
+    "claude": (".claude-plugin/plugin.json",),
+    "cursor": (".cursor-plugin/plugin.json",),
+    "codex": (".codex-plugin/plugin.json",),
+    "copilot": (".github/plugin/plugin.json", ".plugin/plugin.json"),
+}
 ALLOWLIST_PATH = ROOT / "scripts" / "catalog_allowlist.json"
 
 
@@ -111,7 +110,12 @@ def check_parity(
         plugin_dir = root / "plugins" / name
         if not plugin_dir.is_dir():
             continue
-        for rel in MANIFESTS:
+        required = []
+        for host, rels in MANIFESTS_BY_HOST.items():
+            if name in allowlist.get(host, {}):
+                continue
+            required.extend(rels)
+        for rel in required:
             path = plugin_dir / rel
             if not path.is_file():
                 fail(f"plugin {name!r} is missing {rel}")
