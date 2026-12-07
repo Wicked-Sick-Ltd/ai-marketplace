@@ -140,6 +140,32 @@ def pr_flow_pins_dedicated_repo() -> None:
         raise SystemExit("plugins/pr-flow must not be vendored")
 
 
+def cursor_accepts_external_github_pin() -> None:
+    source = {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/agent-workflows",
+        "sha": "a" * 40,
+    }
+    if validate._cursor_source_path("agent-workflows", source) is not None:
+        raise SystemExit("external github pin should not resolve to a local directory")
+    sub = {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
+        "path": "plugins/estate-maintenance",
+        "sha": "b" * 40,
+    }
+    if validate._cursor_source_path("estate-maintenance", sub) is not None:
+        raise SystemExit("subdirectory github pin should not resolve locally")
+    expect_fail(
+        "a Cursor path that escapes the source repo",
+        "stay inside the source repository",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": "../secrets"},
+        ),
+    )
+
+
 def cursor_rejects_github_source() -> None:
     expect_fail(
         "a Cursor GitHub SHA source",
@@ -620,53 +646,41 @@ AGENT_WORKFLOWS_HOST_REPOS = {
 
 
 def agent_workflows_points_at_source_repos() -> None:
-    """Pins name the host repo path. Claude is excluded. Cursor JSON stays an in-repo catalog."""
+    """Every host pins the public Wicked-Sick-Ltd/agent-workflows repository."""
     readme = (ROOT / "README.md").read_text()
-    gemini = (ROOT / "gemini" / "README.md").read_text()
-    cursor_doc = (ROOT / "docs" / "cursor-integration.md").read_text()
-    codex_doc = (ROOT / "docs" / "codex-integration.md").read_text()
-    for label, text in (
-        ("README.md", readme),
-        ("gemini/README.md", gemini),
-        ("docs/cursor-integration.md", cursor_doc),
-        ("docs/codex-integration.md", codex_doc),
-    ):
-        for needle in ("agent-workflows", "ultracode", "ultrareview", "plugins/agent-workflows"):
-            if needle not in text:
-                raise SystemExit(f"{label} is missing {needle}")
-        if "Claude Code has ultracode built in" not in text:
-            raise SystemExit(f"{label} must record the ai-claude-repo exclusion")
-    if AGENT_WORKFLOWS_CURSOR_SHA not in readme or AGENT_WORKFLOWS_CURSOR_SHA not in cursor_doc:
-        raise SystemExit("catalogue must cite the ai-cursor-repo agent-workflows commit")
-    inventory = next(
-        (line for line in readme.splitlines() if line.startswith("| agent-workflows")),
-        "",
-    )
-    if "ai-claude-repo" not in inventory or "ai-cursor-repo" not in inventory:
-        raise SystemExit("README agent-workflows row must name ai-claude-repo and ai-cursor-repo")
+    for needle in ("agent-workflows", "ultracode", "ultrareview", "Wicked-Sick-Ltd/agent-workflows"):
+        if needle not in readme:
+            raise SystemExit(f"README.md is missing {needle}")
+    if "plugins/red-team-review" not in readme:
+        raise SystemExit("README must keep plugins/red-team-review as the canonical skill package")
+    shas = set()
     for key, path in validate.INDEXES.items():
         data = json.loads(path.read_text())
         matches = [plugin for plugin in data["plugins"] if plugin.get("name") == "agent-workflows"]
-        if key in ("claude", "cursor") and matches:
-            raise SystemExit(f"{key} catalog must not list agent-workflows")
-        if len(matches) > 1:
-            raise SystemExit(f"{key} lists agent-workflows more than once")
-        for plugin in matches:
-            blob = json.dumps(plugin)
-            if "ai-claude-repo" in blob:
-                raise SystemExit(f"{key} agent-workflows points at ai-claude-repo")
-            source = plugin.get("source")
-            if not isinstance(source, dict):
-                raise SystemExit(f"{key} agent-workflows source must point at a repository")
-            if source.get("path") != "plugins/agent-workflows":
-                raise SystemExit(f"{key} agent-workflows path is {source.get('path')!r}")
-            sha = source.get("sha")
-            if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
-                raise SystemExit(f"{key} agent-workflows sha is {sha!r}")
-            host_repo = AGENT_WORKFLOWS_HOST_REPOS[key]
-            pointer = json.dumps(source)
-            if host_repo not in pointer:
-                raise SystemExit(f"{key} agent-workflows source must name {host_repo}")
+        if len(matches) != 1:
+            raise SystemExit(f"{key} should list agent-workflows once, found {len(matches)}")
+        plugin = matches[0]
+        source = plugin.get("source")
+        if not isinstance(source, dict):
+            raise SystemExit(f"{key} agent-workflows source must be an object")
+        if source.get("path"):
+            raise SystemExit(f"{key} agent-workflows must pin the repository root, not a subdirectory")
+        blob = json.dumps(source)
+        if "Wicked-Sick-Ltd/agent-workflows" not in blob:
+            raise SystemExit(f"{key} agent-workflows source is {source!r}")
+        sha = source.get("sha")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise SystemExit(f"{key} agent-workflows sha is {sha!r}")
+        shas.add(sha)
+        if key == "codex":
+            if "version" in plugin:
+                raise SystemExit("codex agent-workflows must not set version")
+            if plugin.get("policy") != {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}:
+                raise SystemExit(f"codex agent-workflows policy is {plugin.get('policy')!r}")
+        elif plugin.get("version") != "1.2.0":
+            raise SystemExit(f"{key} agent-workflows version is {plugin.get('version')!r}")
+    if len(shas) != 1:
+        raise SystemExit(f"agent-workflows shas differ: {shas}")
 
 
 RED_TEAM_DESCRIPTION = (
@@ -790,6 +804,7 @@ def main() -> None:
     cursor_accepts_pr_flow_github_pin()
     obsidian_pin_is_the_merge_commit()
     cursor_rejects_github_source()
+    cursor_accepts_external_github_pin()
     codex_shape_validates()
     codex_native_sources()
     sha_pin_is_enforced()

@@ -124,8 +124,6 @@ gemini extensions list
 
 ## Agent workflows
 
-`agent-workflows` 1.0.0 is skills only. `ultracode` is a planned parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.
+`agent-workflows` 1.2.0 is skills only. `ultracode` is a parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.
 
-The Gemini package path is `plugins/agent-workflows` in [ai-gemini-repo](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo). On 2026-11-19 `main` was `81834fe79dbc8194696d32e712d1ec7e7ef374ad` and that path was absent. `ai-gemini-repo` now lists `agent-workflows` 1.2.0 at that path. This page does not give a `--ref`. This repository does not copy the skills and does not add a JSON catalog entry. `ai-claude-repo` is excluded because Claude Code has ultracode built in.
-
-The skill text that exists today is the Cursor package in [ai-cursor-repo](https://github.com/Wicked-Sick-Ltd/ai-cursor-repo) `plugins/agent-workflows` at `9e38413cdd81bd5491dedebc99991910447d66ad` (pull request [#10](https://github.com/Wicked-Sick-Ltd/ai-cursor-repo/pull/10)). That tree is a Cursor plugin (`.cursor-plugin/plugin.json` 1.0.0). It is a pointer for readers, and it is not a Gemini install.
+Claude, Cursor, Codex and Copilot pin the public repository [Wicked-Sick-Ltd/agent-workflows](https://github.com/Wicked-Sick-Ltd/agent-workflows). This page does not add a JSON catalog entry for Gemini. The canonical `red-team-review` package remains `plugins/red-team-review` in this repository. Claude Code also has ultracode built in; the other four catalogs still list the public package so the rest of the skills are available.

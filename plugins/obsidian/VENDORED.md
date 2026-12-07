@@ -13,4 +13,4 @@ Do not edit these files here. To update: check out the reviewed commit, replace 
 
 ## Catalogue-added files
 
-`NOTICE` and `SUBMISSION.md` are added in this repository and are not part of the pinned commit. Nothing else in this directory is changed. Grok Bot installs from this directory (see `SUBMISSION.md`). The `README.md` install steps are the fork's Claude and Codex steps and are unchanged.
+`NOTICE` and `SUBMISSION.md` are added in this repository and are not part of the pinned commit. This catalogue also adds `.codex-plugin/plugin.json`, `.plugin/plugin.json` and `.github/plugin/plugin.json`, and sets `skills` to `./skills/` on the Claude and Cursor manifests, so each host manifest names the skill directory. Grok Bot installs from this directory (see `SUBMISSION.md`). The `README.md` install steps are the fork's Claude and Codex steps and are unchanged.

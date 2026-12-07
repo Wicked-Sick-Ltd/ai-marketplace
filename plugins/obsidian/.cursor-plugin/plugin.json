@@ -16,5 +16,6 @@
     "pkm",
     "notes"
   ],
-  "logo": "assets/icon.png"
+  "logo": "assets/icon.png",
+  "skills": "./skills/"
 }
