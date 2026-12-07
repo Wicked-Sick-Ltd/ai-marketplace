@@ -62,6 +62,8 @@ class Task:
     children: tuple[Task, ...] = ()
     dependencies: tuple[Dep, ...] = ()
     stories: tuple[Story, ...] = ()
+    # Subtask ids used only to filter inherited dependencies. They are not picks.
+    extra_descendants: tuple[str, ...] = ()
     project_gid: str = ""
     project_name: str = ""
     section_name: str = ""

@@ -32,7 +32,13 @@ from asana_work_picker.advisor import (
     score_assessment,
 )
 from asana_work_picker.asana import AsanaClient, require_token, task_from_payload
-from asana_work_picker.board import discover_projects, iter_tasks, load_board, select_board
+from asana_work_picker.board import (
+    attach_ancestors,
+    discover_projects,
+    iter_tasks,
+    load_board,
+    select_board,
+)
 from asana_work_picker.config import Config, load_config
 from asana_work_picker.errors import WorkPickerError
 from asana_work_picker.escalate import escalate, resolve_slack, reuse_or_create
@@ -357,6 +363,8 @@ def _escalate(args, client, probe, slack, now) -> int:
     preview = _one_task(asana, config, args.task)
     if preview.worker_name and preview.worker_name != config.worker_label:
         raise WorkPickerError("task is owned by another runner")
+    if preview.assignee_gid and preview.assignee_gid != asana.me():
+        raise WorkPickerError("task is assigned to someone else")
     if card_scope_block(preview, config):
         raise WorkPickerError("task is out of scope")
     if target_repo_block(config, args.repo):
@@ -610,7 +618,7 @@ def _ancestor_owned(task: Task, config: Config, me_gid: str) -> bool:
 
 def _claim_root(asana: AsanaClient, config: Config, task_gid: str) -> Task:
     leaf = _branch(asana, config, task_gid, set())
-    return _with_ancestors(asana, config, leaf, set())
+    return attach_ancestors(asana, config, leaf)
 
 
 def _branch(asana: AsanaClient, config: Config, gid: str, seen: set[str]) -> Task:
@@ -638,35 +646,6 @@ def _branch(asana: AsanaClient, config: Config, gid: str, seen: set[str]) -> Tas
         stories=tuple(asana.list_stories(gid)),
         bound_gids=field_gids(config, asana.list_project_fields(project_gid)),
     )
-
-
-def _with_ancestors(asana: AsanaClient, config: Config, node: Task, seen: set[str]) -> Task:
-    if node.gid in seen:
-        return node
-    seen.add(node.gid)
-    row = asana.get_task(node.gid)
-    parent_gid = str((row.get("parent") or {}).get("gid") or "")
-    if not parent_gid or parent_gid in seen:
-        return node
-    parent_row = asana.get_task(parent_gid)
-    project_gid, project_name, section_name = _project_context(
-        asana, parent_row, _matched_gids(asana, config)
-    )
-    parent = task_from_payload(
-        parent_row,
-        project_gid=project_gid,
-        project_name=project_name,
-        section_name=section_name,
-        status_field=config.fields.status,
-        worker_field=config.fields.worker,
-        bot_field=config.fields.responsible_bot,
-        sequence=0,
-        children=(node,),
-        dependencies=tuple(asana.list_dependencies(parent_gid)),
-        stories=tuple(asana.list_stories(parent_gid)),
-        bound_gids=field_gids(config, asana.list_project_fields(project_gid)),
-    )
-    return _with_ancestors(asana, config, parent, seen)
 
 
 def _project_named(asana: AsanaClient, workspace_gid: str, name: str) -> str:

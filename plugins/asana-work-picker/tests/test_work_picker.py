@@ -238,6 +238,76 @@ class DiscoverTests(unittest.TestCase):
         waiting = {task.name: names for task, names in blocked.blocked}
         self.assertEqual(waiting["Fix the parser"], ("Outside",))
 
+    def test_sibling_dependencies_are_not_external_prerequisites(self):
+        from asana_work_picker.board import load_board, select_board
+        from asana_work_picker.model import Section
+
+        class Client:
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_custom_fields(self, workspace_gid):
+                return []
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def list_sections(self, project_gid):
+                return [Section("s", "Ready")]
+
+            def list_section_task_gids(self, section_gid):
+                return [("a", False), ("b", False)]
+
+            def get_task(self, gid):
+                if gid in ("a", "b"):
+                    return {
+                        "gid": gid,
+                        "name": "Alpha" if gid == "a" else "Beta",
+                        "notes": "",
+                        "completed": False,
+                        "parent": {"gid": "parent"},
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": "parent",
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [],
+                }
+
+            def list_dependencies(self, gid):
+                if gid == "parent":
+                    return [
+                        Dep("a", "Alpha", completed=False),
+                        Dep("b", "Beta", completed=False),
+                    ]
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def list_subtasks(self, gid):
+                if gid == "parent":
+                    return [("a", False), ("b", False)]
+                return []
+
+        config = _config("workspace: Demo\n")
+        board = load_board(Client(), config, dry_run=True)
+        selection = select_board(board, config, me_gid="me", hits={}, issue_states={})
+        self.assertEqual(selection.cycles, [])
+        self.assertEqual([task.name for task in selection.picks], ["Alpha", "Beta"])
+
 
 def iter_from(tasks):
     for task in tasks:
@@ -1547,6 +1617,168 @@ class ClientTests(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertEqual(client.writes, [])
                 self.assertIn(message, err.getvalue())
+
+    def test_escalate_refuses_an_assignee_before_writing(self):
+        from io import StringIO
+        from contextlib import redirect_stderr
+
+        from asana_work_picker.cli import main
+
+        class Assigned:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "assignee": {"gid": "someone"},
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        client = Assigned()
+        err = StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            with redirect_stderr(err):
+                code = main(
+                    ["escalate", "--config", str(path), "--task", "t1", "--reason", "unclear"],
+                    client=client,
+                )
+        self.assertEqual(code, 1)
+        self.assertEqual(client.writes, [])
+        self.assertIn("task is assigned to someone else", err.getvalue())
+
+    def test_claim_allows_a_parent_outside_the_configured_boards(self):
+        from io import StringIO
+        from contextlib import redirect_stdout, redirect_stderr
+
+        from asana_work_picker.cli import main
+
+        class OffBoardParent:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                if gid == "child":
+                    return {
+                        "gid": "child",
+                        "name": "Parser",
+                        "notes": "Paste everything below this line\n\nAdd a test.",
+                        "completed": False,
+                        "parent": {"gid": "parent"},
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": "parent",
+                    "name": "Notes",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(
+                            EnumOption(name, name)
+                            for name in ("to-do", "in progress", "needs review", "stuck", "done")
+                        ),
+                    ),
+                    CustomField("wk", "Worker", "enum", (EnumOption("opt", "asana-work-picker"),)),
+                ]
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        client = OffBoardParent()
+        out = StringIO()
+        err = StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nensure_fields: false\n", encoding="utf-8")
+            with redirect_stdout(out), redirect_stderr(err):
+                code = main(
+                    ["claim", "--config", str(path), "--task", "child", "--dry-run"],
+                    client=client,
+                    probe=Probe(),
+                )
+        self.assertEqual(code, 0, err.getvalue() + out.getvalue())
+        self.assertEqual(client.writes, [])
+        self.assertNotIn("not in a project", err.getvalue())
 
     def test_writes_stop_when_no_project_matches(self):
         from io import StringIO

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 from asana_work_picker.actions import field_gids
 from asana_work_picker.asana import AsanaClient, task_from_payload
@@ -225,7 +226,22 @@ def attach_ancestors(client: AsanaClient, config: Config, task: Task, seen: set[
         stories=tuple(client.list_stories(parent_gid)),
         bound_gids=bound,
     )
+    parent = replace(
+        parent,
+        extra_descendants=_all_subtask_gids(client, parent_gid, {parent_gid}),
+    )
     return attach_ancestors(client, config, parent, seen)
+
+
+def _all_subtask_gids(client: AsanaClient, gid: str, seen: set[str]) -> tuple[str, ...]:
+    found: list[str] = []
+    for child_gid, _done in client.list_subtasks(gid):
+        if child_gid in seen:
+            continue
+        seen.add(child_gid)
+        found.append(child_gid)
+        found.extend(_all_subtask_gids(client, child_gid, seen))
+    return tuple(found)
 
 
 def _first_membership(row: dict) -> tuple[str, str, str]:

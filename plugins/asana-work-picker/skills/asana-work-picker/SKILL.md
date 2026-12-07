@@ -196,7 +196,9 @@ call times out, go straight to escalation.
 
 Escalation never waits for a person. `escalate` comments on the card, sets
 Status to stuck and Worker to this runner, and returns. It refuses first
-when the card, or an ancestor, is held or owned by someone else. Optional targets,
+when the card is assigned to someone else, or when the card or an ancestor
+is held or owned by someone else. An ancestor does not have to sit on a
+configured board. Optional targets,
 all from config except the Slack URL:
 
 - `coordination.waiting_on_owner_project`: a new task in that project. Name,

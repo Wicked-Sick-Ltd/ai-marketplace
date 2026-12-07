@@ -280,7 +280,7 @@ def _unique_cycles(cycles: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
 
 
 def _descendant_gids(task: Task) -> set[str]:
-    found: set[str] = set()
+    found: set[str] = set(task.extra_descendants)
     stack = list(task.children)
     while stack:
         child = stack.pop()
