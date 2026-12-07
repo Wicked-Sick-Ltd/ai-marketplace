@@ -899,6 +899,10 @@ def public_setup_plugins_are_local() -> None:
                     raise SystemExit(f"{skill} still requires Codex on every host")
                 if "not a failed check because `codex` is absent" not in text:
                     raise SystemExit(f"{skill} must allow a machine without Codex")
+                if "run the bootstrap for HOST" in text:
+                    raise SystemExit(f"{skill} still sends every host to the bootstrap")
+                if "mkdir -p" not in text or "CONVENTIONS.md" not in text:
+                    raise SystemExit(f"{skill} has no portfolio-root setup for Cursor and Copilot")
         vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
         for sha in (
             "fdea66a23473481e5a11d9ba178ec6850014d3e0",

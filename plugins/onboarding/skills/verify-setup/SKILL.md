@@ -18,17 +18,24 @@ Use the agent that invoked this skill. Do not require a CLI that host does not u
 | --- | --- | --- |
 | Claude | `claude` | `scripts/bootstrap.sh` or `scripts/bootstrap.sh --profile owner` |
 | Codex | `codex`, Python 3.11+ | `python scripts/bootstrap.py` previews; append `--apply` to install. `--profile owner` adds the twin. |
-| Cursor | `cursor-agent` | no bootstrap in this package; install from this catalogue |
-| Copilot | `copilot` | no bootstrap in this package; install from this catalogue |
+| Cursor | `cursor-agent` | none; create the portfolio root as below |
+| Copilot | `copilot` | none; create the portfolio root as below |
 
 A Claude, Cursor, or Copilot machine is not a failed check because `codex` is absent.
 
 ## The one-command setup
-The bootstrap installs local conventions and plugins for Claude and Codex.
-Prerequisites, authentication and the inventory checkout are verified separately.
-Find it in the private vendor checkout, which needs GitHub read access. Cursor and
-Copilot install `onboarding` and `product-lifecycle` from this public catalogue and
-do not run that bootstrap. Then verify below.
+The bootstrap installs local conventions and plugins for Claude and Codex only.
+Find it in the private vendor checkout, which needs GitHub read access.
+Claude runs `scripts/bootstrap.sh`. Codex previews with `python scripts/bootstrap.py` and installs with `--apply`.
+
+Cursor and Copilot do not run that bootstrap. When they have no portfolio root, the fix is to create one. Pick a directory that is not a git repo:
+
+```bash
+export WS_PORTFOLIO_ROOT="$HOME/portfolio"
+mkdir -p "$WS_PORTFOLIO_ROOT/.remember"
+```
+
+Write `$WS_PORTFOLIO_ROOT/CONVENTIONS.md` if it is missing. Copy it from the private vendor checkout when that checkout is already present. Otherwise start it with the working rules: dry-run by default, land work by pull request, and do not merge a critical-tier repo autonomously. This package's install does not create those files. Then verify below.
 
 ## What to verify
 1. **Prereqs:** `git` and the Required CLI for the host; `gh` authenticated; `node` + `pnpm`

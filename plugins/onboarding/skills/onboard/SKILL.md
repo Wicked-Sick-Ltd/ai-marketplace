@@ -17,17 +17,28 @@ Pick one and use only that column.
 | --- | --- | --- | --- |
 | Claude | `claude` | `scripts/bootstrap.sh --profile <dev\|owner>` | `/startup`, `/shutdown` |
 | Codex | `codex`, Python 3.11+ | `python scripts/bootstrap.py --profile <dev\|owner>`, then `--apply` | `$startup`, `$shutdown` |
-| Cursor | `cursor-agent` | no bootstrap in this package; install from this catalogue | the host's session skills |
-| Copilot | `copilot` | no bootstrap in this package; install from this catalogue | the host's session skills |
+| Cursor | `cursor-agent` | none; create the portfolio root as below, then install from this catalogue | the host's session skills |
+| Copilot | `copilot` | none; create the portfolio root as below, then install from this catalogue | the host's session skills |
 
 A Claude, Cursor, or Copilot machine is not a failed check because `codex` is absent.
-See the marketplace note on private plugins before cloning the vendor checkout.
+Only Claude and Codex run the private bootstrap. See the marketplace note on private plugins before cloning that checkout.
 
 ## Setup — locate the portfolio root
 `ROOT` is `$WS_PORTFOLIO_ROOT` if set; otherwise walk up from the current directory
-to the first folder containing `.remember/` that is **not itself a git repo** (the
-directory named by `WS_PORTFOLIO_ROOT`). If none is found, the machine isn't
-onboarded yet — tell the user to run the bootstrap for HOST, then re-run this skill.
+to the first folder containing `.remember/` that is **not itself a git repo**.
+If none is found, the machine is not onboarded yet. Give the fix for HOST, then
+ask the user to re-run this skill.
+
+- **Claude** — from the private vendor checkout: `scripts/bootstrap.sh --profile <dev|owner>`.
+- **Codex** — from the private vendor checkout: `python scripts/bootstrap.py --profile <dev|owner>`, then `--apply`.
+- **Cursor and Copilot** — do not send them to that bootstrap. They create the root themselves. Pick a directory that is not a git repo, then:
+
+```bash
+export WS_PORTFOLIO_ROOT="$HOME/portfolio"
+mkdir -p "$WS_PORTFOLIO_ROOT/.remember"
+```
+
+Write `$WS_PORTFOLIO_ROOT/CONVENTIONS.md` if it is missing. If the private vendor checkout is already on the machine, copy its `CONVENTIONS.md`. If it is not, start the file with the working rules: dry-run by default, land work by pull request, and do not merge a critical-tier repo autonomously. Installing this catalogue package does not create those files.
 
 ## Checks (report each as ✓ / ✗ with the fix)
 1. **Prerequisites** — `git`; the Required CLI for HOST; `gh` authenticated
@@ -59,9 +70,10 @@ open to worktrees on a dev machine. `owner` adds `wizzo-twin` (the `mesh` and
 `queue-work` skills); `wizzo-fleet-presence` is an optional manual install. The existing Claude fleet policy does not
 reconcile Codex plugins.
 
-End with: **Resume at** - the latest handoff state from the bundled
-`python <session-lifecycle-plugin>/scripts/remember.py show`, or "run `$startup`"
-if fresh. The old `remember.md` is frozen; do not require or modify it.
+End with: **Resume at** — the latest handoff the host can read, or the session
+bookend for HOST if the machine is fresh. Codex can run
+`python <session-lifecycle-plugin>/scripts/remember.py show`. Do not require that
+command on Cursor or Copilot. The old `remember.md` is frozen; do not require or modify it.
 
 ## Codex execution
 
