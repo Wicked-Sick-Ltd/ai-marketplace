@@ -382,6 +382,77 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(reasons["Child"], "section")
         self.assertEqual(selection.picks, [])
 
+    def test_unrelated_child_membership_keeps_the_parent_section(self):
+        from asana_work_picker.board import load_board, select_board
+        from asana_work_picker.model import Section
+
+        class Client:
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_custom_fields(self, workspace_gid):
+                return []
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def list_sections(self, project_gid):
+                return [Section("ready", "Ready")]
+
+            def list_section_task_gids(self, section_gid):
+                return [("parent", False)]
+
+            def get_task(self, gid):
+                if gid == "parent":
+                    return {
+                        "gid": "parent",
+                        "name": "Parent",
+                        "notes": "",
+                        "completed": False,
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": "child",
+                    "name": "Child",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "notes", "name": "notes"},
+                            "section": {"name": "Inbox"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def list_subtasks(self, gid):
+                if gid == "parent":
+                    return [("child", False)]
+                return []
+
+        config = _config("workspace: Demo\nsections:\n  - Ready\n")
+        board = load_board(Client(), config, dry_run=True)
+        child = next(task for task in iter_from(board.roots) if task.gid == "child")
+        self.assertEqual(child.project_name, "code: api")
+        self.assertEqual(child.section_name, "Ready")
+        selection = select_board(board, config, me_gid="me", hits={}, issue_states={})
+        self.assertEqual([task.name for task in selection.picks], ["Child"])
+
     def test_ancestor_worker_comes_from_the_matched_board(self):
         from asana_work_picker.board import load_board, select_board
         from asana_work_picker.model import Section

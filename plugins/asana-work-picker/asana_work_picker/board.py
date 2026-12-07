@@ -157,8 +157,8 @@ def _load_tree(
 ) -> tuple[Task, int]:
     row = client.get_task(gid)
     if inherit:
-        own = _preferred_membership(row, matched)
-        if own[0]:
+        own = _matched_membership(row, matched)
+        if own is not None:
             project = Project(own[0], own[1])
             section_name = own[2]
             bound_gids = field_gids(config, client.list_project_fields(project.gid))
@@ -272,7 +272,15 @@ def _all_subtask_gids(client: AsanaClient, gid: str, seen: set[str]) -> tuple[st
     return tuple(found)
 
 
-def _preferred_membership(row: dict, matched: set[str]) -> tuple[str, str, str]:
+def _matched_membership(row: dict, matched: set[str]) -> tuple[str, str, str] | None:
+    """Return the child's own matched-board membership, or none."""
+    for item in _memberships(row):
+        if item[0] in matched:
+            return item
+    return None
+
+
+def _memberships(row: dict) -> list[tuple[str, str, str]]:
     found: list[tuple[str, str, str]] = []
     for membership in row.get("memberships") or []:
         if not isinstance(membership, dict):
@@ -287,6 +295,11 @@ def _preferred_membership(row: dict, matched: set[str]) -> tuple[str, str, str]:
                     str(section.get("name") or ""),
                 )
             )
+    return found
+
+
+def _preferred_membership(row: dict, matched: set[str]) -> tuple[str, str, str]:
+    found = _memberships(row)
     for item in found:
         if item[0] in matched:
             return item
