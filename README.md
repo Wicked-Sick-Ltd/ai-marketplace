@@ -77,7 +77,7 @@ Versions and SHAs are the values in the index files and `VENDORED.md` files on t
 | wizzo-fleet-presence | 0.1.0 `a41deeb46c1bb016676ec55821dc3fb985586b0f` (`ai-claude-repo` `plugins/wizzo-fleet-presence`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/wizzo-fleet-presence`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/wizzo-fleet-presence`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/wizzo-fleet-presence`) | not in this index |
 | estate-maintenance, onboarding | `fdea66a23473481e5a11d9ba178ec6850014d3e0` (`ai-claude-repo` `plugins/<name>`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/<name>`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/<name>`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/<name>`) | not in this index |
 | product-lifecycle, session-lifecycle | same Claude pin as estate-maintenance | same Codex pin as estate-maintenance | same Copilot pin as estate-maintenance | same Cursor pin as estate-maintenance | not in this index |
-| agent-workflows (`ultracode`, `ultrareview`, and three more skills) | 1.2.0 `014ca93a6889b1b74d00b1e5c976ad1d85a1be9a` (`Wicked-Sick-Ltd/agent-workflows`) | same SHA, no version field | 1.2.0, same SHA | 1.2.0, same SHA | no JSON catalog; see [`gemini/README.md`](gemini/README.md) |
+| agent-workflows (`ultracode`, `ultrareview`, and three more skills) | 1.2.0 `8d51c2a182668efee8490c9f456e1429de5a7a6a` (`Wicked-Sick-Ltd/agent-workflows`) | same SHA, no version field | 1.2.0, same SHA | 1.2.0, same SHA | no JSON catalog; see [`gemini/README.md`](gemini/README.md) |
 
 Codex descriptions, from `.agents/plugins/marketplace.json`:
 
