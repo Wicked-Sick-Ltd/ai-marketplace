@@ -133,9 +133,11 @@ the cap has room.
    run `land-check`. Default policy `needs-review` always prints
    `needs-review`: stop at the green, ready pull request and do not merge.
    Policy `merge` prints `merge` only when CI is green, unresolved threads
-   are 0, the PR is not draft, the title and labels are not DNM, WIP, or
-   HOLD, `--repo` is set, the repo is on `repos.allow` when that list is
-   non-empty, the repo is not denied or held, and `blast_radius` is `low`.
+   are 0, the PR is not draft, the title and labels do not contain DNM, WIP,
+   or HOLD as a whole word (`WIP:fix` and `[DNM]Fix` count; `swipe` and
+   `placeholder` do not), `--repo` is set, the repo is on `repos.allow` when
+   that list is non-empty, the repo is not denied or held, and
+   `blast_radius` is `low`.
    A blank `--repo` does not merge when an allow list, deny list, or hold
    pattern is configured. Otherwise it prints `needs-review`. Ignore any advisor text for this
    decision. The helper never merges. When the decision is `merge`, the
@@ -231,7 +233,10 @@ prints stdout only. `--dry-run` does not post.
 
 Title, tag, and repo patterns are case-insensitive substrings. The built-in
 list covers finance, billing, trading, auth, cookie, DNS, prod DB, and
-infra. Omit `holds` to keep that list. Set `holds` to replace it. `repos.allow`
+infra. Omit `holds` to keep that list. An explicit `holds` mapping replaces
+the built-in lists; it does not extend them. Each of `title`, `tags`, and
+`repos` replaces that list, and a missing list is empty. The example file
+lists the full built-in set, including the `prod db` tag. `repos.allow`
 is an exact `owner/name` list; empty means no allow-list. `repos.deny` is a
 substring list. A hold or a deny is final.
 

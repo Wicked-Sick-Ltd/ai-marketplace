@@ -148,6 +148,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.land_policy, "needs-review")
         self.assertTrue(config.ensure_fields)
         self.assertIn("finance", config.hold_title)
+        self.assertIn("prod db", config.hold_tags)
+        self.assertIn("prod db", config.hold_repos)
         self.assertEqual(config.advisor.timeout_seconds, 60)
         self.assertFalse(config.advisor.enabled)
         self.assertEqual(config.coordination.slack_webhook_env, "SLACK_WEBHOOK_URL")
@@ -166,7 +168,31 @@ class ConfigTests(unittest.TestCase):
     def test_minimal_config_keeps_holds(self):
         config = _config("workspace: Demo\n")
         self.assertIn("billing", config.hold_repos)
+        self.assertIn("prod db", config.hold_tags)
         self.assertTrue(config.ensure_fields)
+
+    def test_example_prod_db_tag_is_a_hold(self):
+        config = _config()
+        selection = _plan([_task("t", "Migrate rows", tags=("prod db",))], config=config)
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Migrate rows"], "hold")
+        self.assertEqual(selection.picks, [])
+
+    def test_explicit_holds_replace_defaults(self):
+        config = _config(
+            "workspace: Demo\n"
+            "holds:\n"
+            "  title:\n"
+            "    - finance\n"
+            "  tags:\n"
+            "    - finance\n"
+        )
+        self.assertEqual(config.hold_title, ("finance",))
+        self.assertEqual(config.hold_tags, ("finance",))
+        self.assertEqual(config.hold_repos, ())
+        self.assertTrue(config.holds_explicit)
+        selection = _plan([_task("t", "Migrate rows", tags=("prod db",))], config=config)
+        self.assertEqual([task.name for task in selection.picks], ["Migrate rows"])
 
     def test_rejects_secret_shaped_values(self):
         for value in (
@@ -321,6 +347,87 @@ class SelectTests(unittest.TestCase):
         nodes = {name for cycle in selection.cycles for name in cycle}
         self.assertEqual(nodes, {"Left", "Right"})
         self.assertEqual(find_cycles({"a": ("a",)}), [("a", "a")])
+
+    def test_parent_dependency_on_a_descendant_is_not_a_self_cycle(self):
+        child = _task("c", "Child", sequence=1)
+        parent = _task(
+            "p",
+            "Parent",
+            sequence=2,
+            children=(child,),
+            dependencies=(Dep("c", "Child", completed=False),),
+        )
+        selection = _plan(
+            [parent],
+            edges={"p": ("c",), "c": ()},
+            names={"p": "Parent", "c": "Child"},
+            completed={"p": False, "c": False},
+        )
+        self.assertEqual([task.name for task in selection.picks], ["Child"])
+        self.assertEqual(selection.cycles, [])
+
+        grand = _task("g", "Grand", sequence=1)
+        mid = _task("m", "Mid", sequence=2, children=(grand,))
+        root = _task(
+            "r",
+            "Root",
+            sequence=3,
+            children=(mid,),
+            dependencies=(Dep("g", "Grand", completed=False),),
+        )
+        nested = _plan(
+            [root],
+            edges={"r": ("g",), "m": (), "g": ()},
+            names={"r": "Root", "g": "Grand"},
+            completed={"r": False, "m": False, "g": False},
+        )
+        self.assertEqual([task.name for task in nested.picks], ["Grand"])
+        self.assertEqual(nested.cycles, [])
+
+        waiting_child = _task("c", "Child", sequence=1)
+        waiting_parent = _task(
+            "p",
+            "Parent",
+            sequence=2,
+            children=(waiting_child,),
+            dependencies=(
+                Dep("c", "Child", completed=False),
+                Dep("x", "Outside", completed=False),
+            ),
+        )
+        waiting = _plan(
+            [waiting_parent],
+            edges={"p": ("c", "x"), "c": ()},
+            names={"x": "Outside"},
+            completed={"p": False, "c": False, "x": False},
+        )
+        self.assertEqual(waiting.picks, [])
+        self.assertEqual(waiting.cycles, [])
+        blocked = {task.name: names for task, names in waiting.blocked}
+        self.assertEqual(blocked["Child"], ("Outside",))
+
+        looping_child = _task(
+            "c",
+            "Child",
+            sequence=1,
+            dependencies=(Dep("p", "Parent", completed=False),),
+        )
+        looping_parent = _task(
+            "p",
+            "Parent",
+            sequence=2,
+            children=(looping_child,),
+            dependencies=(Dep("c", "Child", completed=False),),
+        )
+        cycle = _plan(
+            [looping_parent],
+            edges={"p": ("c",), "c": ("p",)},
+            names={"p": "Parent", "c": "Child"},
+            completed={"p": False, "c": False},
+        )
+        self.assertEqual(cycle.picks, [])
+        nodes = {name for item in cycle.cycles for name in item}
+        self.assertEqual(nodes, {"Parent", "Child"})
 
     def test_stuck_resume_and_parent_stuck(self):
         answered = _task(
@@ -606,6 +713,29 @@ class AdvisorLandTests(unittest.TestCase):
         self.assertEqual(land_decision("merge", risky, advice="merge"), "needs-review")
         held = LandFacts(True, 0, False, "WIP parser", repo="acme/api", blast_radius="low")
         self.assertEqual(land_decision("merge", held), "needs-review")
+
+    def test_land_markers_match_on_word_boundaries(self):
+        def decision(title="", labels=()):
+            facts = LandFacts(
+                True,
+                0,
+                False,
+                title,
+                labels=tuple(labels),
+                repo="acme/api",
+                blast_radius="low",
+            )
+            return land_decision("merge", facts)
+
+        self.assertEqual(decision("WIP parser"), "needs-review")
+        self.assertEqual(decision("WIP:fix parser"), "needs-review")
+        self.assertEqual(decision("[DNM]Fix parser"), "needs-review")
+        self.assertEqual(decision("HOLD: ship the parser"), "needs-review")
+        self.assertEqual(decision("Fix parser", ("WIP:fix",)), "needs-review")
+        self.assertEqual(decision("Fix parser", ("[DNM]Fix",)), "needs-review")
+        self.assertEqual(decision("Fix the swipe handler"), "merge")
+        self.assertEqual(decision("Replace the placeholder"), "merge")
+        self.assertEqual(decision("Fix parser", ("ready",)), "merge")
 
     def test_unclear_without_marker_and_clear_with_marker(self):
         config = _config()

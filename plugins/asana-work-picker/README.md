@@ -102,7 +102,10 @@ The helper only adds. It does not rename, delete, or reorder existing
 fields or options, and it does not change other cards.
 
 Holds and repo denylist entries are never overridden by the advisor or by
-the land policy. Omit `holds` to keep the built-in list.
+the land policy. Omit `holds` to keep the built-in list. An explicit
+`holds` mapping replaces those lists; it does not extend them. A missing
+`title`, `tags`, or `repos` list is empty. The example file lists the full
+built-in set, including the `prod db` tag.
 
 ## What a run does
 

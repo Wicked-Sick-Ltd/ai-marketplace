@@ -38,7 +38,10 @@ repos:
   deny: []
 
 # Case-insensitive substrings. A match is never picked.
-# Omit the whole holds key to keep these same built-in patterns.
+# An explicit holds mapping replaces the built-in lists. It does not
+# extend them. A missing title, tags, or repos list is empty.
+# Omit the whole holds key to keep the built-ins, including prod db.
+# The lists below are that full built-in set.
 holds:
   title:
     - finance
@@ -56,6 +59,7 @@ holds:
     - auth
     - cookie
     - dns
+    - prod db
     - infra
   repos:
     - finance
@@ -64,6 +68,7 @@ holds:
     - auth
     - cookie
     - dns
+    - prod db
     - infra
 
 land_policy: needs-review

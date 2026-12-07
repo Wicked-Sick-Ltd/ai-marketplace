@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from asana_work_picker.textutil import contains_pattern
 
-_MARKERS = ("dnm", "wip", "hold")
+# Whole words, so "WIP:fix" and "[DNM]Fix" count. "swipe" and "placeholder" do not.
+_MARKER_RE = re.compile(r"\b(?:dnm|wip|hold)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -52,6 +54,5 @@ def _repo_may_merge(facts: LandFacts) -> bool:
 
 
 def _marked(title: str, labels: tuple[str, ...]) -> bool:
-    tokens = {part.strip("[](){}:.,").lower() for part in (title or "").split()}
-    tokens.update(label.strip().lower() for label in labels)
-    return any(marker in tokens for marker in _MARKERS)
+    blob = "\n".join((title or "", *labels))
+    return _MARKER_RE.search(blob) is not None

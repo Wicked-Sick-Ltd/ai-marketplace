@@ -74,8 +74,12 @@ def plan_cards(
             # unless a hold or repo rule still applies.
             passed_skip = "" if reason == "resume" and not child_skip else child_skip
             skipped.append((task, repo_reason or "parent_has_incomplete_subtasks"))
+            # Dependencies on this card's own subtasks stay in the cycle
+            # graph. They are not prerequisites for those subtasks.
+            descendants = _descendant_gids(task)
+            passed_deps = tuple(gid for gid in deps if gid not in descendants)
             for child in children:
-                walk(child, hold, deps, passed_skip)
+                walk(child, hold, passed_deps, passed_skip)
             return
         if task.completed:
             skipped.append((task, "completed"))
@@ -272,6 +276,18 @@ def _unique_cycles(cycles: list[tuple[str, ...]]) -> list[tuple[str, ...]]:
         seen.add(key)
         unique.append(cycle)
     return unique
+
+
+def _descendant_gids(task: Task) -> set[str]:
+    found: set[str] = set()
+    stack = list(task.children)
+    while stack:
+        child = stack.pop()
+        if child.gid in found:
+            continue
+        found.add(child.gid)
+        stack.extend(child.children)
+    return found
 
 
 def _open_blockers(
