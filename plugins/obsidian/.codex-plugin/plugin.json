@@ -25,6 +25,8 @@
     "developerName": "Obsidian",
     "category": "Productivity",
     "capabilities": [],
-    "defaultPrompt": "Create a project note with wikilinks, a status property, and a warning callout."
+    "defaultPrompt": [
+      "Create a project note with wikilinks, a status property, and a warning callout."
+    ]
   }
 }
