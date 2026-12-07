@@ -361,6 +361,12 @@ def _escalate(args, client, probe, slack, now) -> int:
         raise WorkPickerError("task is out of scope")
     if target_repo_block(config, args.repo):
         raise WorkPickerError("repo is not allowed")
+    root = _claim_root(asana, config, args.task)
+    ancestor_block = _ancestor_block(root, config, asana.me(), args.task)
+    if ancestor_block == "owned":
+        raise WorkPickerError("task is owned by another runner")
+    if ancestor_block == "hold":
+        raise WorkPickerError("task is out of scope")
     task, fields = _prepared(asana, config, args.task, write_fields=not args.dry_run)
     waiting_gid = ""
     priority_gid = ""
@@ -567,6 +573,39 @@ def _matched_gids(asana: AsanaClient, config: Config) -> set[str]:
     except Exception as exc:
         raise WorkPickerError("project discovery failed") from exc
     return {project.gid for project in projects}
+
+
+def _ancestor_block(root: Task, config: Config, me_gid: str, target: str) -> str:
+    """Return ``hold`` or ``owned`` when an ancestor of ``target`` forbids it."""
+
+    def walk(node: Task, hold: str, owned: bool) -> str:
+        if node.gid == target:
+            if hold:
+                return "hold"
+            if owned:
+                return "owned"
+            return ""
+        next_hold = hold or _ancestor_hold(node, config)
+        next_owned = owned or _ancestor_owned(node, config, me_gid)
+        for child in node.children:
+            found = walk(child, next_hold, next_owned)
+            if found:
+                return found
+        return ""
+
+    return walk(root, "", False)
+
+
+def _ancestor_hold(task: Task, config: Config) -> str:
+    return card_scope_block(task, config)
+
+
+def _ancestor_owned(task: Task, config: Config, me_gid: str) -> bool:
+    if task.worker_name and task.worker_name != config.worker_label:
+        return True
+    if task.assignee_gid and task.assignee_gid != me_gid:
+        return True
+    return False
 
 
 def _claim_root(asana: AsanaClient, config: Config, task_gid: str) -> Task:

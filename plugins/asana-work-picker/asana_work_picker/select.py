@@ -45,12 +45,8 @@ def plan_cards(
         inherited_deps: tuple[str, ...],
         inherited_skip: str,
     ) -> None:
-        # Section filters apply at claim time as well as during board load.
-        # A subtask keeps an ancestor's section when that is the context it
-        # was given, so a parent that left the configured sections blocks it.
-        if not inherited_skip:
-            inherited_skip = _section_skip(task, config)
         hold = inherited_hold or _hold(task, config)
+        section_skip = "" if inherited_skip else _section_skip(task, config)
         own_deps = tuple(
             dep.gid
             for dep in task.dependencies
@@ -62,7 +58,7 @@ def plan_cards(
             for gid in deps
             if gid not in extra and not completed.get(gid, False)
         )
-        reason = inherited_skip or _skip_reason(task, config, me_gid, hits, issue_states)
+        reason = inherited_skip or section_skip or _skip_reason(task, config, me_gid, hits, issue_states)
         repo_reason = _repo_policy(task, config)
         children = tuple(child for child in task.children if not child.completed)
         if children:
@@ -73,7 +69,7 @@ def plan_cards(
                 child_skip = child_skip or repo_reason
             elif reason == "stuck":
                 child_skip = child_skip or "parent_stuck"
-            elif reason and reason != "resume":
+            elif reason and reason not in ("resume", "section"):
                 child_skip = child_skip or f"parent_{reason}"
             # An answered stuck parent is not a claim on its subtasks,
             # unless a hold or repo rule still applies.

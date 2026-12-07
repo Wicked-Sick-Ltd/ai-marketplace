@@ -78,6 +78,7 @@ def load_board(client: AsanaClient, config: Config, *, dry_run: bool) -> Board:
                 )
                 roots.append(task)
     roots = [root for root in roots if root.gid not in consumed]
+    roots = [attach_ancestors(client, config, root) for root in roots]
     _dependency_closure(client, _all_gids(roots), edges, names, completed)
     return Board(projects, roots, edges, names, completed, changes)
 
@@ -188,6 +189,58 @@ def _load_tree(
     )
     loaded[task.gid] = task
     return task, sequence
+
+
+def attach_ancestors(client: AsanaClient, config: Config, task: Task, seen: set[str] | None = None) -> Task:
+    """Wrap a board card in its ancestors so their restrictions apply.
+
+    The card keeps the project and section it was loaded from. Ancestors
+    contribute holds, ownership, and dependencies; they do not replace that
+    context.
+    """
+    seen = set(seen or ())
+    if task.gid in seen:
+        return task
+    seen.add(task.gid)
+    row = client.get_task(task.gid)
+    parent_gid = str((row.get("parent") or {}).get("gid") or "")
+    if not parent_gid or parent_gid in seen:
+        return task
+    parent_row = client.get_task(parent_gid)
+    project_gid, project_name, section_name = _first_membership(parent_row)
+    bound = None
+    if project_gid:
+        bound = field_gids(config, client.list_project_fields(project_gid))
+    parent = task_from_payload(
+        parent_row,
+        project_gid=project_gid,
+        project_name=project_name,
+        section_name=section_name,
+        status_field=config.fields.status,
+        worker_field=config.fields.worker,
+        bot_field=config.fields.responsible_bot,
+        sequence=task.sequence,
+        children=(task,),
+        dependencies=tuple(client.list_dependencies(parent_gid)),
+        stories=tuple(client.list_stories(parent_gid)),
+        bound_gids=bound,
+    )
+    return attach_ancestors(client, config, parent, seen)
+
+
+def _first_membership(row: dict) -> tuple[str, str, str]:
+    for membership in row.get("memberships") or []:
+        if not isinstance(membership, dict):
+            continue
+        project = membership.get("project") or {}
+        section = membership.get("section") or {}
+        if project.get("gid"):
+            return (
+                str(project["gid"]),
+                str(project.get("name") or ""),
+                str(section.get("name") or ""),
+            )
+    return "", "", ""
 
 
 def _all_gids(tasks: list[Task]) -> list[str]:

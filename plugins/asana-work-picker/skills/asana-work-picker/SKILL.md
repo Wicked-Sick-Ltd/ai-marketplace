@@ -85,7 +85,9 @@ the cap has room.
 3. Parents with incomplete subtasks are not the unit of work. Pick the
    incomplete subtasks (and their incomplete descendants) instead. A hold,
    an unanswered stuck parent, or a claim on the parent applies to the
-   children.
+   children. A subtask that is itself on the board still inherits those
+   restrictions, and any open dependency, from an ancestor that is not on
+   the board. The subtask keeps the project and section where it was found.
 4. Read-only feasibility scan, before any claim. Clone or read the repo.
    Do not commit, push, comment, or edit Asana during the scan. Check that
    the card states a clear acceptance criterion, or has text below the
@@ -193,7 +195,8 @@ call times out, go straight to escalation.
 ## Coordination
 
 Escalation never waits for a person. `escalate` comments on the card, sets
-Status to stuck and Worker to this runner, and returns. Optional targets,
+Status to stuck and Worker to this runner, and returns. It refuses first
+when the card, or an ancestor, is held or owned by someone else. Optional targets,
 all from config except the Slack URL:
 
 - `coordination.waiting_on_owner_project`: a new task in that project. Name,
