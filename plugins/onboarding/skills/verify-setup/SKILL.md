@@ -1,32 +1,39 @@
 ---
 name: verify-setup
-description: Check whether this machine is set up with the Wicked Sick / Wizzo Codex tooling, and guide the fix. Use when the user asks "am I set up", "is my environment ready", "onboard me", "set up this machine", "what do I need to install", or after cloning the team repos on a new device. Verifies prerequisites, the portfolio root + .remember/, installed plugins, and 1Password secret access; points at python scripts/bootstrap.py for the actual setup. The dev profile is mesh-free (no twin, no presence hooks), so mesh membership is not checked there.
+description: Check whether this machine is set up for the host that invoked this skill, and guide the fix. Use when the user asks "am I set up", "is my environment ready", "onboard me", "set up this machine", "what do I need to install", or after cloning the team repos on a new device. Verifies that host's prerequisites, the portfolio root, installed plugins, and secret access. The dev profile is mesh-free (no twin, no presence hooks), so mesh membership is not checked there.
 version: 0.1.4
 ---
 
 # Verify / repair local setup
 
-Confirm a machine has the team's local Codex tooling and conventions, and
+Confirm a machine has the tooling for the host that invoked this skill, and
 hand back the precise remaining steps. **Local only — the mesh is shipped, but the
 `dev` profile is mesh-free (no twin, no presence hooks), so mesh membership is not
 checked or installed here.**
 
+## Host
+Use the agent that invoked this skill. Do not require a CLI that host does not use.
+
+| Host | Required CLI | Bootstrap, from the private vendor checkout |
+| --- | --- | --- |
+| Claude | `claude` | `scripts/bootstrap.sh` or `scripts/bootstrap.sh --profile owner` |
+| Codex | `codex`, Python 3.11+ | `python scripts/bootstrap.py` previews; append `--apply` to install. `--profile owner` adds the twin. |
+| Cursor | `cursor-agent` | no bootstrap in this package; install from this catalogue |
+| Copilot | `copilot` | no bootstrap in this package; install from this catalogue |
+
+A Claude, Cursor, or Copilot machine is not a failed check because `codex` is absent.
+
 ## The one-command setup
-The bootstrap script installs local conventions and plugins; prerequisites,
-authentication and the inventory checkout are verified separately. Find it in
-the private vendor checkout. From a clone of that repo:
-```bash
-python scripts/bootstrap.py                 # profile=dev  (teammates, shared tooling)
-python scripts/bootstrap.py --profile owner # adds wizzo-twin (the owner-profile twin)
-```
-These commands preview setup. Append `--apply` to install. Existing plugins
-(including those from another marketplace) are preserved; update them explicitly
-through Codex plugin management. Then verify below.
+The bootstrap installs local conventions and plugins for Claude and Codex.
+Prerequisites, authentication and the inventory checkout are verified separately.
+Find it in the private vendor checkout, which needs GitHub read access. Cursor and
+Copilot install `onboarding` and `product-lifecycle` from this public catalogue and
+do not run that bootstrap. Then verify below.
 
 ## What to verify
-1. **Prereqs:** `git`, Python 3.11+, `codex` (required); `gh` authenticated; `node` + `pnpm`
+1. **Prereqs:** `git` and the Required CLI for the host; `gh` authenticated; `node` + `pnpm`
    (`node` is also needed on the non-interactive PATH for Ponytail activation);
-   `op` (1Password CLI) for org secrets.
+   `op` (1Password CLI) when the user keeps org secrets there.
 2. **Portfolio root:** `$WS_PORTFOLIO_ROOT`, else the nearest ancestor holding
    `.remember/` that is not itself a git repo (the directory named by `WS_PORTFOLIO_ROOT`); it has the
    memory cycle, and `CONVENTIONS.md` is present.

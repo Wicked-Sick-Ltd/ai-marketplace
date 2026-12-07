@@ -24,11 +24,12 @@ Not which channels exist. Not which we could build. Which we have today.
   contact**, so an audience is only reach if it is correctly tagged as marketing.
 - **Existing customer base** — who already buys from us and would plausibly buy
   this. Cross-sell is the cheapest reach we have.
-- **Partners** — named partner relationships and what they actually deliver
-  (Playtesting Solutions runs via Openfront.io, EnclaveLAN and partner networks;
-  the Semrush partnership is signed; Playwire is the group's largest counterparty).
-- **Owned properties and lists** — sites, communities, social followings, the
-  Mailchimp lists (69% of DMARC-reported traffic is Mailchimp — that is the volume).
+- **Partners** — named partner relationships and what they actually deliver.
+  Read current concentration from the register. Do not treat a counterparty named
+  in this skill as the largest.
+- **Owned properties and lists** — sites, communities, social followings, and mail
+  lists. Read the current traffic share from the source. Do not use a percentage
+  written in this skill.
 - **Entity boundary** — a Wiz Media audience is not automatically Wicked Sick reach.
   Say which entity owns each channel.
 - **Our own tooling as a distribution channel.** Check the Engineering Inventory for

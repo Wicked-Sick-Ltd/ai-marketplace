@@ -22,21 +22,16 @@ merely incomplete**. That is the difference worth caring about: an empty field s
 
 ## The standing gaps — re-report until closed
 
-These are known, and they are the ones that matter:
+Read the current register and the governing contract. Do not treat a count, a share,
+or an amount written in this skill as a fact.
 
-- **Six director-signed services have no register row** — Speaking & Workshops ·
-  Fractional C-Suite · Community Advisory · Playtesting Solutions · PR & Marketing ·
-  KPI Dashboards. All named in MSA Clause 4, all contractually live and
-  revenue-generating, none in the register that claims to list everything sold.
-- **Business Health Check is the reverse** — in the register but *not* named in the
-  MSA, so it is being sold with no governing terms identified.
-- **The register has no pricing field at all.** Not empty — absent from the schema.
-  The source of truth for everything sold cannot store a price.
-- **0 of 28 offers have a named owner** (costs 5 points on every score, deliberately).
-- **Wiz Media has no tracking section** — 94% of group pipeline, 7 trading offers,
-  zero lifecycle tracking.
-- **Playwire concentration** — roughly £300,000 across both entities and the group's
-  most important commercial relationship, reflected nowhere in the register.
+- Services the governing contract names that have no register row.
+- Register rows the governing contract does not name.
+- A pricing field missing from the schema, if it is still missing.
+- Offers with no named owner.
+- An owning entity that has trading offers and no lifecycle tracking.
+- A commercial relationship large enough to matter that the register does not record.
+  Read the current amount from the finance system. Do not copy a figure from this skill.
 
 ## Adding an offer is a master-document change
 
@@ -89,9 +84,9 @@ out-of-date `Last Reviewed` as a defect.
 
 ## Entity boundary
 
-The group is two companies. **Wicked Sick Ltd is 5.7% of the pipeline; Wiz Media Ltd
-is 94.3%.** A figure or an audience from one is not automatically the other's. Check
-`Owning Entity` before aggregating anything.
+The group is more than one company. A figure or an audience from one is not
+automatically the other's. Read each company's current share from the system of
+record. Check `Owning Entity` before aggregating anything.
 
 ## Codex execution
 

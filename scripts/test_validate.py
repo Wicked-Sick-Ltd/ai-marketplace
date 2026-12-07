@@ -881,6 +881,24 @@ def public_setup_plugins_are_local() -> None:
             for token in forbidden + ("ai-claude-repo", "ai-codex-repo"):
                 if token in text:
                     raise SystemExit(f"{path.relative_to(ROOT)} contains {token}")
+        published = "\n".join(
+            path.read_text()
+            for path in (ROOT / "plugins" / name).rglob("*")
+            if path.is_file() and path.name != "VENDORED.md"
+        )
+        for snapshot in ("5.7%", "94.3%", "£300,000", "57,443", "19,548", "Playwire"):
+            if snapshot in published:
+                raise SystemExit(f"{name} still publishes {snapshot}")
+        if name == "onboarding":
+            for skill in ("onboard", "verify-setup"):
+                text = (ROOT / "plugins" / name / "skills" / skill / "SKILL.md").read_text()
+                for host in ("Claude", "Codex", "Cursor", "Copilot"):
+                    if host not in text:
+                        raise SystemExit(f"{skill} does not name {host}")
+                if "`codex` (required)" in text:
+                    raise SystemExit(f"{skill} still requires Codex on every host")
+                if "not a failed check because `codex` is absent" not in text:
+                    raise SystemExit(f"{skill} must allow a machine without Codex")
         vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
         for sha in (
             "fdea66a23473481e5a11d9ba178ec6850014d3e0",

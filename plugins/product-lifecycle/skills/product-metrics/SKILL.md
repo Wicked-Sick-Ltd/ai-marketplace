@@ -22,15 +22,17 @@ the metrics to review, not a generic set you choose.
 - **Monitoring** — uptime against the target in the Product Scope
 
 ## Two standing data hazards — state them, don't work around them silently
-1. **The ticket pipeline is an alert dump.** 57,443 HubSpot tickets are
-   overwhelmingly automated NOC and ESET alerts, not customer issues. **CSAT,
-   first-response SLA and support volume are unusable** until customer tickets are
-   separated from machine alerts. Do not report them as though they were clean.
-2. **Historic deals are a backlog, not a pipeline.** 45 deals never closed out;
-   live pipeline is £0. Do not count them as current unless they have genuinely
-   been reopened.
+Read the current records. Do not copy a ticket count, a deal count, or a pipeline
+amount from this skill.
+1. **The ticket pipeline may be an alert dump.** Read the current ticket mix. If
+   automated alerts dominate, **CSAT, first-response SLA and support volume are
+   unusable** until customer tickets are separated from machine alerts. Do not
+   report them as though they were clean.
+2. **Historic deals may be a backlog, not a pipeline.** Read which deals are
+   actually open. Do not count closed-out history as current pipeline.
 
-Also check the entity boundary: a Wiz Media figure is not a Wicked Sick figure.
+Also check the entity boundary: a figure for one company is not a figure for the
+other. Read both from the system of record.
 
 ## Cadence
 **Monthly minimum**, with a deeper review each quarter alongside the cashflow

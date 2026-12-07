@@ -33,18 +33,17 @@ rows had it wrong before), `GTM Status` matches whether the stub is actually
 written, owner is named, and the five score properties are internally consistent.
 
 ## Report the gaps — the gap is the deliverable
-Standing gaps to check for and re-report until closed:
+Standing gaps to check for and re-report until closed. Read them from the register
+and the governing contract. Do not treat a count, a share, or an amount in this
+skill as a fact.
 
-- **Six director-signed services with no register row** — Speaking & Workshops,
-  Fractional C-Suite, Community Advisory, Playtesting Solutions, PR & Marketing,
-  KPI Dashboards. Named in MSA Clause 4; absent from the register that calls itself
-  the single source of truth for everything sold.
-- **Business Health Check** — the reverse: in the register, not named in the MSA,
-  so it is being sold with no governing terms identified.
-- **Wiz Media has no tracking section** — 94% of pipeline, zero lifecycle tracking.
-- Offers with no named owner (costs 5 points on every score, deliberately).
-- **Playwire concentration** — ~£300,000 across both entities, the group's most
-  important commercial relationship, and nothing in the register reflects it.
+- Services the governing contract names that have no register row.
+- Register rows the governing contract does not name, so they may be sold with no
+  governing terms identified.
+- An owning entity with trading activity and no lifecycle tracking.
+- Offers with no named owner.
+- A commercial relationship large enough to matter that the register does not record.
+  Read the current amount from the finance system. Do not copy a figure from this skill.
 
 ## Hard rules
 - **Never invent a `Status`.** If reality is unclear, report the contradiction and

@@ -80,11 +80,11 @@ Apollo is a B2B contact and company index used to enrich the CRM. **The integrat
 lives in HubSpot and runs there.** Commands read the enriched HubSpot properties;
 **no command ever calls the Apollo API.**
 
-That is a deliberate boundary, not a limitation. Apollo bills by credit — 1–9 per
-person, 10 records per bulk call, so the 19,548 HubSpot contacts are roughly 1,955
-calls and 19k–175k credits. **Running enrichment is a spend decision and belongs with
-a person**, via the Asana task `🤝 Apollo enrichment — check segment coverage in
-HubSpot`. Codex reports coverage; a human decides whether to spend.
+That is a deliberate boundary, not a limitation. Apollo bills by credit. Before
+anyone runs enrichment, read the current contact count and compute the credit cost.
+**Running enrichment is a spend decision and belongs with a person**, via the Asana
+task `🤝 Apollo enrichment — check segment coverage in HubSpot`. The agent reports
+coverage; a human decides whether to spend.
 
 **Use the enriched fields for** segment sizing in `$product-icp`, the population
 input in `$product-tam`, and enumerating a named group (a trade body's members, a

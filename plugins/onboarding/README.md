@@ -16,4 +16,5 @@ Claude and Codex both load `skills/`. Invoke `onboard` for the status check and
 
 The one-command bootstrap stays in the private vendor checkout and needs GitHub read access.
 Claude runs `scripts/bootstrap.sh`. Codex previews with `python scripts/bootstrap.py` and installs with `--apply`.
+Cursor and Copilot install this package from the catalogue. They do not run that bootstrap, and a machine is not failed because `codex` is absent.
 `dev` does not install the twin or presence hooks. `owner` adds the twin. Fleet presence stays a separate install.

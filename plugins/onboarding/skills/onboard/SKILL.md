@@ -1,34 +1,46 @@
 ---
 name: onboard
-description: "Verify this machine is set up with the Wicked Sick / Wizzo Codex tooling and orient the user to our workflow conventions. Read-only \u2014 reports status and the exact remaining steps; it does not install or commit."
+description: "Verify this machine is set up for the host that invoked this skill and orient the user to our workflow conventions. Read-only — reports status and the exact remaining steps; it does not install or commit."
 ---
 
 You are running the **onboarding check**. This is **read-only** — verify state and
-present a clear status + the exact next steps. Do not install, edit, or commit; for
-actual setup, point the user at `python scripts/bootstrap.py` (see the `verify-setup` skill).
+present a clear status + the exact next steps. Do not install, edit, or commit.
 
 RUN CONFIG:
 - PROFILE: `owner` if that word is in the user's arguments for this skill, else `dev`.
+- HOST: the agent that invoked this skill. Do not require a CLI that host does not use.
+
+## Host
+Pick one and use only that column.
+
+| Host | Required CLI | Bootstrap, from the private vendor checkout | Session bookends |
+| --- | --- | --- | --- |
+| Claude | `claude` | `scripts/bootstrap.sh --profile <dev\|owner>` | `/startup`, `/shutdown` |
+| Codex | `codex`, Python 3.11+ | `python scripts/bootstrap.py --profile <dev\|owner>`, then `--apply` | `$startup`, `$shutdown` |
+| Cursor | `cursor-agent` | no bootstrap in this package; install from this catalogue | the host's session skills |
+| Copilot | `copilot` | no bootstrap in this package; install from this catalogue | the host's session skills |
+
+A Claude, Cursor, or Copilot machine is not a failed check because `codex` is absent.
+See the marketplace note on private plugins before cloning the vendor checkout.
 
 ## Setup — locate the portfolio root
 `ROOT` is `$WS_PORTFOLIO_ROOT` if set; otherwise walk up from the current directory
 to the first folder containing `.remember/` that is **not itself a git repo** (the
-portfolio root, the directory named by `WS_PORTFOLIO_ROOT`). If none is found, the machine isn't
-onboarded yet — tell the user to run, from a clone of the private vendor checkout:
-`python scripts/bootstrap.py --profile <dev|owner>` to preview, append `--apply`
-to install, then re-run `$onboard`.
+directory named by `WS_PORTFOLIO_ROOT`). If none is found, the machine isn't
+onboarded yet — tell the user to run the bootstrap for HOST, then re-run this skill.
 
 ## Checks (report each as ✓ / ✗ with the fix)
-1. **Prerequisites** — `git`, Python 3.11+, `codex` (required); `gh` authenticated
+1. **Prerequisites** — `git`; the Required CLI for HOST; `gh` authenticated
    (`gh auth status`); `node` + `pnpm` (for deepsec scanning; Ponytail also needs
-   `node` on the non-interactive PATH for activation hooks); `op` (1Password).
-2. **Portfolio root** — `ROOT/.remember/` exists with `tmp/`, `now.md` and `recent.md`, `ROOT` is not a git repo, and `CONVENTIONS.md` is present and read.
+   `node` on the non-interactive PATH for activation hooks); `op` (1Password) when
+   the user keeps org secrets there.
+2. **Portfolio root** — `ROOT/.remember/` exists, `ROOT` is not a git repo, and `CONVENTIONS.md` is present and read. Codex also expects `tmp/`, `now.md` and `recent.md`.
 3. **Estate scripts** — `ROOT/Wicked-Sick-Ltd/wicked-repo-inventory/` is cloned
    (estate-maintenance's `findings-sync.py` / `deepsec-rollout.py` live there).
 4. **Plugins installed** — `onboarding`, `session-lifecycle`, `pr-flow`, `estate-maintenance`,
-   `product-lifecycle`, `token-usage`, `ponytail`; plus `wizzo-twin` only when PROFILE = owner. (Check the installed
-   plugin list, or that `$startup`, `$maintain`
-   and the skills resolve.)
+   `product-lifecycle`, `token-usage`, `ponytail`; plus `wizzo-twin` only when PROFILE = owner.
+   `onboarding` and `product-lifecycle` come from this public catalogue. The others may
+   need GitHub read access. Check the installed plugin list for HOST.
 5. **Secrets** — the org token is readable from your own 1Password item.
    You supply the vault, item, and field. This package names none of them.
    Suppress stdout and stderr, and never print the value. If you have no item,
@@ -37,7 +49,7 @@ to install, then re-run `$onboard`.
 ## Orient
 After the checks, give a 4–6 line orientation to how we work (summarise from
 `CONVENTIONS.md`): the Engineering Inventory is the source of truth; bookend
-sessions with `$startup` and `$shutdown`; estate
+sessions with the bookends for HOST; estate
 work is **dry-run by default**, lands via **PR not direct push**, and
 **Critical-tier** repos are not merged autonomously — a finished PR is ready
 for review, and draft is only while work is still in progress; and the mesh is
