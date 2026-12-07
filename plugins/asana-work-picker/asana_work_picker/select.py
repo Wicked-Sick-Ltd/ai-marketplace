@@ -45,6 +45,11 @@ def plan_cards(
         inherited_deps: tuple[str, ...],
         inherited_skip: str,
     ) -> None:
+        # Section filters apply at claim time as well as during board load.
+        # A subtask keeps an ancestor's section when that is the context it
+        # was given, so a parent that left the configured sections blocks it.
+        if not inherited_skip:
+            inherited_skip = _section_skip(task, config)
         hold = inherited_hold or _hold(task, config)
         own_deps = tuple(
             dep.gid
@@ -306,6 +311,12 @@ def _label(gid: str, names: dict[str, str], tasks: dict[str, Task]) -> str:
     if gid in names and names[gid]:
         return names[gid]
     return "a task outside this board"
+
+
+def _section_skip(task: Task, config: Config) -> str:
+    if config.sections and task.section_name not in config.sections:
+        return "section"
+    return ""
 
 
 def _hold(task: Task, config: Config) -> str:

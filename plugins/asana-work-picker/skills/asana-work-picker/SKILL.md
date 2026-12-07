@@ -117,8 +117,11 @@ the cap has room.
    ```
 
    Claim re-reads the card and its parent first. It refuses a card that is
-   held, denied, blocked, completed, assigned, or already owned by someone
-   else. It then sets Worker to `worker_label`, Status to in progress,
+   held, denied, blocked, completed, assigned, already owned by someone
+   else, or outside `sections` when that list is set. A subtask with no
+   section of its own uses its ancestor's section, so a parent that moved
+   off the configured sections cannot be claimed through the subtask. It
+   then sets Worker to `worker_label`, Status to in progress,
    Responsible bot when that field is enabled, and a claim comment with the
    label and timestamp. A card in `resumes` is already ours: set status back to
    `in_progress` and continue, instead of treating it as a new card.

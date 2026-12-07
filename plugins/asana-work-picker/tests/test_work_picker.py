@@ -333,6 +333,24 @@ class SelectTests(unittest.TestCase):
         self.assertEqual([task.name for task in selection.picks], ["After"])
         self.assertEqual(selection.blocked, [])
 
+    def test_section_filter_covers_a_moved_card_and_its_subtask(self):
+        config = _config("workspace: Demo\nsections:\n  - Ready\n")
+        ready = _task("a", "Ready card", sequence=1, section_name="Ready")
+        moved = _task("b", "Moved", sequence=2, section_name="Backlog")
+        child = _task("c", "Child", sequence=1, section_name="Ready")
+        parent = _task(
+            "p",
+            "Parent",
+            sequence=3,
+            section_name="Backlog",
+            children=(child,),
+        )
+        selection = _plan([ready, moved, parent], config=config)
+        self.assertEqual([task.name for task in selection.picks], ["Ready card"])
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Moved"], "section")
+        self.assertEqual(reasons["Child"], "section")
+
     def test_cycle_is_reported_once(self):
         left = _task("a", "Left", sequence=1, dependencies=(Dep("b", "Right", completed=False),))
         right = _task("b", "Right", sequence=2, dependencies=(Dep("a", "Left", completed=False),))
@@ -1177,6 +1195,91 @@ class ClientTests(unittest.TestCase):
             )
         self.assertEqual(code, 1)
         self.assertEqual(client.writes, [])
+
+    def test_claim_refuses_a_card_outside_configured_sections(self):
+        from asana_work_picker.cli import main
+
+        class SectionClient:
+            def __init__(self):
+                self.writes = []
+
+            def get_task(self, gid):
+                if gid == "child":
+                    return {
+                        "gid": "child",
+                        "name": "Child",
+                        "notes": "",
+                        "completed": False,
+                        "parent": {"gid": "parent"},
+                        "custom_fields": [],
+                        "memberships": [],
+                    }
+                section = "Backlog" if gid in ("t1", "parent") else "Ready"
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": section},
+                        }
+                    ],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nsections:\n  - Ready\n", encoding="utf-8")
+            for target in ("t1", "child"):
+                client = SectionClient()
+                code = main(
+                    ["claim", "--config", str(path), "--task", target],
+                    client=client,
+                    probe=Probe(),
+                )
+                self.assertEqual(code, 1)
+                self.assertEqual(client.writes, [])
 
     def test_escalate_refuses_another_runners_card(self):
         from asana_work_picker.cli import main
