@@ -76,6 +76,24 @@ def allowlist_requires_readme_reason() -> None:
         "beta has no Cursor runtime\n",
         ROOT,
     )
+    split = {host: {} for host in catalog_parity.HOSTS}
+    split["cursor"] = {"beta": "has no Cursor runtime"}
+    expect_fail(
+        "a plugin name and allowlist reason on different lines",
+        "same line",
+        lambda: catalog_parity.check_parity(
+            catalogs,
+            split,
+            "beta is mentioned\nhas no Cursor runtime\n",
+            ROOT,
+        ),
+    )
+    catalog_parity.check_parity(
+        catalogs,
+        split,
+        "beta has no Cursor runtime\n",
+        ROOT,
+    )
 
 
 def allowlist_skips_the_excluded_host_manifest() -> None:

@@ -101,10 +101,10 @@ def check_parity(
                 + ", ".join(still_listed)
             )
         for name, reason in allowlist.get(host, {}).items():
-            if name not in readme or reason not in readme:
+            if not any(name in line and reason in line for line in readme.splitlines()):
                 fail(
                     f"README must name {name!r} and its {host} allowlist reason "
-                    "in one line"
+                    "on the same line"
                 )
     for name in sorted(union):
         plugin_dir = root / "plugins" / name
