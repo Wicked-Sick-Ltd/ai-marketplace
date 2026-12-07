@@ -87,7 +87,9 @@ the cap has room.
    an unanswered stuck parent, or a claim on the parent applies to the
    children. A subtask that is itself on the board still inherits those
    restrictions, and any open dependency, from an ancestor that is not on
-   the board. The subtask keeps the project and section where it was found.
+   the board. The subtask keeps its own matched project and section when it
+   has one. `decide` skips before any advisor call when the card or an
+   ancestor is held or outside the repo rules.
 4. Read-only feasibility scan, before any claim. Clone or read the repo.
    Do not commit, push, comment, or edit Asana during the scan. Check that
    the card states a clear acceptance criterion, or has text below the

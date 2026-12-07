@@ -58,7 +58,14 @@ def plan_cards(
             for gid in deps
             if gid not in extra and not completed.get(gid, False)
         )
-        reason = inherited_skip or section_skip or _skip_reason(task, config, me_gid, hits, issue_states)
+        own_reason = _skip_reason(task, config, me_gid, hits, issue_states)
+        # Section is a filter on this card. It must not hide a parent's
+        # ownership or stuck state from that parent's children, and it must
+        # still block a card that would otherwise be picked or resumed.
+        if section_skip and own_reason in ("", "resume"):
+            reason = inherited_skip or section_skip
+        else:
+            reason = inherited_skip or own_reason
         repo_reason = _repo_policy(task, config)
         children = tuple(child for child in task.children if not child.completed)
         if children:

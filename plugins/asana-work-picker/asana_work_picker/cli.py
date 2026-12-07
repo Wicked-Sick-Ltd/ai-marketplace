@@ -244,13 +244,19 @@ def _decide(args, client, advisor) -> int:
     if not isinstance(assessment, dict):
         raise WorkPickerError("assessment must be a JSON object")
     task = _one_task(asana, config, args.task)
-    score = score_assessment(task, assessment, config)
-    question = ambiguity_question(task, assessment) if score == "unclear" else ""
-    if score == "unclear":
-        advice = consult(config, question, task, advisor, dry_run=args.dry_run)
-    else:
+    ancestor = _ancestor_block(_claim_root(asana, config, args.task), config, asana.me(), args.task)
+    if ancestor == "hold" or card_scope_block(task, config):
+        score = "out-of-scope"
         advice = AdvisorResult(status="not_needed")
-    action = decide_action(score, advice)
+        action = "skip"
+    else:
+        score = score_assessment(task, assessment, config)
+        question = ambiguity_question(task, assessment) if score == "unclear" else ""
+        if score == "unclear":
+            advice = consult(config, question, task, advisor, dry_run=args.dry_run)
+        else:
+            advice = AdvisorResult(status="not_needed")
+        action = decide_action(score, advice)
     print(
         json.dumps(
             {
@@ -618,7 +624,7 @@ def _ancestor_owned(task: Task, config: Config, me_gid: str) -> bool:
 
 def _claim_root(asana: AsanaClient, config: Config, task_gid: str) -> Task:
     leaf = _branch(asana, config, task_gid, set())
-    return attach_ancestors(asana, config, leaf)
+    return attach_ancestors(asana, config, leaf, matched=_matched_gids(asana, config))
 
 
 def _branch(asana: AsanaClient, config: Config, gid: str, seen: set[str]) -> Task:

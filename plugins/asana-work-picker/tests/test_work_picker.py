@@ -308,6 +308,164 @@ class DiscoverTests(unittest.TestCase):
         self.assertEqual(selection.cycles, [])
         self.assertEqual([task.name for task in selection.picks], ["Alpha", "Beta"])
 
+    def test_child_keeps_its_own_matched_section(self):
+        from asana_work_picker.board import load_board, select_board
+        from asana_work_picker.model import Section
+
+        class Client:
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_custom_fields(self, workspace_gid):
+                return []
+
+            def list_project_fields(self, project_gid):
+                return []
+
+            def list_sections(self, project_gid):
+                return [Section("ready", "Ready"), Section("backlog", "Backlog")]
+
+            def list_section_task_gids(self, section_gid):
+                if section_gid == "ready":
+                    return [("parent", False)]
+                return []
+
+            def get_task(self, gid):
+                if gid == "parent":
+                    return {
+                        "gid": "parent",
+                        "name": "Parent",
+                        "notes": "",
+                        "completed": False,
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": "child",
+                    "name": "Child",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Backlog"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def list_subtasks(self, gid):
+                if gid == "parent":
+                    return [("child", False)]
+                return []
+
+        config = _config("workspace: Demo\nsections:\n  - Ready\n")
+        board = load_board(Client(), config, dry_run=True)
+        child = next(task for task in iter_from(board.roots) if task.gid == "child")
+        self.assertEqual(child.section_name, "Backlog")
+        selection = select_board(board, config, me_gid="me", hits={}, issue_states={})
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Child"], "section")
+        self.assertEqual(selection.picks, [])
+
+    def test_ancestor_worker_comes_from_the_matched_board(self):
+        from asana_work_picker.board import load_board, select_board
+        from asana_work_picker.model import Section
+
+        class Client:
+            calls = 0
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_custom_fields(self, workspace_gid):
+                return []
+
+            def list_project_fields(self, project_gid):
+                if project_gid == "p":
+                    return [CustomField("wk", "Worker", "enum", (EnumOption("o", "someone"),))]
+                return []
+
+            def list_sections(self, project_gid):
+                return [Section("s", "Ready")]
+
+            def list_section_task_gids(self, section_gid):
+                return [("child", False), ("child2", False)]
+
+            def get_task(self, gid):
+                if gid in ("child", "child2"):
+                    return {
+                        "gid": gid,
+                        "name": "Parser" if gid == "child" else "Parser two",
+                        "notes": "",
+                        "completed": False,
+                        "parent": {"gid": "parent"},
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": "parent",
+                    "name": "Parser parent",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [
+                        {
+                            "gid": "wk",
+                            "name": "Worker",
+                            "resource_subtype": "enum",
+                            "enum_value": {"gid": "o", "name": "someone"},
+                        }
+                    ],
+                    "memberships": [
+                        {"project": {"gid": "other", "name": "notes"}, "section": {"name": "Inbox"}},
+                        {"project": {"gid": "p", "name": "code: api"}, "section": {"name": "Ready"}},
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def list_subtasks(self, gid):
+                if gid == "parent":
+                    Client.calls += 1
+                    return [("a", False), ("b", False)]
+                return []
+
+        config = _config("workspace: Demo\n")
+        Client.calls = 0
+        board = load_board(Client(), config, dry_run=True)
+        selection = select_board(board, config, me_gid="me", hits={}, issue_states={})
+        reasons = {task.name: reason for task, reason in selection.skipped}
+        self.assertEqual(reasons["Parser"], "parent_claimed_worker")
+        self.assertEqual(reasons["Parser two"], "parent_claimed_worker")
+        self.assertEqual(selection.picks, [])
+        self.assertEqual(Client.calls, 1)
+
 
 def iter_from(tasks):
     for task in tasks:
@@ -522,11 +680,21 @@ class SelectTests(unittest.TestCase):
             children=(child,),
         )
         inherited = _task("i", "Inherited", sequence=4, section_name="Backlog")
-        selection = _plan([ready, moved, parent, inherited], config=config)
+        owned_child = _task("oc", "Owned child", sequence=1, section_name="Ready")
+        owned_parent = _task(
+            "op",
+            "Owned parent",
+            sequence=5,
+            section_name="Backlog",
+            worker_name="someone",
+            children=(owned_child,),
+        )
+        selection = _plan([ready, moved, parent, inherited, owned_parent], config=config)
         self.assertEqual([task.name for task in selection.picks], ["Ready card", "Child"])
         reasons = {task.name: reason for task, reason in selection.skipped}
         self.assertEqual(reasons["Moved"], "section")
         self.assertEqual(reasons["Inherited"], "section")
+        self.assertEqual(reasons["Owned child"], "parent_claimed_worker")
 
     def test_cycle_is_reported_once(self):
         left = _task("a", "Left", sequence=1, dependencies=(Dep("b", "Right", completed=False),))
@@ -1779,6 +1947,93 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(code, 0, err.getvalue() + out.getvalue())
         self.assertEqual(client.writes, [])
         self.assertNotIn("not in a project", err.getvalue())
+
+    def test_decide_skips_a_child_of_a_held_parent(self):
+        from io import StringIO
+        from contextlib import redirect_stdout
+
+        from asana_work_picker.cli import main
+
+        class HeldParent:
+            def get_task(self, gid):
+                if gid == "child":
+                    return {
+                        "gid": "child",
+                        "name": "Parser",
+                        "notes": "Paste everything below this line\n\nAdd a test.",
+                        "completed": False,
+                        "parent": {"gid": "parent"},
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": "parent",
+                    "name": "Finance migration",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [],
+                    "memberships": [],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return []
+
+        class Advisor:
+            def __init__(self):
+                self.calls = 0
+
+            def call_tool(self, server, tool, arguments):
+                self.calls += 1
+                return "ship it"
+
+        advisor = Advisor()
+        out = StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            with redirect_stdout(out):
+                code = main(
+                    [
+                        "decide",
+                        "--config",
+                        str(path),
+                        "--task",
+                        "child",
+                        "--assessment",
+                        '{"acceptance":"unclear","in_scope":true}',
+                    ],
+                    client=HeldParent(),
+                    advisor=advisor,
+                )
+        self.assertEqual(code, 0, out.getvalue())
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["score"], "out-of-scope")
+        self.assertEqual(payload["action"], "skip")
+        self.assertFalse(payload["claim_allowed"])
+        self.assertEqual(advisor.calls, 0)
 
     def test_writes_stop_when_no_project_matches(self):
         from io import StringIO
