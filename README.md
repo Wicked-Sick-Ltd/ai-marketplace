@@ -76,7 +76,7 @@ Versions and SHAs are the values in the index files and `VENDORED.md` files on t
 | ponytail | 4.10.0 `e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156` | same SHA | 4.10.0, same SHA | not listed | install guide only |
 | wizzo-fleet-presence | 0.1.0 `a41deeb46c1bb016676ec55821dc3fb985586b0f` (`ai-claude-repo` `plugins/wizzo-fleet-presence`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/wizzo-fleet-presence`) | not listed | not listed | not in this index |
 | estate-maintenance, onboarding, product-lifecycle | not listed | each `git-subdir` of `ai-codex-repo` at `06f5c0a19808e91ccc53bba9111346fdbb86ee23` | not listed | not listed | not in this index |
-| session-lifecycle | not listed | `git-subdir` `plugins/session-lifecycle` of `ai-codex-repo` at `5bdf81e93f502d023736c3eb1fa3226ad70a1254` | not listed | not listed | not in this index |
+| session-lifecycle | not listed | `git-subdir` `plugins/session-lifecycle` of `ai-codex-repo` at `d55f2c14259f3079aad43763d46a25bc4b06edfd` | not listed | not listed | not in this index |
 | agent-workflows (`ultracode`, `ultrareview`) | not listed (`ai-claude-repo` excluded: Claude Code has ultracode built in) | not listed (`plugins/agent-workflows` is absent from `ai-codex-repo` `main` `08aed9053b480bc7d9c54be5d9c0195874d04114`) | not listed | `ai-cursor-repo` `plugins/agent-workflows` at `9e38413cdd81bd5491dedebc99991910447d66ad` ([#10](https://github.com/Wicked-Sick-Ltd/ai-cursor-repo/pull/10)); omitted from this Cursor JSON | no SHA; see [`gemini/README.md`](gemini/README.md) |
 
 Codex descriptions, from `.agents/plugins/marketplace.json`:
