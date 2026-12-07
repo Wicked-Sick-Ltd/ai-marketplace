@@ -918,6 +918,19 @@ def public_setup_plugins_are_local() -> None:
             raise SystemExit("opportunity-scoring description still records the investment decision")
         if "human approval" not in scoring_description:
             raise SystemExit("opportunity-scoring description must leave the decision to a person")
+        icp = (ROOT / "plugins" / "product-lifecycle" / "skills" / "product-icp" / "SKILL.md").read_text()
+        icp_description = icp.split("---", 2)[1]
+        if "Writes the chosen ICP" in icp_description:
+            raise SystemExit("product-icp description still writes the Audience field")
+        if "does not write that field" not in icp_description:
+            raise SystemExit("product-icp description must leave Audience to a person")
+        readme = (ROOT / "README.md").read_text()
+        codex_doc = (ROOT / "docs" / "codex-integration.md").read_text()
+        for label, text in (("README", readme), ("docs/codex-integration.md", codex_doc)):
+            if "onboarding" not in text or "product-lifecycle" not in text:
+                raise SystemExit(f"{label} omits the local onboarding and product-lifecycle installs")
+            if "--sparse .agents/plugins" not in text:
+                raise SystemExit(f"{label} no longer documents the sparse marketplace add")
         vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
         for sha in (
             "fdea66a23473481e5a11d9ba178ec6850014d3e0",

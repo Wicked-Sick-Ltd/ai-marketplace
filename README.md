@@ -45,7 +45,7 @@ claude plugin marketplace add Wicked-Sick-Ltd/ai-marketplace
 codex plugin marketplace add Wicked-Sick-Ltd/ai-marketplace --sparse .agents/plugins
 ```
 
-Then install plugins by name from that marketplace (for example `claude plugin install token-usage@wickedsick`, or `/plugin install amiga-decoding@wickedsick`). Copilot CLI, Gemini, and Codex workflow details are in the host-specific index files listed below. **amiga-decoding** and **red-team-review** are directories in this checkout. A Codex `--sparse .agents/plugins` add omits `plugins/amiga-decoding` and `plugins/red-team-review`; add the full marketplace before installing those plugins.
+Then install plugins by name from that marketplace (for example `claude plugin install token-usage@wickedsick`, or `/plugin install amiga-decoding@wickedsick`). Copilot CLI, Gemini, and Codex workflow details are in the host-specific index files listed below. **amiga-decoding**, **red-team-review**, **onboarding** and **product-lifecycle** are directories in this checkout. A Codex `--sparse .agents/plugins` add omits those `plugins/` directories; add the full marketplace before installing them.
 
 ### Upgrade everything on a machine
 

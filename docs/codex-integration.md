@@ -49,11 +49,12 @@ tested runtime. See the [official plugin documentation](https://developers.opena
 
 Check `codex --version`, then retry the exact command in the
 [README](../README.md). Distinguish marketplace registration from individual
-plugin installation: registration reads this public index; first-party installs
-also need authenticated Git access to `Wicked-Sick-Ltd/ai-codex-repo`, except
-**amiga-decoding** and **red-team-review**, whose sources are
-`./plugins/amiga-decoding` and `./plugins/red-team-review` in this checkout.
-A `--sparse .agents/plugins` marketplace add does not include those directories.
+plugin installation: registration reads this public index. **amiga-decoding**,
+**red-team-review**, **onboarding** and **product-lifecycle** install from
+`./plugins/<name>` in this checkout. The plugins that stay on private
+repositories still need authenticated Git access to those repositories.
+A `--sparse .agents/plugins` marketplace add does not include the `plugins/`
+directories, so add the full marketplace before installing those four.
 
 On Windows, `Filename too long` or `cannot write keep file` during a plugin
 clone can come from Git's staging path. Reproduced with a deeply nested temporary
