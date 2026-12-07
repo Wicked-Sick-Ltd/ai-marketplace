@@ -1,0 +1,5 @@
+{
+  "name": "asana-work-picker",
+  "version": "1.0.0",
+  "description": "Pick matching Asana work, check it is fixable, claim it, and hand the pull request to pr-flow. Read-only until a card is claimed. Default land policy is needs-review."
+}

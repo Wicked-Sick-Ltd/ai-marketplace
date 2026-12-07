@@ -1,0 +1,20 @@
+{
+  "name": "asana-work-picker",
+  "version": "1.0.0",
+  "description": "Pick matching Asana work, check it is fixable, claim it, and hand the pull request to pr-flow. Read-only until a card is claimed. Default land policy is needs-review.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com"
+  },
+  "license": "MIT",
+  "interface": {
+    "displayName": "Asana work picker",
+    "shortDescription": "Claim fixable Asana cards and hand them to pr-flow",
+    "longDescription": "Scan matching Asana projects, skip held and blocked cards, claim a fixable one, and hand the pull request to pr-flow. Plan is read-only. The default land policy stops at a ready pull request.",
+    "developerName": "Wicked Sick Ltd",
+    "category": "Developer Tools",
+    "defaultPrompt": "Use $asana-work-picker to dry-run the next Asana card.",
+    "capabilities": []
+  },
+  "skills": "./skills/"
+}

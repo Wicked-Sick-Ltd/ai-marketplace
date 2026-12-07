@@ -122,6 +122,23 @@ gemini extensions install /path/to/ai-marketplace/plugins/red-team-review
 gemini extensions list
 ```
 
+## Asana work picker
+
+`asana-work-picker` 1.0.0 is the directory `plugins/asana-work-picker/` in this repository (skill `asana-work-picker`). `plugin.json` and `gemini-extension.json` are at the root of that directory. The helper is `scripts/asana_work_picker.py` (Python 3.9+, standard library). `plan` is read-only. A live run needs `ASANA_ACCESS_TOKEN` in the environment and `gh`. The default land policy is needs-review. `pr-flow` is installed separately.
+
+Clone this repository, then install that directory on the host you use.
+
+### Antigravity (`~/.gemini/config/plugins/asana-work-picker` or `agy plugin install`)
+
+From a checkout of this repository, install `plugins/asana-work-picker` (it has `plugin.json` and `skills/`). Copy or link it to `~/.gemini/config/plugins/asana-work-picker`, or run `agy plugin install <path-to-plugins/asana-work-picker>` and `agy plugin list`.
+
+### Legacy Gemini CLI
+
+```bash
+gemini extensions install /path/to/ai-marketplace/plugins/asana-work-picker
+gemini extensions list
+```
+
 ## Agent workflows
 
 `agent-workflows` 1.0.0 is skills only. `ultracode` is a planned parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.
