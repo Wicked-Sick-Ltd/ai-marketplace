@@ -14,7 +14,11 @@ jobs:
           python-version: "3.12"
       - name: Validate marketplace JSON
         run: python3 scripts/validate.py
+      - name: Catalog parity
+        run: python3 scripts/catalog_parity.py
       - name: Catalog validator smoke tests
         run: python3 scripts/test_validate.py
+      - name: Catalog parity smoke tests
+        run: python3 scripts/test_catalog_parity.py
       - name: Dependabot alerts helper smoke tests
         run: python3 scripts/test_dependabot_alerts.py

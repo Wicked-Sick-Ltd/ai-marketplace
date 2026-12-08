@@ -13,4 +13,4 @@ Do not edit these files here. To update: check out the reviewed commit, replace 
 
 ## Catalogue-added files
 
-`NOTICE` and `SUBMISSION.md` are added in this repository and are not part of the pinned commit. Nothing else in this directory is changed. Grok Bot installs from this directory (see `SUBMISSION.md`). The `README.md` install steps are the fork's Claude and Codex steps and are unchanged.
+`NOTICE` and `SUBMISSION.md` are added in this repository and are not part of the pinned commit. This catalogue also adds `.codex-plugin/plugin.json`, `.plugin/plugin.json` and `.github/plugin/plugin.json`, because that commit has no Codex or Copilot manifest and the parity check requires them on the in-repo package. The Claude and Cursor manifests are unchanged from the pin. Grok Bot installs from this directory (see `SUBMISSION.md`). The `README.md` install steps are the fork's Claude and Codex steps and are unchanged.

@@ -114,6 +114,109 @@
         "email": "hello@wickedsick.com"
       },
       "source": "./plugins/red-team-review"
+    },
+    {
+      "name": "estate-maintenance",
+      "version": "1.0.0",
+      "description": "Repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-copilot-repo",
+      "category": "developer-tools",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
+        "path": "plugins/estate-maintenance",
+        "ref": "main",
+        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
+      }
+    },
+    {
+      "name": "onboarding",
+      "version": "1.0.0",
+      "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "category": "developer-tools",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": "./plugins/onboarding"
+    },
+    {
+      "name": "product-lifecycle",
+      "version": "1.0.1",
+      "description": "Skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "category": "developer-tools",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": "./plugins/product-lifecycle"
+    },
+    {
+      "name": "session-lifecycle",
+      "version": "1.0.1",
+      "description": "Startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-copilot-repo",
+      "category": "developer-tools",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
+        "path": "plugins/session-lifecycle",
+        "ref": "main",
+        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
+      }
+    },
+    {
+      "name": "wizzo-fleet-presence",
+      "version": "1.0.0",
+      "description": "Fleet presence hooks through coordctl. Presence is self-reported; install and trust on each participating machine. Fail-open; the hub credential stays on the machine.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-copilot-repo",
+      "category": "developer-tools",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
+        "path": "plugins/wizzo-fleet-presence",
+        "ref": "main",
+        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
+      }
+    },
+    {
+      "name": "agent-workflows",
+      "description": "Grok Build skills for multi-agent engineering and generic agent work: ultracode (scope, understand, change and verify with parallel isolated agents), ultrareview (adversarial review council with rebuttal and judge; read-only by default), directory-submission-pack (route public directory listings and check copy before anything goes public), say-it-then-do-it (every commitment is done and shown, or handed back with a reason) and red-team-review (adversarial fact-check and pre-mortem before a claim, launch or big merge; prosecutor and defender are separate agents). Five skills. Never widens your existing permissions or merge rules.",
+      "version": "1.2.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "url": "https://wickedsick.com"
+      },
+      "homepage": "https://github.com/Wicked-Sick-Ltd/agent-workflows",
+      "repository": "https://github.com/Wicked-Sick-Ltd/agent-workflows",
+      "license": "MIT",
+      "keywords": [
+        "grok",
+        "agents",
+        "code-review",
+        "red-team",
+        "workflow"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Wicked-Sick-Ltd/agent-workflows.git",
+        "sha": "8d51c2a182668efee8490c9f456e1429de5a7a6a"
+      }
     }
   ]
 }

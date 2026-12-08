@@ -35,7 +35,7 @@
     },
     {
       "name": "wizzo-fleet-presence",
-      "description": "Fleet presence for Claude Code: four hooks (SessionStart/UserPromptSubmit/Stop/SessionEnd) call acsendr's coordctl with --vendor claude-code, so every session on a box appears on the Agent Mesh and in Jarvis. Supersedes per-repo .claude/settings.json wiring. Fail-open; no secrets — the hub bearer stays in ~/.config/wizzo-coordination/.env as an op:// reference.",
+      "description": "Fleet presence for Claude Code: four hooks (SessionStart/UserPromptSubmit/Stop/SessionEnd) call acsendr's coordctl with --vendor claude-code, so every session on a box appears on the Agent Mesh and in Jarvis. Supersedes per-repo .claude/settings.json wiring. Fail-open; no secrets \u2014 the hub bearer stays in ~/.config/wizzo-coordination/.env as an op:// reference.",
       "version": "0.1.0",
       "author": {
         "name": "Craig Fletcher",
@@ -205,6 +205,91 @@
         "adversarial"
       ],
       "source": "./plugins/red-team-review"
+    },
+    {
+      "name": "estate-maintenance",
+      "description": "Repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "category": "developer-tools",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
+        "path": "plugins/estate-maintenance",
+        "ref": "main",
+        "sha": "fdea66a23473481e5a11d9ba178ec6850014d3e0"
+      }
+    },
+    {
+      "name": "onboarding",
+      "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "category": "developer-tools",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "source": "./plugins/onboarding"
+    },
+    {
+      "name": "product-lifecycle",
+      "description": "Skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "category": "developer-tools",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "source": "./plugins/product-lifecycle"
+    },
+    {
+      "name": "session-lifecycle",
+      "description": "Startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
+      "version": "1.0.1",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "category": "developer-tools",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
+        "path": "plugins/session-lifecycle",
+        "ref": "main",
+        "sha": "fdea66a23473481e5a11d9ba178ec6850014d3e0"
+      }
+    },
+    {
+      "name": "agent-workflows",
+      "description": "Grok Build skills for multi-agent engineering and generic agent work: ultracode (scope, understand, change and verify with parallel isolated agents), ultrareview (adversarial review council with rebuttal and judge; read-only by default), directory-submission-pack (route public directory listings and check copy before anything goes public), say-it-then-do-it (every commitment is done and shown, or handed back with a reason) and red-team-review (adversarial fact-check and pre-mortem before a claim, launch or big merge; prosecutor and defender are separate agents). Five skills. Never widens your existing permissions or merge rules.",
+      "version": "1.2.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "url": "https://wickedsick.com"
+      },
+      "homepage": "https://github.com/Wicked-Sick-Ltd/agent-workflows",
+      "repository": "https://github.com/Wicked-Sick-Ltd/agent-workflows",
+      "license": "MIT",
+      "keywords": [
+        "grok",
+        "agents",
+        "code-review",
+        "red-team",
+        "workflow"
+      ],
+      "category": "developer-tools",
+      "source": {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/agent-workflows",
+        "sha": "8d51c2a182668efee8490c9f456e1429de5a7a6a"
+      }
     }
   ]
 }
