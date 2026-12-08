@@ -4,8 +4,9 @@ Check whether this machine has the local tooling, then say exactly what is left.
 The check is read-only. It does not install or commit.
 
 Install this package from the public catalogue at `./plugins/onboarding`.
-Claude and Codex both load `skills/`. Invoke `onboard` for the status check and
-`verify-setup` when something is missing.
+Claude and Copilot invoke `/onboarding:onboard` for the status check and
+`/onboarding:verify-setup` when something is missing. Codex invokes `$onboard`
+and `$verify-setup`. Cursor uses the skill names `onboard` and `verify-setup`.
 
 ## What it checks
 

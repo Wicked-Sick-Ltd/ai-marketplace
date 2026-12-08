@@ -66,8 +66,12 @@ Write `$WS_PORTFOLIO_ROOT/CONVENTIONS.md` if it is missing. Copy it from the pri
 private pin and needs GitHub read access. Don't report its absence as a failed check.
 
 ## After verifying
-Orient the user from `CONVENTIONS.md` and point them at `$onboard`
-(status + resume) and `$startup` (begin a session). If a check fails, give the exact command
+Orient the user from `CONVENTIONS.md` and point them at the `onboard` skill
+(status + resume) and the session bookend for the host that invoked this skill.
+Claude and Copilot invoke `/onboarding:onboard`. Codex invokes `$onboard`.
+Cursor uses the skill name `onboard`. Claude's session bookends are `/startup`
+and `/shutdown`. Codex's are `$startup` and `$shutdown`. Cursor and Copilot use
+that host's session skills. If a check fails, give the exact command
 to fix it rather than a vague pointer.
 
 ## Codex execution

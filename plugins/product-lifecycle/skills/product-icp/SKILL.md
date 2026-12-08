@@ -1,6 +1,6 @@
 ---
 name: product-icp
-description: "Size the candidate buyer segments for an offer and recommend one primary ICP, using Apollo counts where available. Turns \"who is this for\" into arithmetic. The ICP is a human decision. This skill proposes Audience wording and does not write that field."
+description: "Size the candidate buyer segments for an offer and recommend one primary ICP. Counts come from HubSpot or a cited public source. This skill does not call Apollo. Turns \"who is this for\" into arithmetic. The ICP is a human decision. This skill proposes Audience wording and does not write that field."
 ---
 
 You are defining the **primary ICP** for one offer. Playbook: *1 · Discovery &

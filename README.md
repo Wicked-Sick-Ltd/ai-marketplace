@@ -26,7 +26,7 @@ Claude, Codex and Copilot do not install the token-usage or publicuniverse direc
 1. **Admin:** In the Cursor dashboard, open **Plugins → Team Marketplaces → Import from Repo** and import `https://github.com/Wicked-Sick-Ltd/ai-marketplace`.
 2. Turn on **Auto Refresh** if you want the catalog to track new commits on this repo.
 3. Grant your team access to the marketplace.
-4. **Developers:** **Cursor Settings → Plugins**, open the Wicked Sick marketplace, and install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and/or **red-team-review**. Enable the bundled MCP servers when prompted.
+4. **Developers:** **Cursor Settings → Plugins**, open the Wicked Sick marketplace, and install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and/or **red-team-review**. The same marketplace includes **onboarding** and **product-lifecycle**. Team access from step 3 is enough for those two: they are directories in this repository and do not need another import. Enable the bundled MCP servers when prompted.
 5. **pr-flow:** import `https://github.com/Wicked-Sick-Ltd/pr-flow` as well. The catalog entry records that commit, and Cursor's importer still loads plugin files from the imported repository. GitHub access to that private repository is required until it is published.
 
 Detailed Cursor notes (formats, vendoring rationale, Cloud Agents, verification): [`docs/cursor-integration.md`](docs/cursor-integration.md).

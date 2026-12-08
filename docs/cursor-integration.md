@@ -11,7 +11,7 @@ Official Cursor docs: [Plugins](https://cursor.com/docs/plugins) and [Plugins re
 For marketplace review, the headline install path is:
 
 1. Import **`Wicked-Sick-Ltd/ai-marketplace`** as a Cursor Team Marketplace.
-2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and **red-team-review**. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
+2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and **red-team-review**. **onboarding** and **product-lifecycle** are in this same import. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
 
 Upstream source code and releases remain in each plugin's own GitHub repository; vendored trees record the exact commit in `plugins/<name>/VENDORED.md`.
 
@@ -51,9 +51,10 @@ Cursor's published team-marketplace importer still resolves `source` as a direct
 
 1. **Cursor Settings → Plugins** → open the Wicked Sick marketplace.
 2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and/or **red-team-review**.
-3. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`). The repository root is the Cursor plugin.
-4. Approve bundled MCP servers when Cursor prompts.
-5. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). Cloud Agents do not pick up this install automatically; see the token-usage section below.
+3. **onboarding** and **product-lifecycle** are in this same marketplace (`plugins/onboarding`, `plugins/product-lifecycle`). The access assigned above is enough. They do not need `ai-cursor-repo` imported.
+4. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`). The repository root is the Cursor plugin.
+5. Approve bundled MCP servers when Cursor prompts.
+6. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). Cloud Agents do not pick up this install automatically; see the token-usage section below.
 
 Skills are available under the plugin's skill entries; MCP tools appear when the server is connected.
 
@@ -134,6 +135,6 @@ Public listing at [cursor.com/marketplace/publish](https://cursor.com/marketplac
 
 ## External pins
 
-Every plugin in the Claude, Codex and Copilot catalogs is also listed here. Vendored packages stay as directories under `plugins/`. `agent-workflows` is the public repository `Wicked-Sick-Ltd/agent-workflows` (skills include `ultracode` and `ultrareview`). Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`, `session-lifecycle`, `wizzo-fleet-presence`) pin `Wicked-Sick-Ltd/ai-cursor-repo` at `44908d0accdcaa2de6520bd395d43c6bffc79e77` with `path` `plugins/<name>`. Cursor's published importer still loads `source` as a directory in the imported repository, so those plugins also need that repository imported. The canonical `red-team-review` package remains `plugins/red-team-review`. `agent-workflows` ships its own copy of that skill.
+Every plugin in the Claude, Codex and Copilot catalogs is also listed here. Vendored packages stay as directories under `plugins/`. `onboarding` and `product-lifecycle` are `plugins/onboarding` and `plugins/product-lifecycle` in this repository. Granting the team access to this marketplace is enough to install them; they do not need `ai-cursor-repo`. `agent-workflows` is the public repository `Wicked-Sick-Ltd/agent-workflows` (skills include `ultracode` and `ultrareview`). Private host plugins (`estate-maintenance`, `session-lifecycle`, `wizzo-fleet-presence`) pin `Wicked-Sick-Ltd/ai-cursor-repo` at `44908d0accdcaa2de6520bd395d43c6bffc79e77` with `path` `plugins/<name>`. Cursor's published importer still loads `source` as a directory in the imported repository, so those three plugins also need that repository imported. The canonical `red-team-review` package remains `plugins/red-team-review`. `agent-workflows` ships its own copy of that skill.
 
 Daily sha bumps run in wicked-repo-inventory (`repin-plugins`), not in this repository.

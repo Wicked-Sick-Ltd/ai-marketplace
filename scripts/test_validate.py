@@ -924,13 +924,35 @@ def public_setup_plugins_are_local() -> None:
             raise SystemExit("product-icp description still writes the Audience field")
         if "does not write that field" not in icp_description:
             raise SystemExit("product-icp description must leave Audience to a person")
+        if "using Apollo counts" in icp_description:
+            raise SystemExit("product-icp description still says it uses Apollo counts")
+        if "does not call Apollo" not in icp_description:
+            raise SystemExit("product-icp description must refuse an Apollo call")
+        lifecycle = (ROOT / "plugins" / "product-lifecycle" / "README.md").read_text()
+        if "Claude invokes a skill as `/product-scope`" in lifecycle:
+            raise SystemExit("product-lifecycle README still uses a bare Claude command")
+        if "/product-lifecycle:product-scope" not in lifecycle or "$product-scope" not in lifecycle:
+            raise SystemExit("product-lifecycle README omits the host command namespaces")
+        if name == "onboarding" and "/onboarding:onboard" not in verify:
+            raise SystemExit("verify-setup still points every host at the Codex command")
         readme = (ROOT / "README.md").read_text()
         codex_doc = (ROOT / "docs" / "codex-integration.md").read_text()
+        cursor_doc = (ROOT / "docs" / "cursor-integration.md").read_text()
         for label, text in (("README", readme), ("docs/codex-integration.md", codex_doc)):
             if "onboarding" not in text or "product-lifecycle" not in text:
                 raise SystemExit(f"{label} omits the local onboarding and product-lifecycle installs")
             if "--sparse .agents/plugins" not in text:
                 raise SystemExit(f"{label} no longer documents the sparse marketplace add")
+        for plugin in ("onboarding", "product-lifecycle"):
+            if f"`ai-codex-repo` `plugins/{plugin}`" in codex_doc:
+                raise SystemExit(f"codex-integration still requires organisation access for {plugin}")
+        if "five first-party" in codex_doc or "**twelve**" in codex_doc:
+            raise SystemExit("codex-integration still describes the old package count or private set")
+        private_line = "Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`"
+        if private_line in cursor_doc:
+            raise SystemExit("cursor-integration still requires a private marketplace import for public plugins")
+        if "do not need `ai-cursor-repo`" not in cursor_doc:
+            raise SystemExit("cursor-integration must say the public plugins need no second import")
         vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
         for sha in (
             "fdea66a23473481e5a11d9ba178ec6850014d3e0",
