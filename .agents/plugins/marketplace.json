@@ -68,7 +68,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/session-lifecycle",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
+        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
       },
       "policy": {
         "installation": "AVAILABLE",

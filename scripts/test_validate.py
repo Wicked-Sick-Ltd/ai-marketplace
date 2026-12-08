@@ -948,6 +948,8 @@ def public_setup_plugins_are_local() -> None:
                 raise SystemExit(f"codex-integration still requires organisation access for {plugin}")
         if "five first-party" in codex_doc or "**twelve**" in codex_doc:
             raise SystemExit("codex-integration still describes the old package count or private set")
+        if "d55f2c14259f3079aad43763d46a25bc4b06edfd" not in codex_doc:
+            raise SystemExit("codex-integration dropped the session-lifecycle pin from main")
         private_line = "Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`"
         if private_line in cursor_doc:
             raise SystemExit("cursor-integration still requires a private marketplace import for public plugins")
