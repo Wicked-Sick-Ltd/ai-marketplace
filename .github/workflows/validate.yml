@@ -22,3 +22,5 @@ jobs:
         run: python3 scripts/test_catalog_parity.py
       - name: Dependabot alerts helper smoke tests
         run: python3 scripts/test_dependabot_alerts.py
+      - name: ESLint legacy config pin
+        run: python3 scripts/test_eslint_legacy_config.py
