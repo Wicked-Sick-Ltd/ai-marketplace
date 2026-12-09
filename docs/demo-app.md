@@ -7,8 +7,9 @@ are the JSON indexes described in the [README](../README.md) and validated by
 `python3 scripts/validate.py`.
 
 CI (`.github/workflows/validate.yml`) runs `scripts/validate.py`,
-`scripts/test_validate.py`, and `scripts/test_dependabot_alerts.py`. The
-demo app's lint, typecheck, and build are unenforced; run them locally.
+`scripts/test_validate.py`, `scripts/test_dependabot_alerts.py`, and
+`scripts/test_eslint_legacy_config.py`. The demo app's lint, typecheck, and
+build are unenforced; run them locally.
 
 ## Tech stack
 
@@ -17,7 +18,7 @@ demo app's lint, typecheck, and build are unenforced; run them locally.
 - **Prisma ORM 5.22** backed by **SQLite** (file-based, zero external dependencies)
 - **Zod 4.6** for request validation
 
-`package.json` pins `next` (see that file for the version). `eslint-config-next` in the same file is `15.5.25`.
+`package.json` pins `next` (see that file for the version). `eslint-config-next` in the same file is `15.5.25`, and ESLint stays on 9.x so `npm run lint` (`next lint`) keeps reading `.eslintrc.json`. That config package peers ESLint 9.
 
 ## Getting started
 
