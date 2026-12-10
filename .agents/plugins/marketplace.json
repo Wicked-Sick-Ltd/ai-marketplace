@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/estate-maintenance",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
+        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -39,7 +39,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/pr-flow.git",
-        "sha": "c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"
+        "sha": "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -83,7 +83,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
+        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -106,7 +106,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/token-usage.git",
-        "sha": "39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c"
+        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -120,7 +120,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156"
+        "sha": "7820327f17ef3995a06f93d0dcf218245f5b350f"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -135,7 +135,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/public-universe.git",
-        "sha": "bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56"
+        "sha": "0ae4a8f3ac5c170e0a62ea7239ba66a68158f32d"
       },
       "policy": {
         "installation": "AVAILABLE",

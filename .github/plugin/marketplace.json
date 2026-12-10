@@ -19,7 +19,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/token-usage.git",
-        "sha": "39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c"
+        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
       }
     },
     {
@@ -37,7 +37,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156"
+        "sha": "7820327f17ef3995a06f93d0dcf218245f5b350f"
       },
       "commands": "commands/",
       "skills": "skills/",
@@ -49,7 +49,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/public-universe.git",
-        "sha": "bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56"
+        "sha": "0ae4a8f3ac5c170e0a62ea7239ba66a68158f32d"
       },
       "version": "0.4.1",
       "category": "education",
@@ -66,7 +66,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/pr-flow.git",
-        "sha": "c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"
+        "sha": "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
       }
     },
     {
@@ -130,7 +130,7 @@
         "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
         "path": "plugins/estate-maintenance",
         "ref": "main",
-        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
+        "sha": "d3136a357e0b626a1c07d7f1ff23c66561f8a224"
       }
     },
     {
@@ -172,7 +172,7 @@
         "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
         "path": "plugins/session-lifecycle",
         "ref": "main",
-        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
+        "sha": "d3136a357e0b626a1c07d7f1ff23c66561f8a224"
       }
     },
     {
@@ -190,7 +190,7 @@
         "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
         "path": "plugins/wizzo-fleet-presence",
         "ref": "main",
-        "sha": "700bd8155baabe38b11c3abf271338d752024dc5"
+        "sha": "d3136a357e0b626a1c07d7f1ff23c66561f8a224"
       }
     },
     {
