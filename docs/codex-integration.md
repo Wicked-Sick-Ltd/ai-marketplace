@@ -1,7 +1,7 @@
 # Codex integration and troubleshooting
 
 `ai-marketplace` is the entry point; `ai-codex-repo` owns the remaining private
-Codex packages and private configuration. The public index contains **thirteen**
+Codex packages and private configuration. The public index contains **sixteen**
 native packages. Organisation access is required for `estate-maintenance`,
 `session-lifecycle` and `wizzo-fleet-presence`. `onboarding` and
 `product-lifecycle` are directories in this public repository, so a machine
@@ -10,7 +10,7 @@ published in this repository.
 
 ## Current Codex entries
 
-From `.agents/plugins/marketplace.json`. None of these entries set a `version` field. Remote entries are pinned by SHA. `amiga-decoding`, `red-team-review`, `onboarding` and `product-lifecycle` are directories in this repository.
+From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-dragon`, `scripting` and `helioadditive-slicing` omit a `version` field. Those three set `0.1.1` from their plugin.json. Remote entries are pinned by SHA. `amiga-decoding`, `red-team-review`, `onboarding` and `product-lifecycle` are directories in this repository.
 
 | Plugin | Source | SHA |
 | --- | --- | --- |
@@ -27,8 +27,13 @@ From `.agents/plugins/marketplace.json`. None of these entries set a `version` f
 | publicuniverse | `Wicked-Sick-Ltd/public-universe` root | `bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56` |
 | obsidian | `Wicked-Sick-Ltd/obsidian-skills` `plugins/obsidian` (`ref` `wicked-main`) | `cd51b7076a1207c805cf1d95da4c56cb96bbe859` |
 | agent-workflows | `Wicked-Sick-Ltd/agent-workflows` root | `8d51c2a182668efee8490c9f456e1429de5a7a6a` |
+| helioadditive-dragon | `Helio-Additive/ai-plugins` `plugins/dragon/_generated/codex` (`ref` `main`) | `8bc7a5fb50a80e609ce73544b081219a901041ec` |
+| scripting | `Helio-Additive/ai-plugins` `plugins/scripting/_generated/codex` (`ref` `main`) | `8bc7a5fb50a80e609ce73544b081219a901041ec` |
+| helioadditive-slicing | `Helio-Additive/ai-plugins` `plugins/slicing/_generated/codex` (`ref` `main`) | `8bc7a5fb50a80e609ce73544b081219a901041ec` |
 
 `ai-codex-repo` `main` was `e4e911ab30ecbb179c318c60681210d9f25de2d5` on 2026-11-05 (ready-for-review rule in that repo's own landing-prs). This index pins `estate-maintenance` and `wizzo-fleet-presence` at `06f5c0a`. `session-lifecycle` is `plugins/session-lifecycle` at `d55f2c14259f3079aad43763d46a25bc4b06edfd`, the merge commit of [ai-codex-repo#43](https://github.com/Wicked-Sick-Ltd/ai-codex-repo/pull/43). That Codex entry has no `version` field; upstream `.codex-plugin/plugin.json` is `1.1.0`. `onboarding` and `product-lifecycle` are public directories in this repository, not private pins. **amiga-decoding** is not an `ai-codex-repo` pin: Codex installs `./plugins/amiga-decoding` from this public repository, the same directory Cursor installs. That entry has no SHA and no `version` field, matching the other Codex entries. **red-team-review** is the other directory source: Codex installs `./plugins/red-team-review` from this public repository. `plugins/red-team-review/VENDORED.md` records that there is no separate upstream pin. That entry also has no SHA and no `version` field. `pr-flow` is the root of `Wicked-Sick-Ltd/pr-flow` at `4d1dc387bc618b32ae2120aa6603bf9914ff5218` (manifests 1.1.5), the same pin as Claude, Copilot and Cursor. `publicuniverse` 0.4.1 still configures `https://api.sol.wickedsick.com/mcp`. `token-usage` does not include the unreleased `cursor-cloud` runtime. This page does not move those publicuniverse or token-usage pins. **obsidian** is the additional public package: `git-subdir` `plugins/obsidian` at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` on `wicked-main`. It has no `version` field. Upstream is [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). The skills are `obsidian-markdown`, `obsidian-bases`, and `json-canvas`.
+
+`helioadditive-dragon`, `scripting` and `helioadditive-slicing` are third-party plugins from public [Helio-Additive/ai-plugins](https://github.com/Helio-Additive/ai-plugins), pinned to `8bc7a5fb50a80e609ce73544b081219a901041ec` on `main`. Codex installs `plugins/<plugin>/_generated/codex`. License: Helio AI Plugins License (Copyright © 2026 Helio Additive, Inc.). Helio's own Codex marketplace omits `policy.authentication` on `scripting`; this index sets `ON_INSTALL` because the catalog validator requires it. Version `0.1.1` is the value in each `.codex-plugin/plugin.json`. `scripting` has no homepage in that manifest.
 
 ## Packaging correction
 

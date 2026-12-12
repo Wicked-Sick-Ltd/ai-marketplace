@@ -80,6 +80,13 @@ Versions and SHAs are the values in the index files and `VENDORED.md` files on t
 | product-lifecycle | 1.0.1, `./plugins/product-lifecycle` | same directory, no version field | 1.0.1, same directory | 1.0.1, this directory | this directory (`gemini-extension.json`) |
 | session-lifecycle | `fdea66a23473481e5a11d9ba178ec6850014d3e0` (`ai-claude-repo` `plugins/session-lifecycle`) | `d55f2c14259f3079aad43763d46a25bc4b06edfd` (`ai-codex-repo` `plugins/session-lifecycle`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/session-lifecycle`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/session-lifecycle`) | not in this index |
 | agent-workflows (`ultracode`, `ultrareview`, and three more skills) | 1.2.0 `8d51c2a182668efee8490c9f456e1429de5a7a6a` (`Wicked-Sick-Ltd/agent-workflows`) | same SHA, no version field | 1.2.0, same SHA | 1.2.0, same SHA | no JSON catalog; see [`gemini/README.md`](gemini/README.md) |
+| helioadditive-dragon | 0.1.1 `8bc7a5fb50a80e609ce73544b081219a901041ec` (`Helio-Additive/ai-plugins` `plugins/dragon/_generated/anthropic`, `main`) | 0.1.1, same SHA, `plugins/dragon/_generated/codex` | no Copilot package in Helio-Additive/ai-plugins | no Cursor variant in Helio-Additive/ai-plugins | not in this index |
+| scripting | 0.1.1 `8bc7a5fb50a80e609ce73544b081219a901041ec` (`Helio-Additive/ai-plugins` `plugins/scripting/_generated/anthropic`, `main`) | 0.1.1, same SHA, `plugins/scripting/_generated/codex` | no Copilot package in Helio-Additive/ai-plugins | no Cursor variant in Helio-Additive/ai-plugins | not in this index |
+| helioadditive-slicing | 0.1.1 `8bc7a5fb50a80e609ce73544b081219a901041ec` (`Helio-Additive/ai-plugins` `plugins/slicing/_generated/anthropic`, `main`) | 0.1.1, same SHA, `plugins/slicing/_generated/codex` | no Copilot package in Helio-Additive/ai-plugins | no Cursor variant in Helio-Additive/ai-plugins | not in this index |
+
+`helioadditive-dragon`, `scripting` and `helioadditive-slicing` are third-party plugins from [Helio-Additive/ai-plugins](https://github.com/Helio-Additive/ai-plugins), pinned to `8bc7a5fb50a80e609ce73544b081219a901041ec` on `main` (Helio AI Plugins License, Copyright © 2026 Helio Additive, Inc.). The catalog name `scripting` is Helio's own name; it does not clash with an existing entry. Claude installs `plugins/<plugin>/_generated/anthropic`. Codex installs `plugins/<plugin>/_generated/codex`. Generated hosts at that commit are anthropic, codex, openai and kimi. There is no `plugins/*/_generated/cursor` directory and no `.cursor-plugin` manifest.
+
+Third-party pin: helioadditive-dragon, scripting and helioadditive-slicing at `8bc7a5fb50a80e609ce73544b081219a901041ec` — no Cursor variant in Helio-Additive/ai-plugins; no Copilot package in Helio-Additive/ai-plugins.
 
 Codex descriptions, from `.agents/plugins/marketplace.json`:
 
@@ -91,6 +98,9 @@ Codex descriptions, from `.agents/plugins/marketplace.json`:
 - **amiga-decoding** — evidence-led Amiga ADF extraction and decompilation to exhaustion, with separate disk, content and semantic coverage. Installed from `plugins/amiga-decoding/` in this repository.
 - **red-team-review** — adversarial fact-check and pre-mortem for a claim, plan, launch or merge. The reviewer did not author the work and does not fix it. Installed from `plugins/red-team-review/` in this repository. Instructions only.
 - **obsidian** — vetted Obsidian format skills: Obsidian Flavored Markdown, Bases (`.base`) and JSON Canvas. Instruction-only. Upstream [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). Codex installs `plugins/obsidian` from [Wicked-Sick-Ltd/obsidian-skills](https://github.com/Wicked-Sick-Ltd/obsidian-skills) at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` (`wicked-main`).
+- **helioadditive-dragon** — prepare, run, monitor and retrieve Helio Dragon thermal workflows. Third-party, pinned to `8bc7a5fb50a80e609ce73544b081219a901041ec`.
+- **scripting** — generate typed Helio GraphQL clients from a fresh schema. Third-party, same pin. Helio's plugin name does not clash with another catalog entry.
+- **helioadditive-slicing** — create, monitor and retrieve Helio Additive slicing jobs. Third-party, same pin.
 
 `wizzo-fleet-presence` on Claude is the same idea for Claude Code hooks. It is fail-open. The hub credential stays in the operator's local config and is not in this repository.
 
