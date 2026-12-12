@@ -30,7 +30,7 @@
       "source": {
         "source": "github",
         "repo": "Wicked-Sick-Ltd/token-usage",
-        "sha": "39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c"
+        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
       }
     },
     {
@@ -59,13 +59,13 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/wizzo-fleet-presence",
         "ref": "main",
-        "sha": "a41deeb46c1bb016676ec55821dc3fb985586b0f"
+        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
       }
     },
     {
       "name": "ponytail",
       "description": "Prefer existing code, the standard library and native platform features; keep the smallest correct implementation without dropping validation, security or accessibility.",
-      "version": "4.10.0",
+      "version": "5.3.3",
       "author": {
         "name": "Dietrich Gebert",
         "url": "https://github.com/DietrichGebert"
@@ -77,13 +77,13 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail",
-        "sha": "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156"
+        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
       }
     },
     {
       "name": "publicuniverse",
       "description": "Public Universe astronomy tools and skills: explore catalogue data, plan stargazing, explain objects, build lessons and check space facts using a free public MCP server.",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com",
@@ -108,13 +108,13 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/public-universe.git",
-        "sha": "bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56"
+        "sha": "0ae4a8f3ac5c170e0a62ea7239ba66a68158f32d"
       }
     },
     {
       "name": "pr-flow",
       "description": "Skills and a Bash/gh/jq helper for creating pull requests, waiting for checks, addressing reviews and landing changes.",
-      "version": "1.1.3",
+      "version": "1.1.5",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
@@ -133,7 +133,7 @@
       "source": {
         "source": "github",
         "repo": "Wicked-Sick-Ltd/pr-flow",
-        "sha": "c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"
+        "sha": "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
       }
     },
     {
@@ -221,7 +221,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/estate-maintenance",
         "ref": "main",
-        "sha": "fdea66a23473481e5a11d9ba178ec6850014d3e0"
+        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
       }
     },
     {
@@ -263,7 +263,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/session-lifecycle",
         "ref": "main",
-        "sha": "fdea66a23473481e5a11d9ba178ec6850014d3e0"
+        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
       }
     },
     {
