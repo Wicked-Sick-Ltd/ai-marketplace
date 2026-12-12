@@ -120,7 +120,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "7820327f17ef3995a06f93d0dcf218245f5b350f"
+        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
       },
       "policy": {
         "installation": "AVAILABLE",
