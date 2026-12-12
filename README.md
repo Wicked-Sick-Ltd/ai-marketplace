@@ -114,7 +114,7 @@ python3 scripts/test_validate.py
 python3 scripts/test_dependabot_alerts.py
 ```
 
-CI (`.github/workflows/validate.yml`) runs those three on every pull request. It does not lint or build the demo app.
+CI (`.github/workflows/validate.yml`) runs those three on every pull request, plus `scripts/catalog_parity.py`, `scripts/test_catalog_parity.py`, `scripts/test_npm_lockfile.py`, and `scripts/test_eslint_legacy_config.py`, and builds the demo app with a local SQLite `DATABASE_URL`. That production build runs ESLint and the TypeScript check. `npm run lint` and `npm run typecheck` are the standalone local commands.
 
 `scripts/dependabot_alerts.py` lists Dependabot alerts. Cloud Agent app tokens cannot read that API; see [`docs/github-security-api-access.md`](docs/github-security-api-access.md).
 
