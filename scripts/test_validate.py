@@ -45,7 +45,10 @@ def run_validate() -> None:
         raise SystemExit(f"unexpected validate.py output:\n{proc.stdout}")
 
 
-PR_FLOW_SHA = "c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"
+PR_FLOW_SHA = "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
+PR_FLOW_VERSION = "1.1.5"
+PONYTAIL_SHA = "ebd1742556064e4e87d94a8060ab19626d48bef8"
+PONYTAIL_VERSION = "5.3.3"
 
 
 def cursor_accepts_pr_flow_github_pin() -> None:
@@ -131,7 +134,7 @@ def pr_flow_pins_dedicated_repo() -> None:
                 raise SystemExit(f"codex pr-flow policy is {policy!r}")
             if "version" in plugin:
                 raise SystemExit("codex pr-flow must not grow a version field")
-        elif plugin.get("version") != "1.1.3":
+        elif plugin.get("version") != "1.1.5":
             raise SystemExit(f"{key} pr-flow version is {plugin.get('version')!r}")
         blob = json.dumps(plugin)
         if "ai-grok-repo" in blob or "plugins/pr-flow" in blob:

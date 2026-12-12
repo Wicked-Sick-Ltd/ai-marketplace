@@ -7,16 +7,16 @@ Google Antigravity (`agy` CLI, Antigravity 2.0 desktop app, and Antigravity IDE)
 
 ## Ponytail
 
-[Ponytail](https://github.com/DietrichGebert/ponytail) reviewed baseline is **4.10.0** (`e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156`).
+[Ponytail](https://github.com/DietrichGebert/ponytail) reviewed baseline is **5.3.3** (`ebd1742556064e4e87d94a8060ab19626d48bef8`).
 
 ### Antigravity (`~/.gemini/config/plugins/ponytail`)
 
-Install the reviewed 4.10.0 revision into `~/.gemini/config/plugins/ponytail/` (with `plugin.json`, `rules/AGENTS.md`, and `skills/ponytail*/SKILL.md`) or stage a local checkout via `agy plugin install <local-ponytail-path>`. Antigravity loads `rules/AGENTS.md` automatically whenever the `ponytail` plugin is enabled, and exposes `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`. See the full setup in [ai-gemini-repo/docs/ponytail.md](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo/blob/main/docs/ponytail.md).
+Install the reviewed 5.3.3 revision into `~/.gemini/config/plugins/ponytail/` (with `plugin.json`, `rules/AGENTS.md`, and `skills/ponytail*/SKILL.md`) or stage a local checkout via `agy plugin install <local-ponytail-path>`. Antigravity loads `rules/AGENTS.md` automatically whenever the `ponytail` plugin is enabled, and exposes `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`. See the full setup in [ai-gemini-repo/docs/ponytail.md](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo/blob/main/docs/ponytail.md).
 
 ### Legacy Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/DietrichGebert/ponytail --ref e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156
+gemini extensions install https://github.com/DietrichGebert/ponytail --ref ebd1742556064e4e87d94a8060ab19626d48bef8
 gemini extensions list
 ```
 
@@ -57,12 +57,12 @@ Windows local installation and discovery of 0.3.0 passed with Gemini CLI 0.62.0 
 
 ## PR Flow
 
-Canonical package: [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) **1.1.3** at `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`, the same commit Claude, Codex, Copilot and Cursor pin. This repository does not vendor that tree and does not add a Gemini JSON catalog. GitHub access to the private repository is required until it is published.
+Canonical package: [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) **1.1.5** at `4d1dc387bc618b32ae2120aa6603bf9914ff5218`, the same commit Claude, Codex, Copilot and Cursor pin. This repository does not vendor that tree and does not add a Gemini JSON catalog. GitHub access to the private repository is required until it is published.
 
 ### Legacy Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/Wicked-Sick-Ltd/pr-flow --ref c73608143e9fcf1dd5a916d02957dc91ffe9c1e4
+gemini extensions install https://github.com/Wicked-Sick-Ltd/pr-flow --ref 4d1dc387bc618b32ae2120aa6603bf9914ff5218
 gemini extensions list
 ```
 
