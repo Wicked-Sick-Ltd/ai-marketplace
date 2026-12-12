@@ -21,14 +21,14 @@ Copy each desired **whole directory** from `skills/` into your project's `.agent
 
 Current Codex supports root `plugin.json`, `mcp.json` and `skills/`. The [OpenAI package guide](https://developers.openai.com/plugins/build/plugins) describes local and Git-backed marketplaces.
 
-The public catalog is [Wicked-Sick-Ltd/ai-marketplace](https://github.com/Wicked-Sick-Ltd/ai-marketplace). Once its PublicUniverse entry is merged and the source repository is public:
+The public catalog is [Wicked-Sick-Ltd/ai-marketplace](https://github.com/Wicked-Sick-Ltd/ai-marketplace). Codex installs 0.4.1 at `bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56`. Cursor installs 0.4.2 from this directory.
 
 ```sh
 codex plugin marketplace add Wicked-Sick-Ltd/ai-marketplace --sparse .agents/plugins
 codex plugin add publicuniverse@wickedsick
 ```
 
-[clients/openai-marketplace.json](../clients/openai-marketplace.json) is a standalone development example, not a second public catalog. Its `main` reference works only after the plugin change is merged; for review, replace it with the tested revision. Production catalog entries must pin the full reviewed commit SHA. The repository is `https://github.com/Wicked-Sick-Ltd/public-universe` (renamed from `solar-plugin`; GitHub redirects the old URL). See [submission readiness](submission.md).
+[clients/openai-marketplace.json](../clients/openai-marketplace.json) is a standalone development example, not a second public catalog. Production catalog entries pin the full reviewed commit SHA (Codex: `bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56`). The repository is `https://github.com/Wicked-Sick-Ltd/public-universe` (renamed from `solar-plugin`; GitHub redirects the old URL). See [submission readiness](submission.md).
 
 For a fully local test, replace the entry's source with `{"source":"local","path":"./plugins/publicuniverse"}` and place the whole plugin at `plugins/publicuniverse` inside the marketplace root. Paths start with `./` and must stay inside that root. Use either the full plugin or the manual MCP/skills route to avoid duplicates.
 

@@ -55,6 +55,20 @@ class NpmLockfileTests(unittest.TestCase):
         self.assertTrue(entry.get("devOptional"))
         self.assertNotIn("optional", entry)
 
+    def test_tailwind_postcss_replaces_autoprefixer(self) -> None:
+        package = json.loads((ROOT / "package.json").read_text())
+        dev = package["devDependencies"]
+        self.assertEqual(dev.get("@tailwindcss/postcss"), "4.3.3")
+        self.assertNotIn("autoprefixer", dev)
+        self.assertIn("node_modules/@tailwindcss/postcss", self.packages)
+        self.assertNotIn("node_modules/autoprefixer", self.packages)
+        postcss = (ROOT / "postcss.config.mjs").read_text()
+        self.assertIn('"@tailwindcss/postcss"', postcss)
+        self.assertNotIn("autoprefixer", postcss)
+        css = (ROOT / "src/app/globals.css").read_text()
+        self.assertIn('@import "tailwindcss"', css)
+        self.assertFalse((ROOT / "tailwind.config.ts").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

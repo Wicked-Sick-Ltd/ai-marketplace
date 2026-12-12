@@ -45,7 +45,10 @@ def run_validate() -> None:
         raise SystemExit(f"unexpected validate.py output:\n{proc.stdout}")
 
 
-PR_FLOW_SHA = "c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"
+PR_FLOW_SHA = "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
+PR_FLOW_VERSION = "1.1.5"
+PONYTAIL_SHA = "ebd1742556064e4e87d94a8060ab19626d48bef8"
+PONYTAIL_VERSION = "5.3.3"
 
 
 def cursor_accepts_pr_flow_github_pin() -> None:
@@ -131,13 +134,63 @@ def pr_flow_pins_dedicated_repo() -> None:
                 raise SystemExit(f"codex pr-flow policy is {policy!r}")
             if "version" in plugin:
                 raise SystemExit("codex pr-flow must not grow a version field")
-        elif plugin.get("version") != "1.1.3":
+        elif plugin.get("version") != "1.1.5":
             raise SystemExit(f"{key} pr-flow version is {plugin.get('version')!r}")
         blob = json.dumps(plugin)
         if "ai-grok-repo" in blob or "plugins/pr-flow" in blob:
             raise SystemExit(f"{key} pr-flow still points at the old tree")
     if (ROOT / "plugins" / "pr-flow").exists():
         raise SystemExit("plugins/pr-flow must not be vendored")
+
+
+def cursor_accepts_external_github_pin() -> None:
+    source = {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/agent-workflows",
+        "sha": "a" * 40,
+    }
+    if validate._cursor_source_path("agent-workflows", source) is not None:
+        raise SystemExit("external github pin should not resolve to a local directory")
+    sub = {
+        "source": "github",
+        "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
+        "path": "plugins/estate-maintenance",
+        "sha": "b" * 40,
+    }
+    if validate._cursor_source_path("estate-maintenance", sub) is not None:
+        raise SystemExit("subdirectory github pin should not resolve locally")
+    expect_fail(
+        "a Cursor path that escapes the source repo",
+        "stay inside the source repository",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": "../secrets"},
+        ),
+    )
+    expect_fail(
+        "a Windows path that escapes with backslashes",
+        "stay inside the source repository",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": "plugins\\..\\..\\outside"},
+        ),
+    )
+    expect_fail(
+        "a drive-qualified Windows path",
+        "stay inside the source repository",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": "C:\\outside"},
+        ),
+    )
+    expect_fail(
+        "a non-string path",
+        "non-empty string",
+        lambda: validate._cursor_source_path(
+            "estate-maintenance",
+            {**sub, "path": 12},
+        ),
+    )
 
 
 def cursor_rejects_github_source() -> None:
@@ -620,53 +673,41 @@ AGENT_WORKFLOWS_HOST_REPOS = {
 
 
 def agent_workflows_points_at_source_repos() -> None:
-    """Pins name the host repo path. Claude is excluded. Cursor JSON stays an in-repo catalog."""
+    """Every host pins the public Wicked-Sick-Ltd/agent-workflows repository."""
     readme = (ROOT / "README.md").read_text()
-    gemini = (ROOT / "gemini" / "README.md").read_text()
-    cursor_doc = (ROOT / "docs" / "cursor-integration.md").read_text()
-    codex_doc = (ROOT / "docs" / "codex-integration.md").read_text()
-    for label, text in (
-        ("README.md", readme),
-        ("gemini/README.md", gemini),
-        ("docs/cursor-integration.md", cursor_doc),
-        ("docs/codex-integration.md", codex_doc),
-    ):
-        for needle in ("agent-workflows", "ultracode", "ultrareview", "plugins/agent-workflows"):
-            if needle not in text:
-                raise SystemExit(f"{label} is missing {needle}")
-        if "Claude Code has ultracode built in" not in text:
-            raise SystemExit(f"{label} must record the ai-claude-repo exclusion")
-    if AGENT_WORKFLOWS_CURSOR_SHA not in readme or AGENT_WORKFLOWS_CURSOR_SHA not in cursor_doc:
-        raise SystemExit("catalogue must cite the ai-cursor-repo agent-workflows commit")
-    inventory = next(
-        (line for line in readme.splitlines() if line.startswith("| agent-workflows")),
-        "",
-    )
-    if "ai-claude-repo" not in inventory or "ai-cursor-repo" not in inventory:
-        raise SystemExit("README agent-workflows row must name ai-claude-repo and ai-cursor-repo")
+    for needle in ("agent-workflows", "ultracode", "ultrareview", "Wicked-Sick-Ltd/agent-workflows"):
+        if needle not in readme:
+            raise SystemExit(f"README.md is missing {needle}")
+    if "plugins/red-team-review" not in readme:
+        raise SystemExit("README must keep plugins/red-team-review as the canonical skill package")
+    shas = set()
     for key, path in validate.INDEXES.items():
         data = json.loads(path.read_text())
         matches = [plugin for plugin in data["plugins"] if plugin.get("name") == "agent-workflows"]
-        if key in ("claude", "cursor") and matches:
-            raise SystemExit(f"{key} catalog must not list agent-workflows")
-        if len(matches) > 1:
-            raise SystemExit(f"{key} lists agent-workflows more than once")
-        for plugin in matches:
-            blob = json.dumps(plugin)
-            if "ai-claude-repo" in blob:
-                raise SystemExit(f"{key} agent-workflows points at ai-claude-repo")
-            source = plugin.get("source")
-            if not isinstance(source, dict):
-                raise SystemExit(f"{key} agent-workflows source must point at a repository")
-            if source.get("path") != "plugins/agent-workflows":
-                raise SystemExit(f"{key} agent-workflows path is {source.get('path')!r}")
-            sha = source.get("sha")
-            if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
-                raise SystemExit(f"{key} agent-workflows sha is {sha!r}")
-            host_repo = AGENT_WORKFLOWS_HOST_REPOS[key]
-            pointer = json.dumps(source)
-            if host_repo not in pointer:
-                raise SystemExit(f"{key} agent-workflows source must name {host_repo}")
+        if len(matches) != 1:
+            raise SystemExit(f"{key} should list agent-workflows once, found {len(matches)}")
+        plugin = matches[0]
+        source = plugin.get("source")
+        if not isinstance(source, dict):
+            raise SystemExit(f"{key} agent-workflows source must be an object")
+        if source.get("path"):
+            raise SystemExit(f"{key} agent-workflows must pin the repository root, not a subdirectory")
+        blob = json.dumps(source)
+        if "Wicked-Sick-Ltd/agent-workflows" not in blob:
+            raise SystemExit(f"{key} agent-workflows source is {source!r}")
+        sha = source.get("sha")
+        if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise SystemExit(f"{key} agent-workflows sha is {sha!r}")
+        shas.add(sha)
+        if key == "codex":
+            if "version" in plugin:
+                raise SystemExit("codex agent-workflows must not set version")
+            if plugin.get("policy") != {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}:
+                raise SystemExit(f"codex agent-workflows policy is {plugin.get('policy')!r}")
+        elif plugin.get("version") != "1.2.0":
+            raise SystemExit(f"{key} agent-workflows version is {plugin.get('version')!r}")
+    if len(shas) != 1:
+        raise SystemExit(f"agent-workflows shas differ: {shas}")
 
 
 RED_TEAM_DESCRIPTION = (
@@ -779,6 +820,153 @@ def red_team_review_is_public() -> None:
         raise SystemExit("gemini/README.md must give Antigravity and Gemini CLI install steps")
 
 
+def public_setup_plugins_are_local() -> None:
+    """onboarding and product-lifecycle install from this repo and name no vault."""
+    versions = {"onboarding": "1.0.0", "product-lifecycle": "1.0.1"}
+    forbidden = (
+        "op://",
+        "Shared-Secrets",
+        "gmail.com",
+        "llm1",
+        "coordctl",
+        "Developer/GitHub",
+        "Jarvis-WS",
+    )
+    readme = (ROOT / "README.md").read_text()
+    private_doc = (ROOT / "docs" / "private-plugins.md").read_text()
+    for needle in ("gh auth login", "gh auth setup-git", "GITHUB_TOKEN", "session-lifecycle", "wizzo-fleet-presence"):
+        if needle not in private_doc:
+            raise SystemExit(f"docs/private-plugins.md is missing {needle}")
+    if "docs/private-plugins.md" not in readme:
+        raise SystemExit("README must link the private-plugin note")
+    for name, version in versions.items():
+        for key, path in validate.INDEXES.items():
+            data = json.loads(path.read_text())
+            matches = [plugin for plugin in data["plugins"] if plugin.get("name") == name]
+            if len(matches) != 1:
+                raise SystemExit(f"{key} should list {name} once, found {len(matches)}")
+            plugin = matches[0]
+            source = plugin.get("source")
+            expected = f"plugins/{name}" if key == "cursor" else f"./plugins/{name}"
+            if source != expected:
+                raise SystemExit(f"{key} {name} source is {source!r}")
+            blob = json.dumps(plugin)
+            for token in forbidden:
+                if token in blob:
+                    raise SystemExit(f"{key} {name} catalog entry contains {token}")
+            if key == "codex":
+                if "version" in plugin:
+                    raise SystemExit(f"codex {name} must not set version")
+            elif plugin.get("version") != version:
+                raise SystemExit(f"{key} {name} version is {plugin.get('version')!r}")
+        manifest = json.loads((ROOT / "plugins" / name / ".claude-plugin" / "plugin.json").read_text())
+        if manifest.get("version") != version:
+            raise SystemExit(f"{name} plugin.json version is {manifest.get('version')!r}")
+        for rel in (
+            ".claude-plugin/plugin.json",
+            ".cursor-plugin/plugin.json",
+            ".codex-plugin/plugin.json",
+            ".github/plugin/plugin.json",
+            ".plugin/plugin.json",
+            "gemini-extension.json",
+            "VENDORED.md",
+        ):
+            if not (ROOT / "plugins" / name / rel).is_file():
+                raise SystemExit(f"{name} is missing {rel}")
+        codex_manifest = json.loads((ROOT / "plugins" / name / ".codex-plugin" / "plugin.json").read_text())
+        prompt = codex_manifest.get("interface", {}).get("defaultPrompt")
+        if not isinstance(prompt, list) or not all(isinstance(item, str) for item in prompt):
+            raise SystemExit(f"{name} Codex defaultPrompt must be a list of strings")
+        for path in (ROOT / "plugins" / name).rglob("*"):
+            if not path.is_file() or path.name == "VENDORED.md":
+                continue
+            text = path.read_text()
+            for token in forbidden + ("ai-claude-repo", "ai-codex-repo"):
+                if token in text:
+                    raise SystemExit(f"{path.relative_to(ROOT)} contains {token}")
+        published = "\n".join(
+            path.read_text()
+            for path in (ROOT / "plugins" / name).rglob("*")
+            if path.is_file() and path.name != "VENDORED.md"
+        )
+        for snapshot in ("5.7%", "94.3%", "£300,000", "57,443", "19,548", "Playwire"):
+            if snapshot in published:
+                raise SystemExit(f"{name} still publishes {snapshot}")
+        if name == "onboarding":
+            for skill in ("onboard", "verify-setup"):
+                text = (ROOT / "plugins" / name / "skills" / skill / "SKILL.md").read_text()
+                for host in ("Claude", "Codex", "Cursor", "Copilot"):
+                    if host not in text:
+                        raise SystemExit(f"{skill} does not name {host}")
+                if "`codex` (required)" in text:
+                    raise SystemExit(f"{skill} still requires Codex on every host")
+                if "not a failed check because `codex` is absent" not in text:
+                    raise SystemExit(f"{skill} must allow a machine without Codex")
+                if "run the bootstrap for HOST" in text:
+                    raise SystemExit(f"{skill} still sends every host to the bootstrap")
+                if "mkdir -p" not in text or "CONVENTIONS.md" not in text:
+                    raise SystemExit(f"{skill} has no portfolio-root setup for Cursor and Copilot")
+            verify = (ROOT / "plugins" / name / "skills" / "verify-setup" / "SKILL.md").read_text()
+            if "wicked-sick-codex" in verify:
+                raise SystemExit("verify-setup still installs only from the private Codex catalogue")
+        legal = (ROOT / "plugins" / "product-lifecycle" / "skills" / "product-legal" / "SKILL.md").read_text()
+        legal_description = legal.split("---", 2)[1]
+        if "execute the DPA" in legal_description:
+            raise SystemExit("product-legal description still says it executes the DPA")
+        if "does not approve, sign, or execute" not in legal_description:
+            raise SystemExit("product-legal description must keep the signature boundary")
+        scoring = (ROOT / "plugins" / "product-lifecycle" / "skills" / "opportunity-scoring" / "SKILL.md").read_text()
+        scoring_description = scoring.split("---", 2)[1]
+        if "Decide whether" in scoring_description:
+            raise SystemExit("opportunity-scoring description still records the investment decision")
+        if "human approval" not in scoring_description:
+            raise SystemExit("opportunity-scoring description must leave the decision to a person")
+        icp = (ROOT / "plugins" / "product-lifecycle" / "skills" / "product-icp" / "SKILL.md").read_text()
+        icp_description = icp.split("---", 2)[1]
+        if "Writes the chosen ICP" in icp_description:
+            raise SystemExit("product-icp description still writes the Audience field")
+        if "does not write that field" not in icp_description:
+            raise SystemExit("product-icp description must leave Audience to a person")
+        if "using Apollo counts" in icp_description:
+            raise SystemExit("product-icp description still says it uses Apollo counts")
+        if "does not call Apollo" not in icp_description:
+            raise SystemExit("product-icp description must refuse an Apollo call")
+        lifecycle = (ROOT / "plugins" / "product-lifecycle" / "README.md").read_text()
+        if "Claude invokes a skill as `/product-scope`" in lifecycle:
+            raise SystemExit("product-lifecycle README still uses a bare Claude command")
+        if "/product-lifecycle:product-scope" not in lifecycle or "$product-scope" not in lifecycle:
+            raise SystemExit("product-lifecycle README omits the host command namespaces")
+        if name == "onboarding" and "/onboarding:onboard" not in verify:
+            raise SystemExit("verify-setup still points every host at the Codex command")
+        readme = (ROOT / "README.md").read_text()
+        codex_doc = (ROOT / "docs" / "codex-integration.md").read_text()
+        cursor_doc = (ROOT / "docs" / "cursor-integration.md").read_text()
+        for label, text in (("README", readme), ("docs/codex-integration.md", codex_doc)):
+            if "onboarding" not in text or "product-lifecycle" not in text:
+                raise SystemExit(f"{label} omits the local onboarding and product-lifecycle installs")
+            if "--sparse .agents/plugins" not in text:
+                raise SystemExit(f"{label} no longer documents the sparse marketplace add")
+        for plugin in ("onboarding", "product-lifecycle"):
+            if f"`ai-codex-repo` `plugins/{plugin}`" in codex_doc:
+                raise SystemExit(f"codex-integration still requires organisation access for {plugin}")
+        if "five first-party" in codex_doc or "**twelve**" in codex_doc:
+            raise SystemExit("codex-integration still describes the old package count or private set")
+        if "d55f2c14259f3079aad43763d46a25bc4b06edfd" not in codex_doc:
+            raise SystemExit("codex-integration dropped the session-lifecycle pin from main")
+        private_line = "Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`"
+        if private_line in cursor_doc:
+            raise SystemExit("cursor-integration still requires a private marketplace import for public plugins")
+        if "do not need `ai-cursor-repo`" not in cursor_doc:
+            raise SystemExit("cursor-integration must say the public plugins need no second import")
+        vendored = (ROOT / "plugins" / name / "VENDORED.md").read_text()
+        for sha in (
+            "fdea66a23473481e5a11d9ba178ec6850014d3e0",
+            "06f5c0a19808e91ccc53bba9111346fdbb86ee23",
+        ):
+            if f"`{sha}`" not in vendored:
+                raise SystemExit(f"{name} VENDORED.md is missing {sha}")
+
+
 def main() -> None:
     run_validate()
     relative_source_records_provenance()
@@ -790,11 +978,13 @@ def main() -> None:
     cursor_accepts_pr_flow_github_pin()
     obsidian_pin_is_the_merge_commit()
     cursor_rejects_github_source()
+    cursor_accepts_external_github_pin()
     codex_shape_validates()
     codex_native_sources()
     sha_pin_is_enforced()
     duplicate_names_fail_on_every_catalog()
     agent_workflows_points_at_source_repos()
+    public_setup_plugins_are_local()
     print("ok: validate tests passed")
 
 

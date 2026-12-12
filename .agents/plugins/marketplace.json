@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/estate-maintenance",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
+        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -21,18 +21,17 @@
     },
     {
       "name": "onboarding",
-      "description": "Check prerequisites, installed Codex plugins and portfolio setup; guide installation through the vendor repository bootstrap.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
-        "path": "plugins/onboarding",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
-      },
+      "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
+      "source": "./plugins/onboarding",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Developer Tools"
+      "category": "Developer Tools",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "author": {
+        "name": "Wicked Sick Ltd"
+      }
     },
     {
       "name": "pr-flow",
@@ -40,7 +39,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/pr-flow.git",
-        "sha": "c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"
+        "sha": "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -50,18 +49,17 @@
     },
     {
       "name": "product-lifecycle",
-      "description": "Codex skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
-      "source": {
-        "source": "git-subdir",
-        "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
-        "path": "plugins/product-lifecycle",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
-      },
+      "description": "Skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
+      "source": "./plugins/product-lifecycle",
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Developer Tools"
+      "category": "Developer Tools",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "author": {
+        "name": "Wicked Sick Ltd"
+      }
     },
     {
       "name": "session-lifecycle",
@@ -70,7 +68,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/session-lifecycle",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
+        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -85,7 +83,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "06f5c0a19808e91ccc53bba9111346fdbb86ee23"
+        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -108,7 +106,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/token-usage.git",
-        "sha": "39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c"
+        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -122,7 +120,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156"
+        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -137,7 +135,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/public-universe.git",
-        "sha": "bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56"
+        "sha": "0ae4a8f3ac5c170e0a62ea7239ba66a68158f32d"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -165,6 +163,20 @@
       "name": "red-team-review",
       "description": "Adversarial fact-check and pre-mortem for a claim, plan, launch or merge. The reviewer did not author the work and does not fix it. Instructions only.",
       "source": "./plugins/red-team-review",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "agent-workflows",
+      "description": "Grok Build skills for multi-agent engineering and generic agent work: ultracode (scope, understand, change and verify with parallel isolated agents), ultrareview (adversarial review council with rebuttal and judge; read-only by default), directory-submission-pack (route public directory listings and check copy before anything goes public), say-it-then-do-it (every commitment is done and shown, or handed back with a reason) and red-team-review (adversarial fact-check and pre-mortem before a claim, launch or big merge; prosecutor and defender are separate agents). Five skills. Never widens your existing permissions or merge rules.",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Wicked-Sick-Ltd/agent-workflows.git",
+        "sha": "8d51c2a182668efee8490c9f456e1429de5a7a6a"
+      },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"

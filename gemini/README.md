@@ -7,16 +7,16 @@ Google Antigravity (`agy` CLI, Antigravity 2.0 desktop app, and Antigravity IDE)
 
 ## Ponytail
 
-[Ponytail](https://github.com/DietrichGebert/ponytail) reviewed baseline is **4.10.0** (`e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156`).
+[Ponytail](https://github.com/DietrichGebert/ponytail) reviewed baseline is **5.3.3** (`ebd1742556064e4e87d94a8060ab19626d48bef8`).
 
 ### Antigravity (`~/.gemini/config/plugins/ponytail`)
 
-Install the reviewed 4.10.0 revision into `~/.gemini/config/plugins/ponytail/` (with `plugin.json`, `rules/AGENTS.md`, and `skills/ponytail*/SKILL.md`) or stage a local checkout via `agy plugin install <local-ponytail-path>`. Antigravity loads `rules/AGENTS.md` automatically whenever the `ponytail` plugin is enabled, and exposes `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`. See the full setup in [ai-gemini-repo/docs/ponytail.md](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo/blob/main/docs/ponytail.md).
+Install the reviewed 5.3.3 revision into `~/.gemini/config/plugins/ponytail/` (with `plugin.json`, `rules/AGENTS.md`, and `skills/ponytail*/SKILL.md`) or stage a local checkout via `agy plugin install <local-ponytail-path>`. Antigravity loads `rules/AGENTS.md` automatically whenever the `ponytail` plugin is enabled, and exposes `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`. See the full setup in [ai-gemini-repo/docs/ponytail.md](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo/blob/main/docs/ponytail.md).
 
 ### Legacy Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/DietrichGebert/ponytail --ref e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156
+gemini extensions install https://github.com/DietrichGebert/ponytail --ref ebd1742556064e4e87d94a8060ab19626d48bef8
 gemini extensions list
 ```
 
@@ -57,12 +57,12 @@ Windows local installation and discovery of 0.3.0 passed with Gemini CLI 0.62.0 
 
 ## PR Flow
 
-Canonical package: [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) **1.1.3** at `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`, the same commit Claude, Codex, Copilot and Cursor pin. This repository does not vendor that tree and does not add a Gemini JSON catalog. GitHub access to the private repository is required until it is published.
+Canonical package: [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) **1.1.5** at `4d1dc387bc618b32ae2120aa6603bf9914ff5218`, the same commit Claude, Codex, Copilot and Cursor pin. This repository does not vendor that tree and does not add a Gemini JSON catalog. GitHub access to the private repository is required until it is published.
 
 ### Legacy Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/Wicked-Sick-Ltd/pr-flow --ref c73608143e9fcf1dd5a916d02957dc91ffe9c1e4
+gemini extensions install https://github.com/Wicked-Sick-Ltd/pr-flow --ref 4d1dc387bc618b32ae2120aa6603bf9914ff5218
 gemini extensions list
 ```
 
@@ -103,7 +103,9 @@ gemini extensions install /path/to/ai-marketplace/plugins/amiga-decoding
 gemini extensions list
 ```
 
-The private [ai-gemini-repo](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo) ships the compiled Antigravity workflow plugins (`session-lifecycle`, `product-lifecycle`, `estate-maintenance`, `onboarding`, `wizzo-fleet-presence`) under `plugins/<name>/`. An earlier note in this file cited checkout `ecae8ed7404c5b9029c8b97744fd18bb8f5ad455`. On 2026-11-14 `main` was `58a0ff0f20caead17107d8a0ecd0c1413c7b1c7e` (ready-for-review rule, #8). This repository does not pin that repo in a JSON catalog. `pr-flow` installs from `Wicked-Sick-Ltd/pr-flow` at the commit in the section above. The Ponytail runtime remains in upstream Ponytail.
+`onboarding` and `product-lifecycle` install from this repository (`plugins/onboarding`, `plugins/product-lifecycle`). Each directory has `plugin.json` and `gemini-extension.json`. `session-lifecycle`, `estate-maintenance` and `wizzo-fleet-presence` stay in private host repositories and need GitHub read access. See [Private plugins](../docs/private-plugins.md).
+
+The private [ai-gemini-repo](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo) still ships compiled Antigravity copies of the private plugins. This repository does not pin that repo in a JSON catalog. `pr-flow` installs from `Wicked-Sick-Ltd/pr-flow` at the commit in the section above. The Ponytail runtime remains in upstream Ponytail.
 
 ## Red-team review
 
@@ -124,8 +126,6 @@ gemini extensions list
 
 ## Agent workflows
 
-`agent-workflows` 1.0.0 is skills only. `ultracode` is a planned parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.
+`agent-workflows` 1.2.0 is skills only. `ultracode` is a parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.
 
-The Gemini package path is `plugins/agent-workflows` in [ai-gemini-repo](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo). On 2026-11-19 `main` was `81834fe79dbc8194696d32e712d1ec7e7ef374ad` and that path was absent, so this page does not give a `--ref`. This repository does not copy the skills and does not add a JSON catalog entry. `ai-claude-repo` is excluded because Claude Code has ultracode built in.
-
-The skill text that exists today is the Cursor package in [ai-cursor-repo](https://github.com/Wicked-Sick-Ltd/ai-cursor-repo) `plugins/agent-workflows` at `9e38413cdd81bd5491dedebc99991910447d66ad` (pull request [#10](https://github.com/Wicked-Sick-Ltd/ai-cursor-repo/pull/10)). That tree is a Cursor plugin (`.cursor-plugin/plugin.json` 1.0.0). It is a pointer for readers, and it is not a Gemini install.
+Claude, Cursor, Codex and Copilot pin the public repository [Wicked-Sick-Ltd/agent-workflows](https://github.com/Wicked-Sick-Ltd/agent-workflows). This page does not add a JSON catalog entry for Gemini. The canonical `red-team-review` package remains `plugins/red-team-review` in this repository. Claude Code also has ultracode built in; the other four catalogs still list the public package so the rest of the skills are available.

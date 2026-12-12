@@ -7,20 +7,22 @@ are the JSON indexes described in the [README](../README.md) and validated by
 `python3 scripts/validate.py`.
 
 CI (`.github/workflows/validate.yml`) runs `scripts/validate.py`,
-`scripts/test_validate.py`, `scripts/test_dependabot_alerts.py`, and
-`scripts/test_npm_lockfile.py`, and builds the demo app (`npm ci`,
-`npx prisma generate`, `npm run build`) against a local SQLite
-`DATABASE_URL` (`file:./dev.db`). `next build` runs ESLint and the TypeScript
-check. `npm run lint` and `npm run typecheck` are the standalone local commands.
+`scripts/catalog_parity.py`, `scripts/test_validate.py`,
+`scripts/test_catalog_parity.py`, `scripts/test_dependabot_alerts.py`,
+`scripts/test_npm_lockfile.py`, and `scripts/test_eslint_legacy_config.py`,
+and builds the demo app (`npm ci`, `npx prisma generate`, `npm run build`)
+against a local SQLite `DATABASE_URL` (`file:./dev.db`). `next build` runs
+ESLint and the TypeScript check. `npm run lint` and `npm run typecheck` are
+the standalone local commands.
 
 ## Tech stack
 
-- **Next.js 15.5.28** (App Router) + **React 18.3** + **TypeScript 5.5**
+- **Next.js** (App Router; version is the `next` pin in [`package.json`](../package.json)) + **React 18.3** + **TypeScript 5.5**
 - **Tailwind CSS 4.3** via `@tailwindcss/postcss`. `src/app/globals.css` uses `@import "tailwindcss"` and defines the `brand` palette in `@theme`.
 - **Prisma ORM 5.22** backed by **SQLite** (file-based, zero external dependencies)
 - **Zod 4.6** for request validation
 
-`package.json` pins `next` at `15.5.28`. `eslint-config-next` in the same file is `15.5.25`.
+`package.json` pins `next` (see that file for the version). `eslint-config-next` in the same file is `15.5.25`, and ESLint stays on 9.x so `npm run lint` (`next lint`) keeps reading `.eslintrc.json`. That config package peers ESLint 9.
 
 ## Getting started
 
