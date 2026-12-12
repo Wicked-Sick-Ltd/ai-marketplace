@@ -290,6 +290,85 @@
         "repo": "Wicked-Sick-Ltd/agent-workflows",
         "sha": "8d51c2a182668efee8490c9f456e1429de5a7a6a"
       }
+    },
+    {
+      "name": "helioadditive-dragon",
+      "description": "Prepare, run, monitor, and retrieve Helio Dragon thermal workflows. Companion slicing and G-code timing use Helio slicer-cli. Slicer source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
+      "version": "0.1.1",
+      "author": {
+        "name": "Helio-Additive",
+        "url": "https://www.helioadditive.com"
+      },
+      "category": "productivity",
+      "homepage": "https://www.helioadditive.com",
+      "repository": "https://github.com/Helio-Additive/ai-plugins",
+      "license": "Helio AI Plugins License",
+      "keywords": [
+        "3d-printing",
+        "gcode",
+        "thermal-simulation",
+        "print-optimization"
+      ],
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Helio-Additive/ai-plugins.git",
+        "path": "plugins/dragon/_generated/anthropic",
+        "ref": "main",
+        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+      }
+    },
+    {
+      "name": "scripting",
+      "description": "Generate typed Helio GraphQL clients from a fresh schema.",
+      "version": "0.1.1",
+      "author": {
+        "name": "Helio-Additive",
+        "url": "https://www.helioadditive.com"
+      },
+      "category": "productivity",
+      "repository": "https://github.com/Helio-Additive/ai-plugins",
+      "license": "Helio AI Plugins License",
+      "keywords": [
+        "3d-printing",
+        "graphql",
+        "api",
+        "scripting"
+      ],
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Helio-Additive/ai-plugins.git",
+        "path": "plugins/scripting/_generated/anthropic",
+        "ref": "main",
+        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+      }
+    },
+    {
+      "name": "helioadditive-slicing",
+      "description": "Create, monitor, and retrieve Helio Additive slicing jobs. Powered by Helio slicer-cli with Bambu Studio, OrcaSlicer and Snapmaker Orca engines. Source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
+      "version": "0.1.1",
+      "author": {
+        "name": "Helio-Additive",
+        "url": "https://www.helioadditive.com"
+      },
+      "category": "productivity",
+      "homepage": "https://www.helioadditive.com",
+      "repository": "https://github.com/Helio-Additive/ai-plugins",
+      "license": "Helio AI Plugins License",
+      "keywords": [
+        "3d-printing",
+        "slicer",
+        "slicing",
+        "gcode",
+        "3mf",
+        "stl"
+      ],
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Helio-Additive/ai-plugins.git",
+        "path": "plugins/slicing/_generated/anthropic",
+        "ref": "main",
+        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+      }
     }
   ]
 }

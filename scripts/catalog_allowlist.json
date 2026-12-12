@@ -1,1 +1,12 @@
-{}
+{
+  "cursor": {
+    "helioadditive-dragon": "no Cursor variant in Helio-Additive/ai-plugins",
+    "scripting": "no Cursor variant in Helio-Additive/ai-plugins",
+    "helioadditive-slicing": "no Cursor variant in Helio-Additive/ai-plugins"
+  },
+  "copilot": {
+    "helioadditive-dragon": "no Copilot package in Helio-Additive/ai-plugins",
+    "scripting": "no Copilot package in Helio-Additive/ai-plugins",
+    "helioadditive-slicing": "no Copilot package in Helio-Additive/ai-plugins"
+  }
+}
