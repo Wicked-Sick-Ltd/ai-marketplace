@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/estate-maintenance",
-        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
+        "sha": "b5461f334f76d7e85a5425c302969c46540b49b3"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -68,7 +68,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/session-lifecycle",
-        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
+        "sha": "b5461f334f76d7e85a5425c302969c46540b49b3"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -83,7 +83,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
+        "sha": "b5461f334f76d7e85a5425c302969c46540b49b3"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -120,7 +120,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
+        "sha": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
       },
       "policy": {
         "installation": "AVAILABLE",

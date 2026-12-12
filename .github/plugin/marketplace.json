@@ -25,7 +25,7 @@
     {
       "name": "ponytail",
       "description": "Prefer existing code, the standard library and native platform features; keep the smallest correct implementation without dropping validation, security or accessibility.",
-      "version": "5.3.3",
+      "version": "5.4.0",
       "author": {
         "name": "Dietrich Gebert",
         "url": "https://github.com/DietrichGebert"
@@ -37,7 +37,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
+        "sha": "4b36f09c2754e7663f93afe1ee8b79b684e59356"
       },
       "commands": "commands/",
       "skills": "skills/",
@@ -130,7 +130,7 @@
         "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
         "path": "plugins/estate-maintenance",
         "ref": "main",
-        "sha": "d3136a357e0b626a1c07d7f1ff23c66561f8a224"
+        "sha": "46a9552257176a9f313f83678238a4dd055c78d4"
       }
     },
     {
@@ -159,7 +159,7 @@
     },
     {
       "name": "session-lifecycle",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "description": "Startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
       "repository": "https://github.com/Wicked-Sick-Ltd/ai-copilot-repo",
       "category": "developer-tools",
@@ -172,7 +172,7 @@
         "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
         "path": "plugins/session-lifecycle",
         "ref": "main",
-        "sha": "d3136a357e0b626a1c07d7f1ff23c66561f8a224"
+        "sha": "46a9552257176a9f313f83678238a4dd055c78d4"
       }
     },
     {
@@ -190,7 +190,7 @@
         "repo": "Wicked-Sick-Ltd/ai-copilot-repo",
         "path": "plugins/wizzo-fleet-presence",
         "ref": "main",
-        "sha": "d3136a357e0b626a1c07d7f1ff23c66561f8a224"
+        "sha": "46a9552257176a9f313f83678238a4dd055c78d4"
       }
     },
     {

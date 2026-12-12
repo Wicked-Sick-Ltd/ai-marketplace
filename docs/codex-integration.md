@@ -23,7 +23,7 @@ From `.agents/plugins/marketplace.json`. None of these entries set a `version` f
 | red-team-review | this repo `./plugins/red-team-review` | none (first-party; no separate upstream pin) |
 | pr-flow | `Wicked-Sick-Ltd/pr-flow` root | `4d1dc387bc618b32ae2120aa6603bf9914ff5218` |
 | token-usage | `Wicked-Sick-Ltd/token-usage` root | `39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c` |
-| ponytail | `DietrichGebert/ponytail` root | `ebd1742556064e4e87d94a8060ab19626d48bef8` |
+| ponytail | `DietrichGebert/ponytail` root | `4b36f09c2754e7663f93afe1ee8b79b684e59356` |
 | publicuniverse | `Wicked-Sick-Ltd/public-universe` root | `bb5919e47e8c8e1eb66c2fc5dcdba9bbc51b2f56` |
 | obsidian | `Wicked-Sick-Ltd/obsidian-skills` `plugins/obsidian` (`ref` `wicked-main`) | `cd51b7076a1207c805cf1d95da4c56cb96bbe859` |
 | agent-workflows | `Wicked-Sick-Ltd/agent-workflows` root | `8d51c2a182668efee8490c9f456e1429de5a7a6a` |
