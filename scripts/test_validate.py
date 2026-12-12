@@ -47,8 +47,8 @@ def run_validate() -> None:
 
 PR_FLOW_SHA = "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
 PR_FLOW_VERSION = "1.1.5"
-PONYTAIL_SHA = "ebd1742556064e4e87d94a8060ab19626d48bef8"
-PONYTAIL_VERSION = "5.3.3"
+PONYTAIL_SHA = "4b36f09c2754e7663f93afe1ee8b79b684e59356"
+PONYTAIL_VERSION = "5.4.0"
 
 
 def cursor_accepts_pr_flow_github_pin() -> None:

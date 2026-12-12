@@ -7,16 +7,16 @@ Google Antigravity (`agy` CLI, Antigravity 2.0 desktop app, and Antigravity IDE)
 
 ## Ponytail
 
-[Ponytail](https://github.com/DietrichGebert/ponytail) reviewed baseline is **5.3.3** (`ebd1742556064e4e87d94a8060ab19626d48bef8`).
+[Ponytail](https://github.com/DietrichGebert/ponytail) reviewed baseline is **5.4.0** (`4b36f09c2754e7663f93afe1ee8b79b684e59356`).
 
 ### Antigravity (`~/.gemini/config/plugins/ponytail`)
 
-Install the reviewed 5.3.3 revision into `~/.gemini/config/plugins/ponytail/` (with `plugin.json`, `rules/AGENTS.md`, and `skills/ponytail*/SKILL.md`) or stage a local checkout via `agy plugin install <local-ponytail-path>`. Antigravity loads `rules/AGENTS.md` automatically whenever the `ponytail` plugin is enabled, and exposes `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`. See the full setup in [ai-gemini-repo/docs/ponytail.md](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo/blob/main/docs/ponytail.md).
+Install the reviewed 5.4.0 revision into `~/.gemini/config/plugins/ponytail/` (with `plugin.json`, `rules/AGENTS.md`, and `skills/ponytail*/SKILL.md`) or stage a local checkout via `agy plugin install <local-ponytail-path>`. Antigravity loads `rules/AGENTS.md` automatically whenever the `ponytail` plugin is enabled, and exposes `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`, `/ponytail-gain`, and `/ponytail-help`. See the full setup in [ai-gemini-repo/docs/ponytail.md](https://github.com/Wicked-Sick-Ltd/ai-gemini-repo/blob/main/docs/ponytail.md).
 
 ### Legacy Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/DietrichGebert/ponytail --ref ebd1742556064e4e87d94a8060ab19626d48bef8
+gemini extensions install https://github.com/DietrichGebert/ponytail --ref 4b36f09c2754e7663f93afe1ee8b79b684e59356
 gemini extensions list
 ```
 

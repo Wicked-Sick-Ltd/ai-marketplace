@@ -4,8 +4,8 @@
 guidance, review skills and host-specific activation. We reuse its upstream
 runtimes. No plugin source lives in this index.
 
-Reviewed version in this index: **5.3.3**, commit
-`ebd1742556064e4e87d94a8060ab19626d48bef8`.
+Reviewed version in this index: **5.4.0**, commit
+`4b36f09c2754e7663f93afe1ee8b79b684e59356`.
 Claude, Codex and Copilot entries pin that commit. Upstream `main` has
 since released **v5.3.3** (`7801d061243d7b753bad0e0b3c057cd250b11755`,
 2026-10-29) and moved on to `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846`.
