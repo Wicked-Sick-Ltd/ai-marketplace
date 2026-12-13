@@ -1,0 +1,14 @@
+{
+  "name": "onboarding",
+  "displayName": "Onboarding",
+  "version": "1.0.0",
+  "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+  "homepage": "https://github.com/Wicked-Sick-Ltd/ai-marketplace/tree/main/plugins/onboarding"
+}

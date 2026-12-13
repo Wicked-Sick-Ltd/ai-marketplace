@@ -225,12 +225,57 @@ def _cursor_pr_flow_pin(source: dict) -> bool:
     return True
 
 
+def _cursor_external_github_pin(name: str, source: dict) -> None:
+    """A plugin that is not vendored here may use a github repo pin.
+
+    Optional path selects a subdirectory. pr-flow keeps its own checker.
+    """
+    if (ROOT / "plugins" / name).is_dir():
+        fail(
+            f"Cursor plugin {name!r} must use an in-repo path, not a GitHub SHA pin "
+            "(see docs/cursor-integration.md)"
+        )
+    repo = source.get("repo")
+    if (
+        not isinstance(repo, str)
+        or repo.count("/") != 1
+        or not all(part.strip() for part in repo.split("/"))
+    ):
+        fail(f"Cursor plugin {name!r} github source repo must be owner/name")
+    sha = source.get("sha")
+    if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
+        fail(f"Cursor plugin {name!r} sha must be 40 lowercase hex chars")
+    path = source.get("path")
+    if path is None:
+        return
+    if not isinstance(path, str) or not path.strip():
+        fail(f"Cursor plugin {name!r} path must be a non-empty string")
+    normalized = path.replace("\\", "/")
+    parts = [part for part in normalized.split("/") if part not in ("", ".")]
+    if (
+        path.startswith("~")
+        or normalized.startswith("/")
+        or re.match(r"^[A-Za-z]:", normalized)
+        or ".." in parts
+    ):
+        fail(f"Cursor plugin {name!r} path must stay inside the source repository")
+
+
 def _cursor_source_path(name: str, source: object) -> Path | None:
     """Cursor catalogs resolve source as a directory inside this git repo.
 
-    pr-flow is the exception: a whole-repo github pin. None means that pin.
+    pr-flow, and any other plugin that is not a directory under plugins/,
+    may use a github pin. None means that pin.
     """
-    if name == "pr-flow" and isinstance(source, dict) and _cursor_pr_flow_pin(source):
+    if isinstance(source, dict) and source.get("source") == "github":
+        if name == "pr-flow":
+            if not _cursor_pr_flow_pin(source):
+                fail(
+                    "Cursor plugin 'pr-flow' github source must be "
+                    "Wicked-Sick-Ltd/pr-flow with a sha and no path"
+                )
+        else:
+            _cursor_external_github_pin(name, source)
         return None
     if isinstance(source, str):
         rel = source
@@ -326,6 +371,10 @@ def main() -> None:
     check_names("Copilot", plugin_names(catalogs["copilot"], require_sha=True))
 
     check_gemini_readme()
+
+    import catalog_parity
+
+    catalog_parity.main()
 
     print("ok: marketplace catalogs are valid")
 

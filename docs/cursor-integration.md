@@ -11,7 +11,7 @@ Official Cursor docs: [Plugins](https://cursor.com/docs/plugins) and [Plugins re
 For marketplace review, the headline install path is:
 
 1. Import **`Wicked-Sick-Ltd/ai-marketplace`** as a Cursor Team Marketplace.
-2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and **asana-work-picker**. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
+2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and **asana-work-picker**. **onboarding** and **product-lifecycle** are in this same import. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
 
 Upstream source code and releases remain in each plugin's own GitHub repository; vendored trees record the exact commit in `plugins/<name>/VENDORED.md`.
 
@@ -22,12 +22,12 @@ Claude-style catalogs in this repo pin plugins with a GitHub `repo` + 40-charact
 - `<source>/.cursor-plugin/plugin.json` (Cursor plugin), or
 - `<source>/plugin.json` (Agent Plugins 1.0)
 
-So those featured plugins are copied into `plugins/` here (same approach as `plugins/publicuniverse/`). `scripts/validate.py` rejects GitHub SHA pins in the Cursor index except `pr-flow`.
+So those featured plugins are copied into `plugins/` here (same approach as `plugins/publicuniverse/`). `scripts/validate.py` rejects a GitHub SHA pin when `plugins/<name>/` already exists. Other plugins use a github pin. `path` selects a subdirectory.
 
 `pr-flow`'s canonical repository is the plugin root. The Cursor entry uses the same whole-repo shape as Claude:
 
 ```json
-{"source":"github","repo":"Wicked-Sick-Ltd/pr-flow","sha":"c73608143e9fcf1dd5a916d02957dc91ffe9c1e4"}
+{"source":"github","repo":"Wicked-Sick-Ltd/pr-flow","sha":"4d1dc387bc618b32ae2120aa6603bf9914ff5218"}
 ```
 
 Cursor's published team-marketplace importer still resolves `source` as a directory inside the imported repository ([Plugins reference](https://cursor.com/docs/reference/plugins)). Import `https://github.com/Wicked-Sick-Ltd/pr-flow` when the team marketplace must serve that plugin. GitHub access to the private repository is required until it is published.
@@ -51,9 +51,10 @@ Cursor's published team-marketplace importer still resolves `source` as a direct
 
 1. **Cursor Settings → Plugins** → open the Wicked Sick marketplace.
 2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and/or **asana-work-picker**.
-3. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`). The repository root is the Cursor plugin.
-4. Approve bundled MCP servers when Cursor prompts.
-5. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). Cloud Agents do not pick up this install automatically; see the token-usage section below.
+3. **onboarding** and **product-lifecycle** are in this same marketplace (`plugins/onboarding`, `plugins/product-lifecycle`). The access assigned above is enough. They do not need `ai-cursor-repo` imported.
+4. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `4d1dc387bc618b32ae2120aa6603bf9914ff5218`). The repository root is the Cursor plugin.
+5. Approve bundled MCP servers when Cursor prompts.
+6. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). **asana-work-picker** needs Python 3.9+ as well. Cloud Agents do not pick up this install automatically; see the token-usage section below.
 
 Skills are available under the plugin's skill entries; MCP tools appear when the server is connected.
 
@@ -84,10 +85,10 @@ Costs shown are API list-price **estimates**, not subscription charges.
 
 `https://api.sol.wickedsick.com/mcp` still answers. Claude, Codex and Copilot pins are 0.4.1 and still configure that alias. Positions and catalogue data are approximate and not for telescope pointing.
 
-### pr-flow (1.1.3)
+### pr-flow (1.1.5)
 
 - **Purpose:** Open a finished pull request ready for review, wait until CI and reviewer bots finish, fix or answer every finding, and land the change. Skills: `landing-prs` and `pr`. Helper: `pr-wait.sh`. A draft is only for work still in progress, Critical-tier PRs included (Craig, 5 Nov 2026). A finished PR left as draft is a red flag.
-- **Source:** `Wicked-Sick-Ltd/pr-flow` at `c73608143e9fcf1dd5a916d02957dc91ffe9c1e4`. Claude, Codex, Copilot and Cursor pin that same commit. Manifests in that tree, including `.cursor-plugin/plugin.json`, are 1.1.3. This repository does not vendor the tree.
+- **Source:** `Wicked-Sick-Ltd/pr-flow` at `4d1dc387bc618b32ae2120aa6603bf9914ff5218`. Claude, Codex, Copilot and Cursor pin that same commit. Manifests in that tree, including `.cursor-plugin/plugin.json`, are 1.1.3. This repository does not vendor the tree.
 - **Cursor install:** import `https://github.com/Wicked-Sick-Ltd/pr-flow`. GitHub access is required while the repository is private.
 - **Category:** developer-tools
 
@@ -142,8 +143,8 @@ Copy a vendored plugin directory to `~/.cursor/plugins/local/<name>/`, reload Cu
 
 Public listing at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) is separate from team marketplace import. Submit when the team catalog and upstream repos are ready; this document does not perform publication.
 
-## Not in this Cursor catalog
+## External pins
 
-Workflow plugins that live only in private org repos, hook-only fleet templates, and plugins without a Cursor runtime are intentionally omitted from `.cursor-plugin/marketplace.json`. Other hosts may still list them with SHA pins in their index files in this repository.
+Plugins in the Claude, Codex and Copilot catalogs are listed here when a Cursor package exists. `helioadditive-dragon`, `scripting` and `helioadditive-slicing` are third-party plugins pinned to Helio-Additive/ai-plugins `8bc7a5fb50a80e609ce73544b081219a901041ec` on `main`. That repository has no `plugins/*/_generated/cursor` directory and no `.cursor-plugin` manifest, so they are omitted here and recorded in `scripts/catalog_allowlist.json`. Vendored packages stay as directories under `plugins/`. `onboarding` and `product-lifecycle` are `plugins/onboarding` and `plugins/product-lifecycle` in this repository. Granting the team access to this marketplace is enough to install them; they do not need `ai-cursor-repo`. `agent-workflows` is the public repository `Wicked-Sick-Ltd/agent-workflows` (skills include `ultracode` and `ultrareview`). Private host plugins (`estate-maintenance`, `session-lifecycle`, `wizzo-fleet-presence`) pin `Wicked-Sick-Ltd/ai-cursor-repo` at `44908d0accdcaa2de6520bd395d43c6bffc79e77` with `path` `plugins/<name>`. Cursor's published importer still loads `source` as a directory in the imported repository, so those three plugins also need that repository imported. The canonical `red-team-review` package remains `plugins/red-team-review`. `agent-workflows` ships its own copy of that skill.
 
-`agent-workflows` 1.0.0 is one of those private workflow plugins. Skills: `ultracode` (a planned parallel-agent fan-out with scope, understand, change and verify stages) and `ultrareview` (an adversarial review council with a rebuttal round and a judge, read-only by default). Source: `Wicked-Sick-Ltd/ai-cursor-repo` `plugins/agent-workflows` at `9e38413cdd81bd5491dedebc99991910447d66ad`, the head of [pull request #10](https://github.com/Wicked-Sick-Ltd/ai-cursor-repo/pull/10) (`feat/agent-workflows-ultracode-ultrareview`), not `main`. Install it from that repository's `wicked-sick-cursor` marketplace. This catalogue does not vendor the directory. `ai-claude-repo` is excluded because Claude Code has ultracode built in.
+Daily sha bumps run in wicked-repo-inventory (`repin-plugins`), not in this repository.

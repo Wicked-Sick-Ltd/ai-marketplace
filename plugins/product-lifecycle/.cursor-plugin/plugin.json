@@ -1,0 +1,14 @@
+{
+  "name": "product-lifecycle",
+  "displayName": "Product lifecycle",
+  "version": "1.0.1",
+  "description": "Skills for product scope, research, opportunity scoring, pricing, go-to-market and ongoing inventory updates.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+  "homepage": "https://github.com/Wicked-Sick-Ltd/ai-marketplace/tree/main/plugins/product-lifecycle"
+}

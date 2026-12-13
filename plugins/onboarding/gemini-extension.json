@@ -1,0 +1,5 @@
+{
+  "name": "onboarding",
+  "version": "1.0.0",
+  "description": "Check prerequisites, installed plugins and portfolio setup. Supply your own secret-store reference; this package does not name a vault."
+}
