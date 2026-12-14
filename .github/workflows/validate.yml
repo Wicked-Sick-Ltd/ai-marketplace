@@ -24,3 +24,5 @@ jobs:
         run: python3 scripts/test_dependabot_alerts.py
       - name: ESLint legacy config pin
         run: python3 scripts/test_eslint_legacy_config.py
+      - name: Asana work picker tests
+        run: python3 -m unittest discover -s plugins/asana-work-picker/tests -v

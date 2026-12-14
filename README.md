@@ -2,9 +2,9 @@
 
 Cross-host catalogue for agent plugins published by [Wicked Sick Ltd](https://wickedsick.com). This repository is the **headline marketplace** for Cursor team marketplace review: import `Wicked-Sick-Ltd/ai-marketplace` and install the featured Cursor plugins from paths inside this repo.
 
-Plugin behaviour lives in each plugin's own upstream repository. For Cursor, we **vendor** `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/` so the Team Marketplace can resolve them as in-repo paths (Cursor's published importer resolves `source` as a directory in this repository). See each plugin's `VENDORED.md` for the upstream repo and commit. Those copies can lag upstream `main`; the `VENDORED.md` files say when they do. **red-team-review** is the first-party package in `plugins/red-team-review/`. **pr-flow** is not vendored: every host pins [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) at `4d1dc387bc618b32ae2120aa6603bf9914ff5218`.
+Plugin behaviour lives in each plugin's own upstream repository. For Cursor, we **vendor** `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/` so the Team Marketplace can resolve them as in-repo paths (Cursor's published importer resolves `source` as a directory in this repository). See each plugin's `VENDORED.md` for the upstream repo and commit. Those copies can lag upstream `main`; the `VENDORED.md` files say when they do. **red-team-review** and **asana-work-picker** are the first-party packages in `plugins/red-team-review/` and `plugins/asana-work-picker/`. **pr-flow** is not vendored: every host pins [Wicked-Sick-Ltd/pr-flow](https://github.com/Wicked-Sick-Ltd/pr-flow) at `4d1dc387bc618b32ae2120aa6603bf9914ff5218`.
 
-Other hosts (Claude Code, Codex, Copilot, Gemini) use commit-pinned remote sources in their index files in this same repository. **amiga-decoding** is the exception: every host installs the vendored directory in this public repository, because the upstream checkouts are private. **red-team-review** is first-party and published in this repository; every host installs `plugins/red-team-review/`. Its `VENDORED.md` records that there is no separate upstream pin. A host's version can differ from the Cursor copy when the pins do.
+Other hosts (Claude Code, Codex, Copilot, Gemini) use commit-pinned remote sources in their index files in this same repository. **amiga-decoding** is the exception: every host installs the vendored directory in this public repository, because the upstream checkouts are private. **red-team-review** and **asana-work-picker** are first-party and published in this repository; every host installs `plugins/red-team-review/` and `plugins/asana-work-picker/`. Each `VENDORED.md` records that there is no separate upstream pin. A host's version can differ from the Cursor copy when the pins do.
 
 ## Featured plugins (Cursor)
 
@@ -16,22 +16,23 @@ Other hosts (Claude Code, Codex, Copilot, Gemini) use commit-pinned remote sourc
 | **amiga-decoding** | 1.0.0 | Works with any AI agent. Evidence-led Amiga ADF extraction and decompilation to exhaustion, with separate disk, content and semantic coverage. Instructions only. | This repository, `plugins/amiga-decoding/` |
 | **obsidian** | 1.2.0 at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` | Vetted Obsidian format skills: Obsidian Flavored Markdown, Bases (`.base`) and JSON Canvas. Instruction-only; no shell, network or credentials. | [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). This catalog pins the reviewed fork [Wicked-Sick-Ltd/obsidian-skills](https://github.com/Wicked-Sick-Ltd/obsidian-skills) `plugins/obsidian` on `wicked-main`. |
 | **red-team-review** | 1.0.0 | Adversarial fact-check and pre-mortem for a claim, plan, launch or merge. The reviewer did not author the work and does not fix it. Instructions only. | This repository, `plugins/red-team-review/` |
+| **asana-work-picker** | 1.0.0 | Scan matching Asana projects, claim a fixable card, and hand the pull request to pr-flow. Read-only until a card is claimed. Default land policy is needs-review. | This repository, `plugins/asana-work-picker/` |
 
-Vendored paths: `plugins/token-usage/`, `plugins/publicuniverse/`, `plugins/amiga-decoding/`, `plugins/obsidian/`. First-party path: `plugins/red-team-review/`.
+Vendored paths: `plugins/token-usage/`, `plugins/publicuniverse/`, `plugins/amiga-decoding/`, `plugins/obsidian/`. First-party paths: `plugins/red-team-review/`, `plugins/asana-work-picker/`.
 
-Claude, Codex and Copilot do not install the token-usage or publicuniverse directories. They install the SHAs in the inventory below. `pr-flow` is the same SHA on every host, `4d1dc387bc618b32ae2120aa6603bf9914ff5218` (manifests 1.1.5). For `publicuniverse` that pin is 0.4.1, whose MCP URL is still `https://api.sol.wickedsick.com/mcp`. Both Public Universe hosts answer; there is no redirect. **amiga-decoding** is the other way around: every host installs `plugins/amiga-decoding/` from this public repository. **red-team-review** is the same shape: every host installs `plugins/red-team-review/` from this public repository. **obsidian** is pinned at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` on `wicked-main`, path `plugins/obsidian`. Claude, Codex and Copilot install that remote subdirectory. Cursor installs the vendored copy of the same commit. Upstream is [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango).
+Claude, Codex and Copilot do not install the token-usage or publicuniverse directories. They install the SHAs in the inventory below. `pr-flow` is the same SHA on every host, `4d1dc387bc618b32ae2120aa6603bf9914ff5218` (manifests 1.1.5). For `publicuniverse` that pin is 0.4.1, whose MCP URL is still `https://api.sol.wickedsick.com/mcp`. Both Public Universe hosts answer; there is no redirect. **amiga-decoding** is the other way around: every host installs `plugins/amiga-decoding/` from this public repository. **red-team-review** is the same shape: every host installs `plugins/red-team-review/` from this public repository. **asana-work-picker** is the same shape: every host installs `plugins/asana-work-picker/` from this public repository. **obsidian** is pinned at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` on `wicked-main`, path `plugins/obsidian`. Claude, Codex and Copilot install that remote subdirectory. Cursor installs the vendored copy of the same commit. Upstream is [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango).
 
 ## Install in Cursor (team marketplace)
 
 1. **Admin:** In the Cursor dashboard, open **Plugins → Team Marketplaces → Import from Repo** and import `https://github.com/Wicked-Sick-Ltd/ai-marketplace`.
 2. Turn on **Auto Refresh** if you want the catalog to track new commits on this repo.
 3. Grant your team access to the marketplace.
-4. **Developers:** **Cursor Settings → Plugins**, open the Wicked Sick marketplace, and install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and/or **red-team-review**. The same marketplace includes **onboarding** and **product-lifecycle**. Team access from step 3 is enough for those two: they are directories in this repository and do not need another import. Enable the bundled MCP servers when prompted.
+4. **Developers:** **Cursor Settings → Plugins**, open the Wicked Sick marketplace, and install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and/or **asana-work-picker**. The same marketplace includes **onboarding** and **product-lifecycle**. Team access from step 3 is enough for those two: they are directories in this repository and do not need another import. Enable the bundled MCP servers when prompted.
 5. **pr-flow:** import `https://github.com/Wicked-Sick-Ltd/pr-flow` as well. The catalog entry records that commit, and Cursor's importer still loads plugin files from the imported repository. GitHub access to that private repository is required until it is published.
 
 Detailed Cursor notes (formats, vendoring rationale, Cloud Agents, verification): [`docs/cursor-integration.md`](docs/cursor-integration.md).
 
-**Requirements:** Python 3.9+ on the PATH for **token-usage** (stdio MCP and hooks). **publicuniverse** uses the remote HTTP MCP server in the plugin README. **pr-flow** needs authenticated `gh`, Bash, `jq`, and GitHub access to `Wicked-Sick-Ltd/pr-flow`. **amiga-decoding**, **obsidian**, and **red-team-review** are instructions only.
+**Requirements:** Python 3.9+ on the PATH for **token-usage** (stdio MCP and hooks) and for **asana-work-picker**. **publicuniverse** uses the remote HTTP MCP server in the plugin README. **pr-flow** needs authenticated `gh`, Bash, `jq`, and GitHub access to `Wicked-Sick-Ltd/pr-flow`. **asana-work-picker** also needs `gh` and `ASANA_ACCESS_TOKEN` in the environment for a live run; `plan` is read-only. **amiga-decoding**, **obsidian**, and **red-team-review** are instructions only.
 
 Cloud Agents do not inherit a laptop's Cursor plugins. See [Token usage and Cloud Agents](docs/token-usage.md#cursor-cloud-agents).
 
@@ -45,7 +46,7 @@ claude plugin marketplace add Wicked-Sick-Ltd/ai-marketplace
 codex plugin marketplace add Wicked-Sick-Ltd/ai-marketplace --sparse .agents/plugins
 ```
 
-Then install plugins by name from that marketplace (for example `claude plugin install token-usage@wickedsick`, or `/plugin install amiga-decoding@wickedsick`). Copilot CLI, Gemini, and Codex workflow details are in the host-specific index files listed below. **amiga-decoding**, **red-team-review**, **onboarding** and **product-lifecycle** are directories in this checkout. A Codex `--sparse .agents/plugins` add omits those `plugins/` directories; add the full marketplace before installing them.
+Then install plugins by name from that marketplace (for example `claude plugin install token-usage@wickedsick`, or `/plugin install amiga-decoding@wickedsick`). Copilot CLI, Gemini, and Codex workflow details are in the host-specific index files listed below. **amiga-decoding**, **red-team-review**, **asana-work-picker**, **onboarding** and **product-lifecycle** are directories in this checkout. A Codex `--sparse .agents/plugins` add omits those `plugins/` directories; add the full marketplace before installing them.
 
 ### Upgrade everything on a machine
 
@@ -56,9 +57,9 @@ Then install plugins by name from that marketplace (for example `claude plugin i
 | Client | File | Notes |
 | --- | --- | --- |
 | Cursor | `.cursor-plugin/marketplace.json` | In-repo paths for vendored plugins, including onboarding and product-lifecycle. External plugins use a `github` pin and sha, with `path` when the plugin is a subdirectory. Marketplace `metadata.version` is `0.5.0`. |
-| Claude Code / Grok | `.claude-plugin/marketplace.json` | GitHub SHA pins, except amiga-decoding, red-team-review, onboarding and product-lifecycle at `./plugins/<name>`. Marketplace name `wickedsick`. |
-| ChatGPT / Codex | `.agents/plugins/marketplace.json` | Native Codex packages, SHA pins, except amiga-decoding, red-team-review, onboarding and product-lifecycle at `./plugins/<name>` |
-| Copilot CLI | `.github/plugin/marketplace.json` | SHA pins, except amiga-decoding, red-team-review, onboarding and product-lifecycle at `./plugins/<name>`. Marketplace `metadata.version` is `0.1.0`. |
+| Claude Code / Grok | `.claude-plugin/marketplace.json` | GitHub SHA pins, except amiga-decoding, red-team-review, asana-work-picker, onboarding and product-lifecycle at `./plugins/<name>`. Marketplace name `wickedsick`. |
+| ChatGPT / Codex | `.agents/plugins/marketplace.json` | Native Codex packages, SHA pins, except amiga-decoding, red-team-review, asana-work-picker, onboarding and product-lifecycle at `./plugins/<name>` |
+| Copilot CLI | `.github/plugin/marketplace.json` | SHA pins, except amiga-decoding, red-team-review, asana-work-picker, onboarding and product-lifecycle at `./plugins/<name>`. Marketplace `metadata.version` is `0.1.0`. |
 | Antigravity / Gemini | [`gemini/README.md`](gemini/README.md) | Antigravity (`~/.gemini/config/plugins/`, `agy plugin`) and legacy Gemini CLI. No JSON catalog. |
 
 ## Catalog inventory
@@ -73,6 +74,7 @@ Versions and SHAs are the values in the index files and `VENDORED.md` files on t
 | amiga-decoding | 1.0.0, `./plugins/amiga-decoding` | same directory, no version field | 1.0.0, same directory | 1.0.0, this directory | this directory (`gemini/README.md`) |
 | obsidian | 1.2.0 `cd51b7076a1207c805cf1d95da4c56cb96bbe859` (`wicked-main` `plugins/obsidian`) | same SHA, no version field | 1.2.0, same SHA | 1.2.0 vendored at that SHA | `--ref` that SHA (`gemini/README.md`) |
 | red-team-review | 1.0.0, `./plugins/red-team-review` | same directory, no version field | 1.0.0, same directory | 1.0.0, this directory | this directory (`gemini/README.md`) |
+| asana-work-picker | 1.0.0, `./plugins/asana-work-picker` | same directory, no version field | 1.0.0, same directory | 1.0.0, this directory | this directory (`gemini/README.md`) |
 | ponytail | 5.3.3 `ebd1742556064e4e87d94a8060ab19626d48bef8` | same SHA | 5.3.3, same SHA | 5.3.3, same SHA (`github` pin) | install guide only |
 | wizzo-fleet-presence | 0.1.0 `a41deeb46c1bb016676ec55821dc3fb985586b0f` (`ai-claude-repo` `plugins/wizzo-fleet-presence`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/wizzo-fleet-presence`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/wizzo-fleet-presence`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/wizzo-fleet-presence`) | not in this index |
 | estate-maintenance | `fdea66a23473481e5a11d9ba178ec6850014d3e0` (`ai-claude-repo` `plugins/estate-maintenance`) | `06f5c0a19808e91ccc53bba9111346fdbb86ee23` (`ai-codex-repo` `plugins/estate-maintenance`) | `700bd8155baabe38b11c3abf271338d752024dc5` (`ai-copilot-repo` `plugins/estate-maintenance`) | `44908d0accdcaa2de6520bd395d43c6bffc79e77` (`ai-cursor-repo` `plugins/estate-maintenance`) | not in this index |
@@ -97,6 +99,7 @@ Codex descriptions, from `.agents/plugins/marketplace.json`:
 - **wizzo-fleet-presence** — optional fleet-presence hooks. Presence is self-reported; install and trust on each machine.
 - **amiga-decoding** — evidence-led Amiga ADF extraction and decompilation to exhaustion, with separate disk, content and semantic coverage. Installed from `plugins/amiga-decoding/` in this repository.
 - **red-team-review** — adversarial fact-check and pre-mortem for a claim, plan, launch or merge. The reviewer did not author the work and does not fix it. Installed from `plugins/red-team-review/` in this repository. Instructions only.
+- **asana-work-picker** — scan matching Asana projects, claim a fixable card, and hand the pull request to pr-flow. Installed from `plugins/asana-work-picker/` in this repository. `plan` is read-only. Default land policy is needs-review.
 - **obsidian** — vetted Obsidian format skills: Obsidian Flavored Markdown, Bases (`.base`) and JSON Canvas. Instruction-only. Upstream [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). Codex installs `plugins/obsidian` from [Wicked-Sick-Ltd/obsidian-skills](https://github.com/Wicked-Sick-Ltd/obsidian-skills) at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` (`wicked-main`).
 - **helioadditive-dragon** — prepare, run, monitor and retrieve Helio Dragon thermal workflows. Third-party, pinned to `8bc7a5fb50a80e609ce73544b081219a901041ec`.
 - **scripting** — generate typed Helio GraphQL clients from a fresh schema. Third-party, same pin. Helio's plugin name does not clash with another catalog entry.
@@ -122,9 +125,10 @@ Host write-ups: [`docs/token-usage.md`](docs/token-usage.md), [`docs/cursor-inte
 python3 scripts/validate.py
 python3 scripts/test_validate.py
 python3 scripts/test_dependabot_alerts.py
+python3 -m unittest discover -s plugins/asana-work-picker/tests -v
 ```
 
-CI (`.github/workflows/validate.yml`) runs those three on every pull request. It does not lint or build the demo app.
+CI (`.github/workflows/validate.yml`) runs those commands on every pull request. It does not lint or build the demo app.
 
 `scripts/dependabot_alerts.py` lists Dependabot alerts. Cloud Agent app tokens cannot read that API; see [`docs/github-security-api-access.md`](docs/github-security-api-access.md).
 

@@ -6,12 +6,12 @@ Official Cursor docs: [Plugins](https://cursor.com/docs/plugins) and [Plugins re
 
 ## What this repo is
 
-`Wicked-Sick-Ltd/ai-marketplace` is a **catalogue repository**. It lists plugins per host (Claude, Codex, Copilot, Gemini, Cursor) and, for Cursor, contains **vendored copies** of `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/`. `red-team-review` is the first-party package in `plugins/red-team-review`. `pr-flow` is pinned to its own repository.
+`Wicked-Sick-Ltd/ai-marketplace` is a **catalogue repository**. It lists plugins per host (Claude, Codex, Copilot, Gemini, Cursor) and, for Cursor, contains **vendored copies** of `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/`. `red-team-review` and `asana-work-picker` are the first-party packages in `plugins/red-team-review` and `plugins/asana-work-picker`. `pr-flow` is pinned to its own repository.
 
 For marketplace review, the headline install path is:
 
 1. Import **`Wicked-Sick-Ltd/ai-marketplace`** as a Cursor Team Marketplace.
-2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and **red-team-review**. **onboarding** and **product-lifecycle** are in this same import. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
+2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and **asana-work-picker**. **onboarding** and **product-lifecycle** are in this same import. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
 
 Upstream source code and releases remain in each plugin's own GitHub repository; vendored trees record the exact commit in `plugins/<name>/VENDORED.md`.
 
@@ -50,11 +50,11 @@ Cursor's published team-marketplace importer still resolves `source` as a direct
 ### 3. Install on a developer machine
 
 1. **Cursor Settings → Plugins** → open the Wicked Sick marketplace.
-2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, and/or **red-team-review**.
+2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and/or **asana-work-picker**.
 3. **onboarding** and **product-lifecycle** are in this same marketplace (`plugins/onboarding`, `plugins/product-lifecycle`). The access assigned above is enough. They do not need `ai-cursor-repo` imported.
 4. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `4d1dc387bc618b32ae2120aa6603bf9914ff5218`). The repository root is the Cursor plugin.
 5. Approve bundled MCP servers when Cursor prompts.
-6. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). Cloud Agents do not pick up this install automatically; see the token-usage section below.
+6. For **token-usage**, ensure `python3` is on the PATH (hooks and stdio MCP). **asana-work-picker** needs Python 3.9+ as well. Cloud Agents do not pick up this install automatically; see the token-usage section below.
 
 Skills are available under the plugin's skill entries; MCP tools appear when the server is connected.
 
@@ -119,6 +119,16 @@ Requires authenticated `gh`, Bash and `jq`. Review comments from Claude, Bugbot,
 - **Manifest:** `plugins/red-team-review/.cursor-plugin/plugin.json` (version 1.0.0)
 - **Provenance:** `plugins/red-team-review/VENDORED.md`. First-party package published in this repository. There is no separate upstream pin. Claude, Codex, Copilot and Gemini install this same directory.
 - **Logo:** `plugins/red-team-review/assets/logo.svg`
+- **Category:** developer-tools
+
+### asana-work-picker (1.0.0)
+
+- **Purpose:** Scan matching Asana projects, claim a fixable card, and hand the pull request to pr-flow. Skill: `asana-work-picker`. `plan` is read-only. The helper ensures Status, Worker, and Responsible bot fields additively, skips blocked and held cards, and can ask a configured advisor before escalating without waiting. Default land policy is needs-review.
+- **Path:** `plugins/asana-work-picker/`
+- **Manifest:** `plugins/asana-work-picker/.cursor-plugin/plugin.json` (version 1.0.0)
+- **Provenance:** `plugins/asana-work-picker/VENDORED.md`. First-party package published in this repository. There is no separate upstream pin. Claude, Codex, Copilot and Gemini install this same directory.
+- **Requirements:** Python 3.9+. A live run needs `gh` and `ASANA_ACCESS_TOKEN` in the environment. `pr-flow` is installed separately.
+- **Logo:** `plugins/asana-work-picker/assets/logo.svg`
 - **Category:** developer-tools
 
 ## Catalog file
