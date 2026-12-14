@@ -338,6 +338,32 @@ def _repos(task: Task) -> tuple[str, ...]:
     return repo_hints(task.notes, task.name)
 
 
+def final_claim_block(
+    task: Task,
+    config: Config,
+    me_gid: str,
+    hits: dict[str, tuple[str, ...]],
+    issue_states: dict[str, str],
+) -> str:
+    """Return why a fresh claim snapshot must not be written, or empty when it may.
+
+    An answered stuck card stays claimable. A move to another status, an
+    unanswered stuck card, or a section outside the configured list does not.
+    """
+    if task.completed:
+        return "completed"
+    scope = card_scope_block(task, config)
+    if scope:
+        return scope
+    reason = _skip_reason(task, config, me_gid, hits, issue_states)
+    section = _section_skip(task, config)
+    if section and reason in ("", "resume"):
+        return section
+    if reason == "resume":
+        return ""
+    return reason
+
+
 def card_scope_block(task: Task, config: Config) -> str:
     """Return hold or repo reason when this card is outside the runner's scope."""
     return _hold(task, config) or _repo_policy(task, config)

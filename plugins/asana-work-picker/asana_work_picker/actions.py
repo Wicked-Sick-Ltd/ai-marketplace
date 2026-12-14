@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from asana_work_picker.config import Config
 from asana_work_picker.errors import WorkPickerError
+from asana_work_picker.fields import _find
 from asana_work_picker.model import CustomField
 from asana_work_picker.textutil import one_line
 
@@ -131,7 +132,5 @@ def field_gids(config: Config, fields: list[CustomField]) -> dict[str, str]:
 
 
 def _optional_field(fields: list[CustomField], name: str) -> CustomField | None:
-    matches = [item for item in fields if item.name == name]
-    if not matches:
-        return None
-    return sorted(matches, key=lambda item: item.gid)[0]
+    """Pick the text Responsible bot field, the same field setup prefers."""
+    return _find(fields, name, "text")

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from asana_work_picker.config import AdvisorConfig, Config
 from asana_work_picker.model import Task
-from asana_work_picker.textutil import one_line
+from asana_work_picker.textutil import one_line, repo_hints
 
 
 class AdvisorClient:
@@ -171,8 +171,14 @@ def score_assessment(task: Task, assessment: dict, config: Config) -> str:
     if assessment.get("in_scope") is False:
         return "out-of-scope"
     repo = assessment.get("repo") or ""
-    if isinstance(repo, str) and target_repo_block(config, repo):
+    if not isinstance(repo, str):
+        repo = ""
+    if target_repo_block(config, repo):
         return "out-of-scope"
+    # An allow-list with no repository on the card or in the assessment is
+    # not a permit. The runner has to name a repo before this can be a claim.
+    if config.repo_allow and not repo.strip() and not repo_hints(task.notes, task.name):
+        return "unclear"
     acceptance = assessment.get("acceptance")
     if acceptance not in ("clear", "unclear", "missing"):
         acceptance = _infer_acceptance(task, config)

@@ -46,9 +46,15 @@ from asana_work_picker.fields import ensure_project_fields
 from asana_work_picker.github_probe import GithubProbe
 from asana_work_picker.land import LandFacts, land_decision
 from asana_work_picker.model import Project, Task
-from asana_work_picker.select import card_scope_block, plan_cards, render_plan, target_repo_block
+from asana_work_picker.select import (
+    card_scope_block,
+    final_claim_block,
+    plan_cards,
+    render_plan,
+    target_repo_block,
+)
 from asana_work_picker.summary import format_summary
-from asana_work_picker.textutil import STUCK_MARKER
+from asana_work_picker.textutil import STUCK_MARKER, repo_hints
 
 
 def main(
@@ -284,11 +290,7 @@ def _claim(args, client, now, probe) -> int:
         raise WorkPickerError("task is not eligible to claim")
 
     def guard(task: Task) -> None:
-        if (
-            task.completed
-            or _taken_by_someone_else(task, config, asana.me())
-            or card_scope_block(task, config)
-        ):
+        if final_claim_block(task, config, asana.me(), hits, states):
             raise WorkPickerError("task is not eligible to claim")
 
     task, fields = _prepared(
@@ -411,6 +413,8 @@ def _escalate(args, client, probe, slack, now) -> int:
     task, fields = _prepared(
         asana, config, args.task, write_fields=not args.dry_run, guard=guard
     )
+    # Missing Status or Worker must fail before any issue, task, or comment.
+    stuck = stuck_values(config, fields)
     waiting_gid = ""
     priority_gid = ""
     waiting_unavailable = False
@@ -444,7 +448,7 @@ def _escalate(args, client, probe, slack, now) -> int:
         )
 
     def status_writer(task_gid: str) -> None:
-        asana.update_custom_fields(task_gid, stuck_values(config, fields))
+        asana.update_custom_fields(task_gid, stuck)
 
     result = escalate(
         config,
@@ -531,14 +535,6 @@ def _claim_allowed(asana: AsanaClient, config: Config, task_gid: str, hits, stat
         completed={},
     )
     return task_gid in {task.gid for task in selection.picks}
-
-
-def _taken_by_someone_else(task: Task, config: Config, me_gid: str) -> bool:
-    if task.worker_name and task.worker_name != config.worker_label:
-        return True
-    if task.assignee_gid and task.assignee_gid != me_gid:
-        return True
-    return False
 
 
 def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields: bool, guard=None):
@@ -719,7 +715,9 @@ def _signals(probe: GithubProbe, roots: list[Task]):
     hits: dict[str, tuple[str, ...]] = {}
     texts: list[str] = []
     for task in iter_tasks(roots):
-        hits[task.gid] = probe.search(task.gid, task.name)
+        hits[task.gid] = probe.search(
+            task.gid, task.name, repos=repo_hints(task.notes, task.name)
+        )
         for story in task.stories:
             if STUCK_MARKER in story.text:
                 texts.append(story.text)

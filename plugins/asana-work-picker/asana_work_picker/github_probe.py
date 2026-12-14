@@ -33,17 +33,23 @@ class GithubProbe:
         self._hidden_env = hidden_env
         self.warning = ""
 
-    def search(self, gid: str, title: str) -> tuple[str, ...]:
+    def search(self, gid: str, title: str, repos: tuple[str, ...] = ()) -> tuple[str, ...]:
         hits: list[str] = []
-        queries = [gid]
-        if title and len(title) >= 12:
-            queries.append(title)
-        for query in queries:
-            code, out, _err = self._run(gh_search_argv(query))
-            if code != 0:
-                self.warning = "gh search failed; linked pull requests in the card text are still checked"
-                continue
+        code, out, _err = self._run(gh_search_argv(gid))
+        if code != 0:
+            self.warning = "gh search failed; linked pull requests in the card text are still checked"
+        else:
             hits.extend(_urls(out))
+        # A title match is ownership evidence only inside a repository the
+        # card already names. A global title query is not.
+        if title and len(title) >= 12:
+            for repo in repos:
+                query = f"{title} repo:{repo}"
+                code, out, _err = self._run(gh_search_argv(query))
+                if code != 0:
+                    self.warning = "gh search failed; linked pull requests in the card text are still checked"
+                    continue
+                hits.extend(_urls_in_repo(out, repo))
         return tuple(dict.fromkeys(hits))
 
     def issue_state(self, url: str) -> str:
@@ -90,6 +96,11 @@ def _subprocess_runner(argv: list[str], env: dict[str, str]) -> tuple[int, str, 
     except (OSError, subprocess.TimeoutExpired):
         return 1, "", ""
     return completed.returncode, completed.stdout, completed.stderr
+
+
+def _urls_in_repo(raw: str, repo: str) -> list[str]:
+    needle = f"/{repo.lower()}/"
+    return [url for url in _urls(raw) if needle in url.lower()]
 
 
 def _urls(raw: str) -> list[str]:
