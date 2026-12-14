@@ -2161,6 +2161,184 @@ class ClientTests(unittest.TestCase):
         self.assertGreaterEqual(client.field_reads, 4)
         self.assertEqual(client.writes, [])
 
+    def test_claim_rechecks_a_parent_hold_after_field_setup(self):
+        from asana_work_picker.cli import main
+
+        class ParentHeld:
+            def __init__(self):
+                self.parent_reads = 0
+                self.writes = []
+
+            def get_task(self, gid):
+                if gid == "parent":
+                    self.parent_reads += 1
+                    name = "Fix finance export" if self.parent_reads >= 4 else "Parser"
+                    return {
+                        "gid": gid,
+                        "name": name,
+                        "notes": "",
+                        "completed": False,
+                        "custom_fields": [],
+                        "memberships": [
+                            {
+                                "project": {"gid": "p", "name": "code: api"},
+                                "section": {"name": "Ready"},
+                            }
+                        ],
+                    }
+                return {
+                    "gid": gid,
+                    "name": "Child",
+                    "notes": "",
+                    "completed": False,
+                    "parent": {"gid": "parent"},
+                    "custom_fields": [],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(EnumOption(name, name) for name in ("to-do", "in progress", "needs review", "stuck", "done")),
+                    ),
+                    CustomField("wk", "Worker", "enum", (EnumOption("opt", "asana-work-picker"),)),
+                ]
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title, repos=()):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        client = ParentHeld()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nensure_fields: false\n", encoding="utf-8")
+            code = main(
+                ["claim", "--config", str(path), "--task", "child"],
+                client=client,
+                probe=Probe(),
+            )
+        self.assertEqual(code, 1, f"parent_reads={client.parent_reads} writes={client.writes}")
+        self.assertGreaterEqual(client.parent_reads, 4)
+        self.assertEqual(client.writes, [])
+
+    def test_unclaim_rechecks_ownership_after_field_reads(self):
+        from asana_work_picker.cli import main
+
+        class TakenBack:
+            def __init__(self):
+                self.field_reads = 0
+                self.taken = False
+                self.writes = []
+
+            def get_task(self, gid):
+                owner = "someone-else" if self.taken else "asana-work-picker"
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": [
+                        {
+                            "gid": "wk",
+                            "name": "Worker",
+                            "resource_subtype": "enum",
+                            "enum_value": {"gid": "o", "name": owner},
+                        }
+                    ],
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                self.field_reads += 1
+                if self.field_reads >= 2:
+                    self.taken = True
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(EnumOption(name, name) for name in ("to-do", "in progress", "needs review", "stuck", "done")),
+                    ),
+                    CustomField(
+                        "wk",
+                        "Worker",
+                        "enum",
+                        (EnumOption("o", "someone-else"), EnumOption("m", "asana-work-picker")),
+                    ),
+                ]
+
+            def update_task(self, *args, **kwargs):
+                self.writes.append("update")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        client = TakenBack()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\n", encoding="utf-8")
+            code = main(
+                ["unclaim", "--config", str(path), "--task", "t1", "--reason", "stopping"],
+                client=client,
+            )
+        self.assertEqual(code, 1, f"fields={client.field_reads} writes={client.writes}")
+        self.assertGreaterEqual(client.field_reads, 2)
+        self.assertEqual(client.writes, [])
+
     def test_escalate_validates_stuck_fields_before_side_effects(self):
         from asana_work_picker.cli import main
 

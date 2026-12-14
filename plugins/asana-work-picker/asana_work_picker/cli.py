@@ -292,6 +292,9 @@ def _claim(args, client, now, probe) -> int:
     def guard(task: Task) -> None:
         if final_claim_block(task, config, asana.me(), hits, states):
             raise WorkPickerError("task is not eligible to claim")
+        # Field setup sits between reads. Re-load the parent chain before writing.
+        if not _claim_allowed(asana, config, args.task, hits, states):
+            raise WorkPickerError("task is not eligible to claim")
 
     task, fields = _prepared(
         asana, config, args.task, write_fields=not args.dry_run, guard=guard
@@ -340,9 +343,12 @@ def _set_status(args, client, now) -> int:
 def _unclaim(args, client, now) -> int:
     config = _config(args)
     asana = _client(client)
-    task, fields = _prepared(asana, config, args.task, write_fields=False)
-    if task.worker_name != config.worker_label:
-        raise WorkPickerError("task is owned by another runner")
+
+    def guard(task: Task) -> None:
+        if task.worker_name != config.worker_label:
+            raise WorkPickerError("task is owned by another runner")
+
+    task, fields = _prepared(asana, config, args.task, write_fields=False, guard=guard)
     values = unclaim_values(config, fields, current_bot=task.responsible_bot)
     text = unclaim_comment(config, _stamp(now), args.reason)
     if args.dry_run:
