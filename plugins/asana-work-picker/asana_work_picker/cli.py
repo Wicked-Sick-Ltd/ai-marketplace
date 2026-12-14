@@ -450,6 +450,8 @@ def _escalate(args, client, probe, slack, now) -> int:
     def status_writer(task_gid: str) -> None:
         asana.update_custom_fields(task_gid, stuck)
 
+    task = _one_task(asana, config, args.task, _matched_gids(asana, config))
+    guard(task)
     result = escalate(
         config,
         task,
@@ -551,6 +553,11 @@ def _prepared(asana: AsanaClient, config: Config, task_gid: str, *, write_fields
             dry_run=False,
         )
     fields = asana.list_project_fields(task.project_gid)
+    # Field setup can take long enough for someone else to claim the card.
+    # Read it again immediately before the caller writes.
+    if guard is not None:
+        task = _one_task(asana, config, task_gid, _matched_gids(asana, config))
+        guard(task)
     return task, fields
 
 

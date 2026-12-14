@@ -1259,6 +1259,9 @@ class AdvisorLandTests(unittest.TestCase):
         self.assertEqual(score_assessment(linked, {"acceptance": "clear"}, config), "fixable")
         other = score_assessment(card, {"acceptance": "clear", "repo": "acme/other"}, config)
         self.assertEqual(other, "out-of-scope")
+        malformed = score_assessment(card, {"acceptance": "clear", "repo": "TBD"}, config)
+        self.assertEqual(malformed, "out-of-scope")
+        self.assertNotEqual(decide_action(malformed, AdvisorResult(status="not_needed")), "claim")
         open_config = _config("workspace: Demo\n")
         self.assertEqual(score_assessment(card, {"acceptance": "clear"}, open_config), "fixable")
 
@@ -2060,6 +2063,103 @@ class ClientTests(unittest.TestCase):
                 self.assertEqual(code, 1, f"{kind} reads={client.reads} writes={client.writes}")
                 self.assertGreaterEqual(client.reads, 5)
                 self.assertEqual(client.writes, [])
+
+    def test_claim_rechecks_ownership_after_field_setup(self):
+        from asana_work_picker.cli import main
+
+        class Stolen:
+            def __init__(self):
+                self.field_reads = 0
+                self.taken = False
+                self.writes = []
+
+            def get_task(self, gid):
+                fields = []
+                if self.taken:
+                    fields.append(
+                        {
+                            "gid": "wk",
+                            "name": "Worker",
+                            "resource_subtype": "enum",
+                            "enum_value": {"gid": "o", "name": "someone"},
+                        }
+                    )
+                return {
+                    "gid": gid,
+                    "name": "Parser",
+                    "notes": "",
+                    "completed": False,
+                    "custom_fields": fields,
+                    "memberships": [
+                        {
+                            "project": {"gid": "p", "name": "code: api"},
+                            "section": {"name": "Ready"},
+                        }
+                    ],
+                }
+
+            def list_subtasks(self, gid):
+                return []
+
+            def list_dependencies(self, gid):
+                return []
+
+            def list_stories(self, gid):
+                return []
+
+            def me(self):
+                return "me"
+
+            def resolve_workspace(self, name, gid=""):
+                return "ws"
+
+            def list_projects(self, workspace_gid):
+                return [Project("p", "code: api")]
+
+            def list_project_fields(self, project_gid):
+                self.field_reads += 1
+                if self.field_reads >= 4:
+                    self.taken = True
+                return [
+                    CustomField(
+                        "st",
+                        "Status",
+                        "enum",
+                        tuple(
+                            EnumOption(name, name)
+                            for name in ("to-do", "in progress", "needs review", "stuck", "done")
+                        ),
+                    ),
+                    CustomField("wk", "Worker", "enum", (EnumOption("o", "someone"), EnumOption("opt", "asana-work-picker"))),
+                ]
+
+            def update_custom_fields(self, *args, **kwargs):
+                self.writes.append("fields")
+
+            def add_comment(self, *args, **kwargs):
+                self.writes.append("comment")
+
+        class Probe:
+            warning = ""
+
+            def search(self, gid, title, repos=()):
+                return ()
+
+            def states_for_tasks(self, texts):
+                return {}
+
+        client = Stolen()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "work-picker.config.yaml"
+            path.write_text("workspace: Demo\nensure_fields: false\n", encoding="utf-8")
+            code = main(
+                ["claim", "--config", str(path), "--task", "t1"],
+                client=client,
+                probe=Probe(),
+            )
+        self.assertEqual(code, 1, f"fields={client.field_reads} writes={client.writes}")
+        self.assertGreaterEqual(client.field_reads, 4)
+        self.assertEqual(client.writes, [])
 
     def test_escalate_validates_stuck_fields_before_side_effects(self):
         from asana_work_picker.cli import main

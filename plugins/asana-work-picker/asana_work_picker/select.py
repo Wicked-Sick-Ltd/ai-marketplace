@@ -8,6 +8,8 @@ is complete, including work this runner has just marked done.
 
 from __future__ import annotations
 
+import re
+
 from asana_work_picker.config import Config
 from asana_work_picker.model import Selection, Task
 from asana_work_picker.textutil import (
@@ -373,11 +375,17 @@ def card_scope_block(task: Task, config: Config) -> str:
     return _hold(task, config) or _repo_policy(task, config)
 
 
+_OWNER_REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
 def target_repo_block(config: Config, repo: str) -> str:
     """Return hold or repo reason when a named owner/name target is outside scope."""
     repo = (repo or "").strip()
     if not repo:
         return ""
+    # "TBD" is not a repository. An allow-list must not treat it as supplied.
+    if config.repo_allow and _OWNER_REPO.fullmatch(repo) is None:
+        return "repo_not_allowed"
     probe = Task(gid="", name="", notes=f"https://github.com/{repo}")
     return _hold(probe, config) or _repo_policy(probe, config)
 
