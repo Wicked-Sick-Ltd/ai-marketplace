@@ -670,6 +670,22 @@ class SelectTests(unittest.TestCase):
         self.assertEqual(final_claim_block(review, config, "me", {}, {}), "claimed_status")
         moved = _task("m", "Parser", status_name="to-do", section_name="Backlog")
         self.assertEqual(final_claim_block(moved, config, "me", {}, {}), "section")
+        blocked = _task(
+            "b",
+            "Parser",
+            status_name="to-do",
+            section_name="Ready",
+            dependencies=(Dep("dep", "Other", False),),
+        )
+        self.assertEqual(final_claim_block(blocked, config, "me", {}, {}), "dependency")
+        finished = _task(
+            "f",
+            "Parser",
+            status_name="to-do",
+            section_name="Ready",
+            dependencies=(Dep("dep", "Other", True),),
+        )
+        self.assertEqual(final_claim_block(finished, config, "me", {}, {}), "")
 
     def test_hold_and_repo_policy(self):
         config = _config(
@@ -1096,6 +1112,23 @@ class AdvisorLandTests(unittest.TestCase):
         self.assertNotIn("ghp_", gist)
         self.assertNotIn("more detail", gist)
         self.assertIn("***", gist)
+        blocks = gist_from(
+            {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Ship the parser.\nsecond line ghp_abcdefghijklmnopqrstuvwxyz",
+                    },
+                    {"type": "text", "text": "ignored"},
+                ]
+            }
+        )
+        self.assertIn("Ship the parser", blocks)
+        self.assertNotIn("\n", blocks)
+        self.assertNotIn("second line", blocks)
+        self.assertNotIn("ghp_", blocks)
+        self.assertNotIn("content", blocks)
+        self.assertEqual(gist_from({"tool_calls": [{"id": "call-1"}]}), "")
 
     def test_timeout_and_missing_advisor_escalate(self):
         config = _config(
@@ -1505,13 +1538,14 @@ class ClientTests(unittest.TestCase):
             seen.append(query)
             if query == "task-gid":
                 return 0, json.dumps([{"url": "https://github.com/acme/api/pull/1"}]), ""
-            if "repo:acme/api" in query:
+            if "repo:acme/api" in query and "in:title" in query:
                 return (
                     0,
                     json.dumps(
                         [
-                            {"url": "https://github.com/acme/api/pull/2"},
-                            {"url": "https://github.com/other/repo/pull/9"},
+                            {"url": "https://github.com/acme/api/pull/2", "title": "Update dependencies"},
+                            {"url": "https://github.com/acme/api/pull/8", "title": "Fix parser"},
+                            {"url": "https://github.com/other/repo/pull/9", "title": "Update dependencies"},
                         ]
                     ),
                     "",
@@ -1527,7 +1561,7 @@ class ClientTests(unittest.TestCase):
                 "https://github.com/acme/api/pull/2",
             ),
         )
-        self.assertTrue(any(query.endswith("repo:acme/api") for query in seen))
+        self.assertTrue(any(query.endswith("repo:acme/api in:title") for query in seen))
         self.assertNotIn("Update dependencies", seen)
         seen.clear()
         bare = probe.search("task-gid", "Update dependencies")
@@ -1965,6 +1999,8 @@ class ClientTests(unittest.TestCase):
                 return []
 
             def list_dependencies(self, gid):
+                if self.kind == "dependency" and self.reads >= 5:
+                    return [Dep("dep", "Other", False)]
                 return []
 
             def list_stories(self, gid):
@@ -2014,7 +2050,7 @@ class ClientTests(unittest.TestCase):
                 "workspace: Demo\nensure_fields: false\nsections:\n  - Ready\n",
                 encoding="utf-8",
             )
-            for kind in ("status", "section"):
+            for kind in ("status", "section", "dependency"):
                 client = Moved(kind)
                 code = main(
                     ["claim", "--config", str(path), "--task", "t1"],

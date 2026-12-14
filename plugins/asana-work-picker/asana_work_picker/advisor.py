@@ -139,15 +139,35 @@ def consult(
 
 
 def gist_from(payload: object) -> str:
+    text = _gist_text(payload)
+    return one_line(text) if text else ""
+
+
+def _gist_text(payload: object) -> str:
+    """First text in a string, a known field, or an MCP content block.
+
+    Anything else stays empty. Stringifying a structured reply would keep
+    later lines and the payload shape in the recorded gist.
+    """
     if isinstance(payload, str):
-        return one_line(payload)
+        return payload
+    if isinstance(payload, list):
+        for item in payload:
+            found = _gist_text(item)
+            if found.strip():
+                return found
+        return ""
     if isinstance(payload, dict):
-        for key in ("gist", "summary", "answer", "text", "content", "result"):
+        for key in ("gist", "summary", "answer", "text", "result"):
             value = payload.get(key)
             if isinstance(value, str) and value.strip():
-                return one_line(value)
-        return one_line(str({key: payload[key] for key in list(payload)[:3]}))
-    return one_line(str(payload))
+                return value
+        content = payload.get("content")
+        if content is not None:
+            found = _gist_text(content)
+            if found.strip():
+                return found
+    return ""
 
 
 def ambiguity_question(task: Task, assessment: dict) -> str:

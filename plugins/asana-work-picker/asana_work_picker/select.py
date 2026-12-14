@@ -360,8 +360,12 @@ def final_claim_block(
     if section and reason in ("", "resume"):
         return section
     if reason == "resume":
-        return ""
-    return reason
+        reason = ""
+    if reason:
+        return reason
+    if any(not dep.completed for dep in task.dependencies):
+        return "dependency"
+    return ""
 
 
 def card_scope_block(task: Task, config: Config) -> str:

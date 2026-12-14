@@ -44,12 +44,12 @@ class GithubProbe:
         # card already names. A global title query is not.
         if title and len(title) >= 12:
             for repo in repos:
-                query = f"{title} repo:{repo}"
+                query = f"{title} repo:{repo} in:title"
                 code, out, _err = self._run(gh_search_argv(query))
                 if code != 0:
                     self.warning = "gh search failed; linked pull requests in the card text are still checked"
                     continue
-                hits.extend(_urls_in_repo(out, repo))
+                hits.extend(_title_urls(out, title, repo))
         return tuple(dict.fromkeys(hits))
 
     def issue_state(self, url: str) -> str:
@@ -98,9 +98,26 @@ def _subprocess_runner(argv: list[str], env: dict[str, str]) -> tuple[int, str, 
     return completed.returncode, completed.stdout, completed.stderr
 
 
-def _urls_in_repo(raw: str, repo: str) -> list[str]:
+def _title_urls(raw: str, title: str, repo: str) -> list[str]:
+    """Keep hits whose URL is in ``repo`` and whose title contains ``title``."""
     needle = f"/{repo.lower()}/"
-    return [url for url in _urls(raw) if needle in url.lower()]
+    wanted = title.lower()
+    urls: list[str] = []
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(payload, list):
+        return []
+    for item in payload:
+        if not isinstance(item, dict) or not item.get("url"):
+            continue
+        url = str(item["url"])
+        item_title = str(item.get("title") or "")
+        if needle not in url.lower() or wanted not in item_title.lower():
+            continue
+        urls.append(url)
+    return urls
 
 
 def _urls(raw: str) -> list[str]:
