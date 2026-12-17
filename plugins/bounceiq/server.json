@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.bounceiq/bounceiq",
   "title": "BounceIQ",
-  "description": "Read-only email and domain validation: one address, a batch of up to 50, a domain auth check, and remaining credits.",
+  "description": "Read-only email, batch, domain, and credit checks.",
   "version": "1.0.0",
   "websiteUrl": "https://bounceiq.com",
   "repository": {
@@ -16,10 +16,17 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer token. Set BOUNCEIQ_API_KEY to a self-serve BounceIQ API key from https://app.bounceiq.com. Keys use the biq_live_ prefix.",
+          "description": "Bearer token. The value is a self-serve BounceIQ API key. Keys use the biq_live_ prefix.",
           "isRequired": true,
           "isSecret": true,
-          "value": "Bearer ${BOUNCEIQ_API_KEY}"
+          "value": "Bearer {BOUNCEIQ_API_KEY}",
+          "variables": {
+            "BOUNCEIQ_API_KEY": {
+              "description": "Self-serve BounceIQ API key from https://app.bounceiq.com.",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
         }
       ]
     }

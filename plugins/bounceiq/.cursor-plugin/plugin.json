@@ -28,5 +28,16 @@
     "validation"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "BOUNCEIQ_API_KEY": {
+        "type": "string",
+        "title": "BounceIQ API key",
+        "description": "Self-serve key from https://app.bounceiq.com. Sent as Authorization: Bearer. Keys use the biq_live_ prefix. The plugin does not store the value."
+      }
+    },
+    "required": ["BOUNCEIQ_API_KEY"]
+  }
 }

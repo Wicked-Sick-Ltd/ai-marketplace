@@ -1,5 +1,2 @@
 [mcp_servers.bounceiq]
 url = "https://mcp.bounceiq.com/mcp"
-
-[mcp_servers.bounceiq.http_headers]
-Authorization = "Bearer ${BOUNCEIQ_API_KEY}"

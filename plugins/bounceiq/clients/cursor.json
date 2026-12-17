@@ -3,7 +3,7 @@
     "bounceiq": {
       "url": "https://mcp.bounceiq.com/mcp",
       "headers": {
-        "Authorization": "Bearer ${BOUNCEIQ_API_KEY}"
+        "Authorization": "Bearer ${env:BOUNCEIQ_API_KEY}"
       }
     }
   }

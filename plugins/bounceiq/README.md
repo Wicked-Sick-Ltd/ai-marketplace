@@ -14,7 +14,7 @@ Email and domain validation for **Claude Code, Cursor, Codex, ChatGPT, Gemini CL
 | Name | `bounceiq` |
 | Transport | Streamable HTTP |
 | URL | `https://mcp.bounceiq.com/mcp` |
-| Auth | `Authorization: Bearer ${BOUNCEIQ_API_KEY}` |
+| Auth | `BOUNCEIQ_API_KEY`, sent as `Authorization: Bearer`. Each client file uses that host's own substitution. See [docs/clients.md](docs/clients.md). |
 
 Create a self-serve API key at [app.bounceiq.com](https://app.bounceiq.com). Keys use the `biq_live_` prefix. Put the key in `BOUNCEIQ_API_KEY` for the client that connects. Do not paste the key into chat or into a file in this repository.
 

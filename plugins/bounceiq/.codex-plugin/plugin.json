@@ -19,7 +19,7 @@
     "contact-list"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./mcp.json",
   "interface": {
     "displayName": "BounceIQ",
     "shortDescription": "Validate email before you send",

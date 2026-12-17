@@ -1197,12 +1197,45 @@ def bounceiq_is_registered() -> None:
         body = json.loads((plugin_dir / rel).read_text())
         if body.get("name") != "bounceiq":
             raise SystemExit(f"{rel} name must be bounceiq")
-    for rel in ("mcp.json", ".mcp.json", "mcp_config.json", "server.json", "gemini-extension.json"):
+    claude_mcp = (plugin_dir / ".mcp.json").read_text()
+    if BOUNCEIQ_URL not in claude_mcp or "Bearer ${BOUNCEIQ_API_KEY}" not in claude_mcp:
+        raise SystemExit(".mcp.json must keep the Claude ${BOUNCEIQ_API_KEY} header")
+    cursor_manifest = json.loads((plugin_dir / ".cursor-plugin" / "plugin.json").read_text())
+    variables = cursor_manifest.get("variables", {}).get("properties", {})
+    if "BOUNCEIQ_API_KEY" not in variables:
+        raise SystemExit("Cursor plugin must declare the BOUNCEIQ_API_KEY variable")
+    if cursor_manifest.get("mcpServers") != "./.mcp.json":
+        raise SystemExit("Cursor plugin must load .mcp.json so ${BOUNCEIQ_API_KEY} matches the declared variable")
+    cursor_client = (plugin_dir / "clients" / "cursor.json").read_text()
+    if "Bearer ${env:BOUNCEIQ_API_KEY}" not in cursor_client:
+        raise SystemExit("standalone Cursor MCP config must use ${env:BOUNCEIQ_API_KEY}")
+    if "Bearer ${BOUNCEIQ_API_KEY}" in cursor_client:
+        raise SystemExit("standalone Cursor MCP config must not use the plugin-variable placeholder")
+    vscode_client = (plugin_dir / "clients" / "vscode.json").read_text()
+    if "Bearer ${env:BOUNCEIQ_API_KEY}" not in vscode_client:
+        raise SystemExit("VS Code MCP config must use ${env:BOUNCEIQ_API_KEY}")
+    codex_mcp = (plugin_dir / "mcp.json").read_text()
+    if '"bearer_token_env_var": "BOUNCEIQ_API_KEY"' not in codex_mcp:
+        raise SystemExit("Codex mcp.json must set bearer_token_env_var")
+    if "Authorization" in codex_mcp:
+        raise SystemExit("Codex mcp.json must not send a static Authorization header")
+    codex_manifest = json.loads((plugin_dir / ".codex-plugin" / "plugin.json").read_text())
+    if codex_manifest.get("mcpServers") != "./mcp.json":
+        raise SystemExit("Codex plugin must load mcp.json")
+    codex_toml = (plugin_dir / "clients" / "codex.toml").read_text()
+    if 'bearer_token_env_var = "BOUNCEIQ_API_KEY"' not in codex_toml:
+        raise SystemExit("Codex tools-only config must set bearer_token_env_var")
+    if "${BOUNCEIQ_API_KEY}" in codex_toml:
+        raise SystemExit("Codex tools-only config must not use an unexpanded placeholder")
+    registry = (plugin_dir / "server.json").read_text()
+    if "Bearer {BOUNCEIQ_API_KEY}" not in registry or '"BOUNCEIQ_API_KEY"' not in registry:
+        raise SystemExit("server.json must declare the registry {BOUNCEIQ_API_KEY} variable")
+    if "${BOUNCEIQ_API_KEY}" in registry:
+        raise SystemExit("server.json must not use client-style ${} substitution")
+    for rel in (".mcp.json", "mcp.json", "mcp_config.json", "server.json", "gemini-extension.json"):
         text = (plugin_dir / rel).read_text()
         if BOUNCEIQ_URL not in text:
             raise SystemExit(f"{rel} is missing the BounceIQ MCP URL")
-        if "Bearer ${BOUNCEIQ_API_KEY}" not in text:
-            raise SystemExit(f"{rel} is missing the bearer env reference")
         if re.search(r"biq_live_[A-Za-z0-9]", text):
             raise SystemExit(f"{rel} contains an API key")
     for tool in BOUNCEIQ_TOOLS:
