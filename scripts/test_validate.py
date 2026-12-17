@@ -1214,14 +1214,19 @@ def bounceiq_is_registered() -> None:
     vscode_client = (plugin_dir / "clients" / "vscode.json").read_text()
     if "Bearer ${env:BOUNCEIQ_API_KEY}" not in vscode_client:
         raise SystemExit("VS Code MCP config must use ${env:BOUNCEIQ_API_KEY}")
-    codex_mcp = (plugin_dir / "mcp.json").read_text()
+    portable_mcp = (plugin_dir / "mcp.json").read_text()
+    if "bearer_token_env_var" in portable_mcp:
+        raise SystemExit("portable mcp.json must stay on the Agent Plugins schema")
+    if "Bearer ${BOUNCEIQ_API_KEY}" not in portable_mcp:
+        raise SystemExit("portable mcp.json must keep the header placeholder")
+    codex_mcp = (plugin_dir / ".mcp-codex.json").read_text()
     if '"bearer_token_env_var": "BOUNCEIQ_API_KEY"' not in codex_mcp:
-        raise SystemExit("Codex mcp.json must set bearer_token_env_var")
+        raise SystemExit("Codex .mcp-codex.json must set bearer_token_env_var")
     if "Authorization" in codex_mcp:
-        raise SystemExit("Codex mcp.json must not send a static Authorization header")
+        raise SystemExit("Codex .mcp-codex.json must not send a static Authorization header")
     codex_manifest = json.loads((plugin_dir / ".codex-plugin" / "plugin.json").read_text())
-    if codex_manifest.get("mcpServers") != "./mcp.json":
-        raise SystemExit("Codex plugin must load mcp.json")
+    if codex_manifest.get("mcpServers") != "./.mcp-codex.json":
+        raise SystemExit("Codex plugin must load .mcp-codex.json")
     codex_toml = (plugin_dir / "clients" / "codex.toml").read_text()
     if 'bearer_token_env_var = "BOUNCEIQ_API_KEY"' not in codex_toml:
         raise SystemExit("Codex tools-only config must set bearer_token_env_var")

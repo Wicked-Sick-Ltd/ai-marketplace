@@ -8,7 +8,7 @@ The key always comes from `BOUNCEIQ_API_KEY`. It is a self-serve key from https:
 | --- | --- | --- |
 | Claude Code, and the Cursor plugin | `.mcp.json` | `Bearer ${BOUNCEIQ_API_KEY}`. Cursor only substitutes that name because `.cursor-plugin/plugin.json` declares it under `variables`. |
 | Cursor tools only | `clients/cursor.json` | `Bearer ${env:BOUNCEIQ_API_KEY}` in `~/.cursor/mcp.json` |
-| Codex plugin | `mcp.json` | `bearer_token_env_var`: `BOUNCEIQ_API_KEY` (Codex adds the Bearer prefix) |
+| Codex plugin | `.mcp-codex.json` | `bearer_token_env_var`: `BOUNCEIQ_API_KEY` (Codex adds the Bearer prefix). The portable `mcp.json` stays on the Agent Plugins schema and does not use this field. |
 | Codex tools only | `clients/codex.toml` | the same `bearer_token_env_var` |
 | VS Code | `clients/vscode.json` | `Bearer ${env:BOUNCEIQ_API_KEY}` |
 | MCP registry | `server.json` | `Bearer {BOUNCEIQ_API_KEY}` with a `variables` entry |
@@ -43,7 +43,7 @@ codex plugin marketplace add Wicked-Sick-Ltd/ai-marketplace
 codex plugin add bounceiq@wickedsick
 ```
 
-The Codex plugin reads [mcp.json](../mcp.json), which sets `bearer_token_env_var` to `BOUNCEIQ_API_KEY`. Codex sends `Authorization: Bearer` plus that value. It does not expand a `${...}` header.
+The Codex plugin reads [.mcp-codex.json](../.mcp-codex.json), which sets `bearer_token_env_var` to `BOUNCEIQ_API_KEY`. Codex sends `Authorization: Bearer` plus that value. It does not expand a `${...}` header. The portable [mcp.json](../mcp.json) stays limited to `type`, `url`, and `headers`.
 
 Tools only: merge [clients/codex.toml](../clients/codex.toml) into `~/.codex/config.toml`. That file uses the same `bearer_token_env_var`. ChatGPT custom connectors use the Streamable HTTP URL and a bearer header supplied in the connector, not a committed key.
 
