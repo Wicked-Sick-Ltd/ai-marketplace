@@ -59,7 +59,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/wizzo-fleet-presence",
         "ref": "main",
-        "sha": "1176e77766b83fdacbece0b46899d6a25de91e72"
+        "sha": "cb0703e8817c2eacef346bfb4b5ee6d32241f2f5"
       }
     },
     {
@@ -241,7 +241,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/estate-maintenance",
         "ref": "main",
-        "sha": "1176e77766b83fdacbece0b46899d6a25de91e72"
+        "sha": "cb0703e8817c2eacef346bfb4b5ee6d32241f2f5"
       }
     },
     {
@@ -283,7 +283,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/session-lifecycle",
         "ref": "main",
-        "sha": "1176e77766b83fdacbece0b46899d6a25de91e72"
+        "sha": "cb0703e8817c2eacef346bfb4b5ee6d32241f2f5"
       }
     },
     {
