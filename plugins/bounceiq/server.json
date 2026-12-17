@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.bounceiq/bounceiq",
+  "title": "BounceIQ",
+  "description": "Read-only email and domain validation: one address, a batch of up to 50, a domain auth check, and remaining credits.",
+  "version": "1.0.0",
+  "websiteUrl": "https://bounceiq.com",
+  "repository": {
+    "url": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.bounceiq.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token. Set BOUNCEIQ_API_KEY to a self-serve BounceIQ API key from https://app.bounceiq.com. Keys use the biq_live_ prefix.",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer ${BOUNCEIQ_API_KEY}"
+        }
+      ]
+    }
+  ]
+}

@@ -6,12 +6,12 @@ Official Cursor docs: [Plugins](https://cursor.com/docs/plugins) and [Plugins re
 
 ## What this repo is
 
-`Wicked-Sick-Ltd/ai-marketplace` is a **catalogue repository**. It lists plugins per host (Claude, Codex, Copilot, Gemini, Cursor) and, for Cursor, contains **vendored copies** of `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/`. `red-team-review` and `asana-work-picker` are the first-party packages in `plugins/red-team-review` and `plugins/asana-work-picker`. `pr-flow` is pinned to its own repository.
+`Wicked-Sick-Ltd/ai-marketplace` is a **catalogue repository**. It lists plugins per host (Claude, Codex, Copilot, Gemini, Cursor) and, for Cursor, contains **vendored copies** of `token-usage`, `publicuniverse`, `amiga-decoding`, and `obsidian` under `plugins/`. `red-team-review`, `asana-work-picker`, and `bounceiq` are the first-party packages in `plugins/red-team-review`, `plugins/asana-work-picker`, and `plugins/bounceiq`. `pr-flow` is pinned to its own repository.
 
 For marketplace review, the headline install path is:
 
 1. Import **`Wicked-Sick-Ltd/ai-marketplace`** as a Cursor Team Marketplace.
-2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and **asana-work-picker**. **onboarding** and **product-lifecycle** are in this same import. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
+2. Install plugins from the catalog — today **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, **asana-work-picker**, and **bounceiq**. **onboarding** and **product-lifecycle** are in this same import. Install **pr-flow** by importing `Wicked-Sick-Ltd/pr-flow`.
 
 Upstream source code and releases remain in each plugin's own GitHub repository; vendored trees record the exact commit in `plugins/<name>/VENDORED.md`.
 
@@ -50,7 +50,7 @@ Cursor's published team-marketplace importer still resolves `source` as a direct
 ### 3. Install on a developer machine
 
 1. **Cursor Settings → Plugins** → open the Wicked Sick marketplace.
-2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, and/or **asana-work-picker**.
+2. Install **token-usage**, **publicuniverse**, **amiga-decoding**, **obsidian**, **red-team-review**, **asana-work-picker**, and/or **bounceiq**.
 3. **onboarding** and **product-lifecycle** are in this same marketplace (`plugins/onboarding`, `plugins/product-lifecycle`). The access assigned above is enough. They do not need `ai-cursor-repo` imported.
 4. For **pr-flow**, import `https://github.com/Wicked-Sick-Ltd/pr-flow` (commit `4d1dc387bc618b32ae2120aa6603bf9914ff5218`). The repository root is the Cursor plugin.
 5. Approve bundled MCP servers when Cursor prompts.
@@ -130,6 +130,16 @@ Requires authenticated `gh`, Bash and `jq`. Review comments from Claude, Bugbot,
 - **Requirements:** Python 3.9+. A live run needs `gh` and `ASANA_ACCESS_TOKEN` in the environment. `pr-flow` is installed separately.
 - **Logo:** `plugins/asana-work-picker/assets/logo.svg`
 - **Category:** developer-tools
+
+### bounceiq (1.0.0)
+
+- **Purpose:** Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC. Skills: `validate-email`, `clean-contact-list`, `check-domain`. Tools are read-only.
+- **Path:** `plugins/bounceiq/`
+- **Manifest:** `plugins/bounceiq/.cursor-plugin/plugin.json` (version 1.0.0)
+- **Provenance:** `plugins/bounceiq/VENDORED.md`. First-party package published in this repository. There is no separate upstream pin. Claude, Codex, Copilot and Gemini install this same directory.
+- **MCP URL:** `https://mcp.bounceiq.com/mcp` (Streamable HTTP). Header `Authorization: Bearer ${BOUNCEIQ_API_KEY}`.
+- **Logo:** `plugins/bounceiq/assets/icon.svg`
+- **Category:** productivity
 
 ## Catalog file
 

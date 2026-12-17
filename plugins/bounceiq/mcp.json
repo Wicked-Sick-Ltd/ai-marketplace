@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "bounceiq": {
+      "type": "streamable-http",
+      "url": "https://mcp.bounceiq.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BOUNCEIQ_API_KEY}"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "bounceiq-local",
+  "interface": {
+    "displayName": "BounceIQ local preview"
+  },
+  "plugins": [
+    {
+      "name": "bounceiq",
+      "source": "./",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

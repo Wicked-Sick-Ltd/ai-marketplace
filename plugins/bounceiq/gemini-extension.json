@@ -1,0 +1,13 @@
+{
+  "name": "bounceiq",
+  "version": "1.0.0",
+  "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+  "mcpServers": {
+    "bounceiq": {
+      "httpUrl": "https://mcp.bounceiq.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BOUNCEIQ_API_KEY}"
+      }
+    }
+  }
+}

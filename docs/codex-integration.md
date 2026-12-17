@@ -1,16 +1,16 @@
 # Codex integration and troubleshooting
 
 `ai-marketplace` is the entry point; `ai-codex-repo` owns the remaining private
-Codex packages and private configuration. The public index contains **seventeen**
+Codex packages and private configuration. The public index contains **eighteen**
 native packages. Organisation access is required for `estate-maintenance`,
 `session-lifecycle` and `wizzo-fleet-presence`. `onboarding` and
 `product-lifecycle` are directories in this public repository, so a machine
-with no GitHub credentials can install them. `red-team-review` and
-`asana-work-picker` are also published in this repository.
+with no GitHub credentials can install them. `red-team-review`,
+`asana-work-picker` and `bounceiq` are also published in this repository.
 
 ## Current Codex entries
 
-From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-dragon`, `scripting` and `helioadditive-slicing` omit a `version` field. Those three set `0.1.1` from their plugin.json. Remote entries are pinned by SHA. `amiga-decoding`, `red-team-review`, `asana-work-picker`, `onboarding` and `product-lifecycle` are directories in this repository.
+From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-dragon`, `scripting` and `helioadditive-slicing` omit a `version` field. Those three set `0.1.1` from their plugin.json. Remote entries are pinned by SHA. `amiga-decoding`, `red-team-review`, `asana-work-picker`, `bounceiq`, `onboarding` and `product-lifecycle` are directories in this repository.
 
 | Plugin | Source | SHA |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-drago
 | amiga-decoding | this repo `./plugins/amiga-decoding` | none (vendored directory; upstream commit in `VENDORED.md`) |
 | red-team-review | this repo `./plugins/red-team-review` | none (first-party; no separate upstream pin) |
 | asana-work-picker | this repo `./plugins/asana-work-picker` | none (first-party; no separate upstream pin) |
+| bounceiq | this repo `./plugins/bounceiq` | none (first-party; no separate upstream pin) |
 | pr-flow | `Wicked-Sick-Ltd/pr-flow` root | `4d1dc387bc618b32ae2120aa6603bf9914ff5218` |
 | token-usage | `Wicked-Sick-Ltd/token-usage` root | `39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c` |
 | ponytail | `DietrichGebert/ponytail` root | `ebd1742556064e4e87d94a8060ab19626d48bef8` |
@@ -32,7 +33,7 @@ From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-drago
 | scripting | `Helio-Additive/ai-plugins` `plugins/scripting/_generated/codex` (`ref` `main`) | `8bc7a5fb50a80e609ce73544b081219a901041ec` |
 | helioadditive-slicing | `Helio-Additive/ai-plugins` `plugins/slicing/_generated/codex` (`ref` `main`) | `8bc7a5fb50a80e609ce73544b081219a901041ec` |
 
-`ai-codex-repo` `main` was `e4e911ab30ecbb179c318c60681210d9f25de2d5` on 2026-11-05 (ready-for-review rule in that repo's own landing-prs). This index pins `estate-maintenance` and `wizzo-fleet-presence` at `06f5c0a`. `session-lifecycle` is `plugins/session-lifecycle` at `d55f2c14259f3079aad43763d46a25bc4b06edfd`, the merge commit of [ai-codex-repo#43](https://github.com/Wicked-Sick-Ltd/ai-codex-repo/pull/43). That Codex entry has no `version` field; upstream `.codex-plugin/plugin.json` is `1.1.0`. `onboarding` and `product-lifecycle` are public directories in this repository, not private pins. **amiga-decoding** is not an `ai-codex-repo` pin: Codex installs `./plugins/amiga-decoding` from this public repository, the same directory Cursor installs. That entry has no SHA and no `version` field, matching the other Codex entries. **red-team-review** is the other directory source: Codex installs `./plugins/red-team-review` from this public repository. `plugins/red-team-review/VENDORED.md` records that there is no separate upstream pin. That entry also has no SHA and no `version` field. **asana-work-picker** is the same shape: Codex installs `./plugins/asana-work-picker`. `plugins/asana-work-picker/VENDORED.md` records that there is no separate upstream pin. That entry has no SHA and no `version` field. `pr-flow` is the root of `Wicked-Sick-Ltd/pr-flow` at `4d1dc387bc618b32ae2120aa6603bf9914ff5218` (manifests 1.1.5), the same pin as Claude, Copilot and Cursor. `publicuniverse` 0.4.1 still configures `https://api.sol.wickedsick.com/mcp`. `token-usage` does not include the unreleased `cursor-cloud` runtime. This page does not move those publicuniverse or token-usage pins. **obsidian** is the additional public package: `git-subdir` `plugins/obsidian` at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` on `wicked-main`. It has no `version` field. Upstream is [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). The skills are `obsidian-markdown`, `obsidian-bases`, and `json-canvas`.
+`ai-codex-repo` `main` was `e4e911ab30ecbb179c318c60681210d9f25de2d5` on 2026-11-05 (ready-for-review rule in that repo's own landing-prs). This index pins `estate-maintenance` and `wizzo-fleet-presence` at `06f5c0a`. `session-lifecycle` is `plugins/session-lifecycle` at `d55f2c14259f3079aad43763d46a25bc4b06edfd`, the merge commit of [ai-codex-repo#43](https://github.com/Wicked-Sick-Ltd/ai-codex-repo/pull/43). That Codex entry has no `version` field; upstream `.codex-plugin/plugin.json` is `1.1.0`. `onboarding` and `product-lifecycle` are public directories in this repository, not private pins. **amiga-decoding** is not an `ai-codex-repo` pin: Codex installs `./plugins/amiga-decoding` from this public repository, the same directory Cursor installs. That entry has no SHA and no `version` field, matching the other Codex entries. **red-team-review** is the other directory source: Codex installs `./plugins/red-team-review` from this public repository. `plugins/red-team-review/VENDORED.md` records that there is no separate upstream pin. That entry also has no SHA and no `version` field. **asana-work-picker** is the same shape: Codex installs `./plugins/asana-work-picker`. `plugins/asana-work-picker/VENDORED.md` records that there is no separate upstream pin. That entry has no SHA and no `version` field. **bounceiq** is the same shape: Codex installs `./plugins/bounceiq`. `plugins/bounceiq/VENDORED.md` records that there is no separate upstream pin. That entry has no SHA and no `version` field. The MCP URL in that package is `https://mcp.bounceiq.com/mcp`. `pr-flow` is the root of `Wicked-Sick-Ltd/pr-flow` at `4d1dc387bc618b32ae2120aa6603bf9914ff5218` (manifests 1.1.5), the same pin as Claude, Copilot and Cursor. `publicuniverse` 0.4.1 still configures `https://api.sol.wickedsick.com/mcp`. `token-usage` does not include the unreleased `cursor-cloud` runtime. This page does not move those publicuniverse or token-usage pins. **obsidian** is the additional public package: `git-subdir` `plugins/obsidian` at `cd51b7076a1207c805cf1d95da4c56cb96bbe859` on `wicked-main`. It has no `version` field. Upstream is [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT, Copyright (c) 2026 Steph Ango). The skills are `obsidian-markdown`, `obsidian-bases`, and `json-canvas`.
 
 `helioadditive-dragon`, `scripting` and `helioadditive-slicing` are third-party plugins from public [Helio-Additive/ai-plugins](https://github.com/Helio-Additive/ai-plugins), pinned to `8bc7a5fb50a80e609ce73544b081219a901041ec` on `main`. Codex installs `plugins/<plugin>/_generated/codex`. License: Helio AI Plugins License (Copyright © 2026 Helio Additive, Inc.). Helio's own Codex marketplace omits `policy.authentication` on `scripting`; this index sets `ON_INSTALL` because the catalog validator requires it. Version `0.1.1` is the value in each `.codex-plugin/plugin.json`. `scripting` has no homepage in that manifest.
 
@@ -60,11 +61,11 @@ tested runtime. See the [official plugin documentation](https://developers.opena
 Check `codex --version`, then retry the exact command in the
 [README](../README.md). Distinguish marketplace registration from individual
 plugin installation: registration reads this public index. **amiga-decoding**,
-**red-team-review**, **asana-work-picker**, **onboarding** and **product-lifecycle** install from
+**amiga-decoding**, **red-team-review**, **asana-work-picker**, **bounceiq**, **onboarding** and **product-lifecycle** install from
 `./plugins/<name>` in this checkout. The plugins that stay on private
 repositories still need authenticated Git access to those repositories.
 A `--sparse .agents/plugins` marketplace add does not include the `plugins/`
-directories, so add the full marketplace before installing those five.
+directories, so add the full marketplace before installing those six.
 
 On Windows, `Filename too long` or `cannot write keep file` during a plugin
 clone can come from Git's staging path. Reproduced with a deeply nested temporary

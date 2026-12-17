@@ -1,0 +1,12 @@
+BounceIQ plugin
+Copyright (c) 2026 Wicked Sick Limited (https://wickedsick.com)
+
+BounceIQ (https://bounceiq.com) is an email deliverability service by Wicked Sick Limited.
+
+This plugin is released under the MIT License (see LICENSE). The MIT License
+requires the copyright notice above and the licence text to be kept in all
+copies or substantial portions of the software.
+
+The remote MCP server at https://mcp.bounceiq.com/mcp is a separate service.
+This package does not include an API key. Operators supply BOUNCEIQ_API_KEY
+at runtime. Verification results remain subject to BounceIQ's own terms.

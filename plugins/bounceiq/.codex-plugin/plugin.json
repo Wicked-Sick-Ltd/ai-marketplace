@@ -1,0 +1,41 @@
+{
+  "name": "bounceiq",
+  "version": "1.0.0",
+  "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com",
+    "url": "https://wickedsick.com"
+  },
+  "homepage": "https://bounceiq.com",
+  "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "email",
+    "validation",
+    "deliverability",
+    "bounceiq",
+    "mcp",
+    "contact-list"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "BounceIQ",
+    "shortDescription": "Validate email before you send",
+    "developerName": "Wicked Sick Ltd",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://bounceiq.com",
+    "defaultPrompt": [
+      "Check whether this address is safe to email.",
+      "Clean this contact list and tell me what to suppress.",
+      "Does this domain have MX, SPF and DMARC?"
+    ],
+    "longDescription": "Validate a single address, clean a contact list in batches of 50, or audit a domain's MX, SPF, DMARC, disposable and free-provider status. Every tool is read-only. Calls use a BounceIQ API key sent as a bearer token and are not stored in this package.",
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg"
+  }
+}

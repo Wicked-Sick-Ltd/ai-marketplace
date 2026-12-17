@@ -129,6 +129,20 @@
       "source": "./plugins/asana-work-picker"
     },
     {
+      "name": "bounceiq",
+      "version": "1.0.0",
+      "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "license": "MIT",
+      "category": "productivity",
+      "homepage": "https://bounceiq.com",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": "./plugins/bounceiq"
+    },
+    {
       "name": "estate-maintenance",
       "version": "1.0.0",
       "description": "Repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
