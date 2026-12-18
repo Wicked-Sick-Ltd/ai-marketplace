@@ -141,6 +141,23 @@ gemini extensions install /path/to/ai-marketplace/plugins/asana-work-picker
 gemini extensions list
 ```
 
+## BounceIQ
+
+`bounceiq` 1.0.0 is the directory `plugins/bounceiq/` in this repository (skills `validate-email`, `clean-contact-list`, and `check-domain`). `plugin.json` and `gemini-extension.json` are at the root of that directory. The remote MCP server is `https://mcp.bounceiq.com/mcp` (Streamable HTTP). Set `BOUNCEIQ_API_KEY` in the environment the extension inherits. The header is `Authorization: Bearer ${BOUNCEIQ_API_KEY}`. Keys are self-serve from the BounceIQ app and use the `biq_live_` prefix. Do not commit a key. The four tools are read-only: `verify_email`, `verify_emails_batch`, `check_domain_deliverability`, and `get_credits`. See [catalogue notes](../docs/bounceiq.md).
+
+Clone this repository, then install that directory on the host you use.
+
+### Antigravity (`~/.gemini/config/plugins/bounceiq` or `agy plugin install`)
+
+From a checkout of this repository, install `plugins/bounceiq` (it has `plugin.json`, `mcp_config.json`, and `skills/`). Copy or link it to `~/.gemini/config/plugins/bounceiq`, or run `agy plugin install <path-to-plugins/bounceiq>` and `agy plugin list`.
+
+### Legacy Gemini CLI
+
+```bash
+gemini extensions install /path/to/ai-marketplace/plugins/bounceiq
+gemini extensions list
+```
+
 ## Agent workflows
 
 `agent-workflows` 1.2.0 is skills only. `ultracode` is a parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.

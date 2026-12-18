@@ -1,0 +1,36 @@
+{
+  "name": "bounceiq",
+  "owner": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com"
+  },
+  "metadata": {
+    "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "bounceiq",
+      "source": "./",
+      "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com",
+        "url": "https://wickedsick.com"
+      },
+      "homepage": "https://bounceiq.com",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "license": "MIT",
+      "keywords": [
+        "email",
+        "validation",
+        "deliverability",
+        "bounceiq",
+        "mcp",
+        "contact-list"
+      ],
+      "category": "productivity"
+    }
+  ]
+}

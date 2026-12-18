@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "bounceiq": {
+      "url": "https://mcp.bounceiq.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:BOUNCEIQ_API_KEY}"
+      }
+    }
+  }
+}

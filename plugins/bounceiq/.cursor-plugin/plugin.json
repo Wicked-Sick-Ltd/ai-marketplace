@@ -1,0 +1,43 @@
+{
+  "name": "bounceiq",
+  "version": "1.0.0",
+  "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com",
+    "url": "https://wickedsick.com"
+  },
+  "homepage": "https://bounceiq.com",
+  "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "email",
+    "validation",
+    "deliverability",
+    "bounceiq",
+    "mcp",
+    "contact-list"
+  ],
+  "displayName": "BounceIQ",
+  "logo": "assets/icon.svg",
+  "category": "productivity",
+  "tags": [
+    "email",
+    "deliverability",
+    "mcp",
+    "validation"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "BOUNCEIQ_API_KEY": {
+        "type": "string",
+        "title": "BounceIQ API key",
+        "description": "Self-serve key from https://app.bounceiq.com. Sent as Authorization: Bearer. Keys use the biq_live_ prefix. The plugin does not store the value."
+      }
+    },
+    "required": ["BOUNCEIQ_API_KEY"]
+  }
+}

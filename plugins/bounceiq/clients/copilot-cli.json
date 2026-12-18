@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "bounceiq": {
+      "type": "http",
+      "url": "https://mcp.bounceiq.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BOUNCEIQ_API_KEY}"
+      },
+      "tools": [
+        "verify_email",
+        "verify_emails_batch",
+        "check_domain_deliverability",
+        "get_credits"
+      ]
+    }
+  }
+}

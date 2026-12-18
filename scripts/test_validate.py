@@ -1138,6 +1138,143 @@ def asana_work_picker_is_public() -> None:
     if "agy plugin install" not in section or "gemini extensions install" not in section:
         raise SystemExit("gemini/README.md must give Antigravity and Gemini CLI install steps")
 
+BOUNCEIQ_DESCRIPTION = (
+    "Validate one email, clean a contact list, or check a domain's MX, SPF and "
+    "DMARC with the BounceIQ remote MCP server."
+)
+BOUNCEIQ_URL = "https://mcp.bounceiq.com/mcp"
+BOUNCEIQ_TOOLS = (
+    "verify_email",
+    "verify_emails_batch",
+    "check_domain_deliverability",
+    "get_credits",
+)
+
+
+def bounceiq_is_registered() -> None:
+    """The first-party BounceIQ package is on every host and pins the remote MCP contract."""
+    for key, path in validate.INDEXES.items():
+        data = json.loads(path.read_text())
+        matches = [plugin for plugin in data["plugins"] if plugin.get("name") == "bounceiq"]
+        if len(matches) != 1:
+            raise SystemExit(f"{key} should list bounceiq once, found {len(matches)}")
+        plugin = matches[0]
+        if plugin.get("description") != BOUNCEIQ_DESCRIPTION:
+            raise SystemExit(f"{key} bounceiq description drifted: {plugin.get('description')!r}")
+        source = plugin.get("source")
+        if key == "cursor":
+            if source != "plugins/bounceiq":
+                raise SystemExit(f"cursor source is {source!r}")
+        elif source != "./plugins/bounceiq":
+            raise SystemExit(f"{key} source is {source!r}")
+        if key == "codex":
+            if "version" in plugin:
+                raise SystemExit("codex bounceiq must not set version")
+            if plugin.get("category") != "Productivity":
+                raise SystemExit(f"codex category is {plugin.get('category')!r}")
+        else:
+            if plugin.get("version") != "1.0.0":
+                raise SystemExit(f"{key} version is {plugin.get('version')!r}")
+            if plugin.get("category") != "productivity":
+                raise SystemExit(f"{key} category is {plugin.get('category')!r}")
+        blob = json.dumps(plugin)
+        if re.search(r"biq_live_[A-Za-z0-9]", blob):
+            raise SystemExit(f"{key} bounceiq catalog entry contains an API key")
+    plugin_dir = ROOT / "plugins" / "bounceiq"
+    manifest = json.loads((plugin_dir / ".claude-plugin" / "plugin.json").read_text())
+    if manifest.get("name") != "bounceiq" or manifest.get("version") != "1.0.0":
+        raise SystemExit("bounceiq Claude manifest name or version drifted")
+    if manifest.get("author", {}).get("email") != "hello@wickedsick.com":
+        raise SystemExit("bounceiq contact email must be hello@wickedsick.com")
+    for rel in (
+        ".cursor-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".github/plugin/plugin.json",
+        ".plugin/plugin.json",
+        "plugin.json",
+        "gemini-extension.json",
+    ):
+        body = json.loads((plugin_dir / rel).read_text())
+        if body.get("name") != "bounceiq":
+            raise SystemExit(f"{rel} name must be bounceiq")
+    claude_mcp = (plugin_dir / ".mcp.json").read_text()
+    if BOUNCEIQ_URL not in claude_mcp or "Bearer ${BOUNCEIQ_API_KEY}" not in claude_mcp:
+        raise SystemExit(".mcp.json must keep the Claude ${BOUNCEIQ_API_KEY} header")
+    cursor_manifest = json.loads((plugin_dir / ".cursor-plugin" / "plugin.json").read_text())
+    variables = cursor_manifest.get("variables", {}).get("properties", {})
+    if "BOUNCEIQ_API_KEY" not in variables:
+        raise SystemExit("Cursor plugin must declare the BOUNCEIQ_API_KEY variable")
+    if cursor_manifest.get("mcpServers") != "./.mcp.json":
+        raise SystemExit("Cursor plugin must load .mcp.json so ${BOUNCEIQ_API_KEY} matches the declared variable")
+    cursor_client = (plugin_dir / "clients" / "cursor.json").read_text()
+    if "Bearer ${env:BOUNCEIQ_API_KEY}" not in cursor_client:
+        raise SystemExit("standalone Cursor MCP config must use ${env:BOUNCEIQ_API_KEY}")
+    if "Bearer ${BOUNCEIQ_API_KEY}" in cursor_client:
+        raise SystemExit("standalone Cursor MCP config must not use the plugin-variable placeholder")
+    vscode_client = (plugin_dir / "clients" / "vscode.json").read_text()
+    if "Bearer ${env:BOUNCEIQ_API_KEY}" not in vscode_client:
+        raise SystemExit("VS Code MCP config must use ${env:BOUNCEIQ_API_KEY}")
+    portable_mcp = (plugin_dir / "mcp.json").read_text()
+    if "bearer_token_env_var" in portable_mcp:
+        raise SystemExit("portable mcp.json must stay on the Agent Plugins schema")
+    if "Bearer ${BOUNCEIQ_API_KEY}" not in portable_mcp:
+        raise SystemExit("portable mcp.json must keep the header placeholder")
+    codex_mcp = (plugin_dir / ".mcp-codex.json").read_text()
+    if '"bearer_token_env_var": "BOUNCEIQ_API_KEY"' not in codex_mcp:
+        raise SystemExit("Codex .mcp-codex.json must set bearer_token_env_var")
+    if "Authorization" in codex_mcp:
+        raise SystemExit("Codex .mcp-codex.json must not send a static Authorization header")
+    codex_manifest = json.loads((plugin_dir / ".codex-plugin" / "plugin.json").read_text())
+    if codex_manifest.get("mcpServers") != "./.mcp-codex.json":
+        raise SystemExit("Codex plugin must load .mcp-codex.json")
+    codex_toml = (plugin_dir / "clients" / "codex.toml").read_text()
+    if 'bearer_token_env_var = "BOUNCEIQ_API_KEY"' not in codex_toml:
+        raise SystemExit("Codex tools-only config must set bearer_token_env_var")
+    if "${BOUNCEIQ_API_KEY}" in codex_toml:
+        raise SystemExit("Codex tools-only config must not use an unexpanded placeholder")
+    registry = (plugin_dir / "server.json").read_text()
+    if "Bearer {BOUNCEIQ_API_KEY}" not in registry or '"BOUNCEIQ_API_KEY"' not in registry:
+        raise SystemExit("server.json must declare the registry {BOUNCEIQ_API_KEY} variable")
+    if "${BOUNCEIQ_API_KEY}" in registry:
+        raise SystemExit("server.json must not use client-style ${} substitution")
+    for rel in (".mcp.json", "mcp.json", "mcp_config.json", "server.json", "gemini-extension.json"):
+        text = (plugin_dir / rel).read_text()
+        if BOUNCEIQ_URL not in text:
+            raise SystemExit(f"{rel} is missing the BounceIQ MCP URL")
+        if re.search(r"biq_live_[A-Za-z0-9]", text):
+            raise SystemExit(f"{rel} contains an API key")
+    for tool in BOUNCEIQ_TOOLS:
+        if tool not in (plugin_dir / "README.md").read_text():
+            raise SystemExit(f"package README is missing {tool}")
+    skills = {
+        "validate-email": "verify_email",
+        "clean-contact-list": "verify_emails_batch",
+        "check-domain": "check_domain_deliverability",
+    }
+    for skill, tool in skills.items():
+        text = (plugin_dir / "skills" / skill / "SKILL.md").read_text()
+        if tool not in text:
+            raise SystemExit(f"{skill} does not name {tool}")
+        if "get_credits" not in text and skill == "clean-contact-list":
+            raise SystemExit("clean-contact-list must check credits first")
+    vendored = (plugin_dir / "VENDORED.md").read_text()
+    if "no separate upstream pin" not in vendored.lower():
+        raise SystemExit("bounceiq VENDORED.md must state there is no separate upstream pin")
+    if re.search(r"`[0-9a-f]{40}`", vendored):
+        raise SystemExit("bounceiq VENDORED.md must not invent an upstream commit")
+    readme = (ROOT / "README.md").read_text()
+    if not any(line.startswith("| bounceiq |") for line in readme.splitlines()):
+        raise SystemExit("README inventory is missing bounceiq")
+    gemini = (ROOT / "gemini" / "README.md").read_text()
+    if "plugins/bounceiq" not in gemini:
+        raise SystemExit("gemini/README.md must document bounceiq")
+    section = gemini.split("## BounceIQ", 1)[-1].split("\n## ", 1)[0]
+    if "agy plugin install" not in section or "gemini extensions install" not in section:
+        raise SystemExit("gemini/README.md must give Antigravity and Gemini CLI install steps")
+    if "check_domain_deliverability" not in section:
+        raise SystemExit("gemini/README.md must name the domain tool from the merged MCP contract")
+
+
 def main() -> None:
     run_validate()
     relative_source_records_provenance()
@@ -1146,6 +1283,7 @@ def main() -> None:
     amiga_decoding_is_public()
     red_team_review_is_public()
     asana_work_picker_is_public()
+    bounceiq_is_registered()
     pr_flow_pins_dedicated_repo()
     cursor_accepts_pr_flow_github_pin()
     obsidian_pin_is_the_merge_commit()

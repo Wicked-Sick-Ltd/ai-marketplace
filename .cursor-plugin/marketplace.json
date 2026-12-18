@@ -168,6 +168,28 @@
       "category": "developer-tools"
     },
     {
+      "name": "bounceiq",
+      "source": "plugins/bounceiq",
+      "description": "Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC with the BounceIQ remote MCP server.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "homepage": "https://bounceiq.com",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "license": "MIT",
+      "keywords": [
+        "email",
+        "validation",
+        "deliverability",
+        "bounceiq",
+        "mcp"
+      ],
+      "logo": "plugins/bounceiq/assets/icon.svg",
+      "category": "productivity"
+    },
+    {
       "name": "estate-maintenance",
       "source": {
         "source": "github",
