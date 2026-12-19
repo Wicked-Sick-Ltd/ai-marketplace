@@ -30,13 +30,13 @@
       "source": {
         "source": "github",
         "repo": "Wicked-Sick-Ltd/token-usage",
-        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
+        "sha": "e207e82c072b7383b2c0b511662eb295ae508ae9"
       }
     },
     {
       "name": "wizzo-fleet-presence",
       "description": "Fleet presence for Claude Code: four hooks (SessionStart/UserPromptSubmit/Stop/SessionEnd) call acsendr's coordctl with --vendor claude-code, so every session on a box appears on the Agent Mesh and in Jarvis. Supersedes per-repo .claude/settings.json wiring. Fail-open; no secrets \u2014 the hub bearer stays in ~/.config/wizzo-coordination/.env as an op:// reference.",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "author": {
         "name": "Craig Fletcher",
         "email": "craig@wickedsick.com"
@@ -59,13 +59,13 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/wizzo-fleet-presence",
         "ref": "main",
-        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
+        "sha": "45124e57c185ca972a5756c977c2245265554990"
       }
     },
     {
       "name": "ponytail",
       "description": "Prefer existing code, the standard library and native platform features; keep the smallest correct implementation without dropping validation, security or accessibility.",
-      "version": "5.3.3",
+      "version": "5.4.0",
       "author": {
         "name": "Dietrich Gebert",
         "url": "https://github.com/DietrichGebert"
@@ -77,7 +77,7 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail",
-        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
+        "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
       }
     },
     {
@@ -251,7 +251,7 @@
     {
       "name": "estate-maintenance",
       "description": "Repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
-      "version": "1.0.0",
+      "version": "0.1.4",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
@@ -263,7 +263,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/estate-maintenance",
         "ref": "main",
-        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
+        "sha": "45124e57c185ca972a5756c977c2245265554990"
       }
     },
     {
@@ -293,7 +293,7 @@
     {
       "name": "session-lifecycle",
       "description": "Startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
-      "version": "1.0.1",
+      "version": "0.2.2",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
@@ -305,7 +305,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/session-lifecycle",
         "ref": "main",
-        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
+        "sha": "45124e57c185ca972a5756c977c2245265554990"
       }
     },
     {

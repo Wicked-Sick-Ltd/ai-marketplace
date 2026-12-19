@@ -195,7 +195,7 @@
         "source": "github",
         "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
         "path": "plugins/estate-maintenance",
-        "sha": "ffad29483f9537cb117b741814951a5fc25cdc0c"
+        "sha": "7c14978fc3e596238482d8329a7a68e3354a195d"
       },
       "description": "Cursor skills for repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
       "version": "1.0.0",
@@ -236,10 +236,10 @@
         "source": "github",
         "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
         "path": "plugins/session-lifecycle",
-        "sha": "ffad29483f9537cb117b741814951a5fc25cdc0c"
+        "sha": "7c14978fc3e596238482d8329a7a68e3354a195d"
       },
       "description": "Cursor startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
@@ -253,7 +253,7 @@
         "source": "github",
         "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "ffad29483f9537cb117b741814951a5fc25cdc0c"
+        "sha": "7c14978fc3e596238482d8329a7a68e3354a195d"
       },
       "description": "Native Cursor lifecycle hooks for optional fleet presence through coordctl. Presence is self-reported; install and trust on each participating machine.",
       "version": "1.0.0",
@@ -269,10 +269,10 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail",
-        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
+        "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
       },
       "description": "Prefer existing code, the standard library and native platform features; keep the smallest correct implementation without dropping validation, security or accessibility.",
-      "version": "5.3.3",
+      "version": "5.4.0",
       "author": {
         "name": "Dietrich Gebert",
         "url": "https://github.com/DietrichGebert"
