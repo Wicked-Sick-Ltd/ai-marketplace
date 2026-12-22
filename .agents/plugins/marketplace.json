@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/estate-maintenance",
-        "sha": "b409932fef97874b403013e23c5535a20a78e48e"
+        "sha": "11a3b68f32813407dbb211293755e0d34a0b2913"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -68,7 +68,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/session-lifecycle",
-        "sha": "b409932fef97874b403013e23c5535a20a78e48e"
+        "sha": "11a3b68f32813407dbb211293755e0d34a0b2913"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -83,7 +83,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "b409932fef97874b403013e23c5535a20a78e48e"
+        "sha": "11a3b68f32813407dbb211293755e0d34a0b2913"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -223,7 +223,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/dragon/_generated/codex",
         "ref": "main",
-        "sha": "6d4d83b740c03f2507fa5eec845b72c4ce81f381"
+        "sha": "5850b7b66da6c2776126439bcf2791ebb45100ea"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -246,7 +246,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/scripting/_generated/codex",
         "ref": "main",
-        "sha": "6d4d83b740c03f2507fa5eec845b72c4ce81f381"
+        "sha": "5850b7b66da6c2776126439bcf2791ebb45100ea"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -270,7 +270,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/slicing/_generated/codex",
         "ref": "main",
-        "sha": "6d4d83b740c03f2507fa5eec845b72c4ce81f381"
+        "sha": "5850b7b66da6c2776126439bcf2791ebb45100ea"
       },
       "policy": {
         "installation": "AVAILABLE",
