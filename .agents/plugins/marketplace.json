@@ -210,7 +210,7 @@
     {
       "name": "helioadditive-dragon",
       "description": "Prepare, run, monitor, and retrieve Helio Dragon thermal workflows. Companion slicing and G-code timing use Helio slicer-cli. Slicer source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Helio-Additive",
         "url": "https://www.helioadditive.com"
@@ -223,7 +223,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/dragon/_generated/codex",
         "ref": "main",
-        "sha": "5850b7b66da6c2776126439bcf2791ebb45100ea"
+        "sha": "955e376ce9ce8f6d066c65cde13f3c87b68ba2d2"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -246,7 +246,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/scripting/_generated/codex",
         "ref": "main",
-        "sha": "5850b7b66da6c2776126439bcf2791ebb45100ea"
+        "sha": "955e376ce9ce8f6d066c65cde13f3c87b68ba2d2"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -257,7 +257,7 @@
     {
       "name": "helioadditive-slicing",
       "description": "Create, monitor, and retrieve Helio Additive slicing jobs. Powered by Helio slicer-cli with Bambu Studio, OrcaSlicer and Snapmaker Orca engines. Source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Helio-Additive",
         "url": "https://www.helioadditive.com"
@@ -270,7 +270,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/slicing/_generated/codex",
         "ref": "main",
-        "sha": "5850b7b66da6c2776126439bcf2791ebb45100ea"
+        "sha": "955e376ce9ce8f6d066c65cde13f3c87b68ba2d2"
       },
       "policy": {
         "installation": "AVAILABLE",
