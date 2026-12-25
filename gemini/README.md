@@ -158,6 +158,15 @@ gemini extensions install /path/to/ai-marketplace/plugins/bounceiq
 gemini extensions list
 ```
 
+## TextExpander
+
+`textexpander` 1.0.0 is the directory `plugins/textexpander/` in this repository. It connects to TextExpander's own remote MCP server at `https://mcp.textexpander.com/mcp` (Streamable HTTP) and signs in with OAuth. It has no skills and no key. From a checkout of this repository:
+
+```bash
+agy plugin install /path/to/ai-marketplace/plugins/textexpander
+gemini extensions install /path/to/ai-marketplace/plugins/textexpander
+```
+
 ## Agent workflows
 
 `agent-workflows` 1.2.0 is skills only. `ultracode` is a parallel-agent fan-out with scope, understand, change and verify stages. `ultrareview` is an adversarial review council with a rebuttal round and a judge, read-only by default.

@@ -6,11 +6,11 @@ native packages. Organisation access is required for `estate-maintenance`,
 `session-lifecycle` and `wizzo-fleet-presence`. `onboarding` and
 `product-lifecycle` are directories in this public repository, so a machine
 with no GitHub credentials can install them. `red-team-review`,
-`asana-work-picker` and `bounceiq` are also published in this repository.
+`asana-work-picker`, `bounceiq` and `textexpander` are also published in this repository.
 
 ## Current Codex entries
 
-From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-dragon`, `scripting` and `helioadditive-slicing` omit a `version` field. Those three set `0.1.1` from their plugin.json. Remote entries are pinned by SHA. `amiga-decoding`, `red-team-review`, `asana-work-picker`, `bounceiq`, `onboarding` and `product-lifecycle` are directories in this repository.
+From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-dragon`, `scripting` and `helioadditive-slicing` omit a `version` field. Those three set `0.1.1` from their plugin.json. Remote entries are pinned by SHA. `amiga-decoding`, `red-team-review`, `asana-work-picker`, `bounceiq`, `textexpander`, `onboarding` and `product-lifecycle` are directories in this repository.
 
 | Plugin | Source | SHA |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ From `.agents/plugins/marketplace.json`. Entries other than `helioadditive-drago
 | red-team-review | this repo `./plugins/red-team-review` | none (first-party; no separate upstream pin) |
 | asana-work-picker | this repo `./plugins/asana-work-picker` | none (first-party; no separate upstream pin) |
 | bounceiq | this repo `./plugins/bounceiq` | none (first-party; no separate upstream pin) |
+| textexpander | this repo `./plugins/textexpander` | none (first-party; no separate upstream pin) |
 | pr-flow | `Wicked-Sick-Ltd/pr-flow` root | `4d1dc387bc618b32ae2120aa6603bf9914ff5218` |
 | token-usage | `Wicked-Sick-Ltd/token-usage` root | `39cbb737084bf4f8aaa0c17b8cd1c560f6a0a47c` |
 | ponytail | `DietrichGebert/ponytail` root | `ebd1742556064e4e87d94a8060ab19626d48bef8` |
@@ -61,7 +62,7 @@ tested runtime. See the [official plugin documentation](https://developers.opena
 Check `codex --version`, then retry the exact command in the
 [README](../README.md). Distinguish marketplace registration from individual
 plugin installation: registration reads this public index. **amiga-decoding**,
-**amiga-decoding**, **red-team-review**, **asana-work-picker**, **bounceiq**, **onboarding** and **product-lifecycle** install from
+**amiga-decoding**, **red-team-review**, **asana-work-picker**, **bounceiq**, **textexpander**, **onboarding** and **product-lifecycle** install from
 `./plugins/<name>` in this checkout. The plugins that stay on private
 repositories still need authenticated Git access to those repositories.
 A `--sparse .agents/plugins` marketplace add does not include the `plugins/`

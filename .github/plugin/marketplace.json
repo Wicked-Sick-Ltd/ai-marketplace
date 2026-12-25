@@ -143,6 +143,20 @@
       "source": "./plugins/bounceiq"
     },
     {
+      "name": "textexpander",
+      "version": "1.0.0",
+      "description": "Work with your TextExpander snippets through TextExpander's official remote MCP server. Signs in with OAuth.",
+      "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+      "license": "MIT",
+      "category": "productivity",
+      "homepage": "https://textexpander.com",
+      "author": {
+        "name": "Wicked Sick Ltd",
+        "email": "hello@wickedsick.com"
+      },
+      "source": "./plugins/textexpander"
+    },
+    {
       "name": "estate-maintenance",
       "version": "1.0.0",
       "description": "Repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",

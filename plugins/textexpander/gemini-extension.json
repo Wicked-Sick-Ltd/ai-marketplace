@@ -1,0 +1,10 @@
+{
+  "name": "textexpander",
+  "version": "1.0.0",
+  "description": "Work with your TextExpander snippets through TextExpander's official remote MCP server. Signs in with OAuth.",
+  "mcpServers": {
+    "textexpander": {
+      "httpUrl": "https://mcp.textexpander.com/mcp"
+    }
+  }
+}
