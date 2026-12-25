@@ -62,11 +62,11 @@ tested runtime. See the [official plugin documentation](https://developers.opena
 Check `codex --version`, then retry the exact command in the
 [README](../README.md). Distinguish marketplace registration from individual
 plugin installation: registration reads this public index. **amiga-decoding**,
-**amiga-decoding**, **red-team-review**, **asana-work-picker**, **bounceiq**, **textexpander**, **onboarding** and **product-lifecycle** install from
+**red-team-review**, **asana-work-picker**, **bounceiq**, **textexpander**, **onboarding** and **product-lifecycle** install from
 `./plugins/<name>` in this checkout. The plugins that stay on private
 repositories still need authenticated Git access to those repositories.
 A `--sparse .agents/plugins` marketplace add does not include the `plugins/`
-directories, so add the full marketplace before installing those six.
+directories, so add the full marketplace before installing those seven.
 
 On Windows, `Filename too long` or `cannot write keep file` during a plugin
 clone can come from Git's staging path. Reproduced with a deeply nested temporary
