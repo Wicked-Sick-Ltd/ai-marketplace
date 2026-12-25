@@ -1,0 +1,18 @@
+{
+  "name": "textexpander",
+  "version": "1.0.0",
+  "description": "Work with your TextExpander snippets through TextExpander's official remote MCP server. Signs in with OAuth.",
+  "author": {
+    "name": "Wicked Sick Ltd",
+    "email": "hello@wickedsick.com",
+    "url": "https://wickedsick.com"
+  },
+  "homepage": "https://textexpander.com",
+  "repository": "https://github.com/Wicked-Sick-Ltd/ai-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "textexpander",
+    "snippets",
+    "mcp"
+  ]
+}

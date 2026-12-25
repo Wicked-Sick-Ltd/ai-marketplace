@@ -951,6 +951,25 @@ def public_setup_plugins_are_local() -> None:
                 raise SystemExit(f"codex-integration still requires organisation access for {plugin}")
         if "five first-party" in codex_doc or "**twelve**" in codex_doc:
             raise SystemExit("codex-integration still describes the old package count or private set")
+        failure = codex_doc.split("## If adding or installing fails", 1)[1].split("## ", 1)[0]
+        local_installs = (
+            "**amiga-decoding**",
+            "**red-team-review**",
+            "**asana-work-picker**",
+            "**bounceiq**",
+            "**textexpander**",
+            "**onboarding**",
+            "**product-lifecycle**",
+        )
+        for plugin in local_installs:
+            if failure.count(plugin) != 1:
+                raise SystemExit(
+                    f"codex install-failure section lists {plugin} {failure.count(plugin)} times"
+                )
+        if "**amiga-decoding**,\n**red-team-review**," not in failure:
+            raise SystemExit("codex install-failure list must continue with red-team-review")
+        if "those seven" not in failure:
+            raise SystemExit("codex install-failure section must count the seven local installs")
         if "d55f2c14259f3079aad43763d46a25bc4b06edfd" not in codex_doc:
             raise SystemExit("codex-integration dropped the session-lifecycle pin from main")
         private_line = "Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`"
