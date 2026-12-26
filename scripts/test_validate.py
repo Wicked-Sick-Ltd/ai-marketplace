@@ -1173,7 +1173,8 @@ BOUNCEIQ_TOOLS = (
 
 def _links_host(text: str, host: str) -> bool:
     """True when a URL in text has this hostname, not a lookalike substring."""
-    for raw in re.findall(r"https?://[^\s)>\"']+", text):
+    for raw in re.findall(r"https?://[^\s)>\"'`]+", text):
+        raw = raw.rstrip(".,;:!")
         if urlparse(raw).hostname == host:
             return True
     return False
@@ -1307,6 +1308,19 @@ def bounceiq_is_registered() -> None:
             raise SystemExit(f"{label} must say BounceIQ support and the CLI issue keys")
         if "biq_live_" not in text:
             raise SystemExit(f"{label} must name the biq_live_ prefix")
+    if not _links_host("see `https://app.bounceiq.com` now", "app.bounceiq.com"):
+        raise SystemExit("dashboard host check must match an inline-code URL")
+    if not _links_host("Visit https://app.bounceiq.com.", "app.bounceiq.com"):
+        raise SystemExit("dashboard host check must match a URL before sentence punctuation")
+    if not _links_host("See https://app.bounceiq.com!", "app.bounceiq.com"):
+        raise SystemExit("dashboard host check must match a URL before an exclamation mark")
+    if _links_host("https://app.bounceiq.com.evil.example/path", "app.bounceiq.com"):
+        raise SystemExit("dashboard host check must ignore a lookalike hostname")
+    registry_description = json.loads((plugin_dir / "server.json").read_text()).get("description", "")
+    if len(registry_description) > 100:
+        raise SystemExit(
+            f"server.json description is {len(registry_description)} characters; the MCP registry allows 100"
+        )
     for label, text in tool_docs.items():
         folded = text.lower()
         if any(phrase in folded for phrase in blanket_read_only):
