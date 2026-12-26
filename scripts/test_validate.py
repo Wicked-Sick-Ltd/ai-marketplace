@@ -1251,6 +1251,34 @@ def bounceiq_is_registered() -> None:
         raise SystemExit("Codex tools-only config must set bearer_token_env_var")
     if "${BOUNCEIQ_API_KEY}" in codex_toml:
         raise SystemExit("Codex tools-only config must not use an unexpanded placeholder")
+    if "Authorization" in codex_toml:
+        raise SystemExit("Codex tools-only config must not set an Authorization header")
+    catalogue = (ROOT / "docs" / "bounceiq.md").read_text()
+    clients_doc = (plugin_dir / "docs" / "clients.md").read_text()
+    for label, text in (
+        ("docs/bounceiq.md", catalogue),
+        ("plugins/bounceiq/docs/clients.md", clients_doc),
+    ):
+        folded = text.lower()
+        if "self-serve" in folded or "app.bounceiq.com" in folded:
+            raise SystemExit(f"{label} must not claim self-serve dashboard API keys")
+        if "php artisan bounceiq:api-key:create" not in text or "BounceIQ support" not in text:
+            raise SystemExit(f"{label} must say BounceIQ support and the CLI issue biq_live_ keys")
+        if "all four tools are read-only" in folded or "four read-only tools" in folded:
+            raise SystemExit(f"{label} must not claim every BounceIQ tool is read-only")
+        if "`check_domain_deliverability` and `get_credits` are read-only" not in text:
+            raise SystemExit(f"{label} must name the read-only BounceIQ tools")
+        if "consume credits (`readOnlyHint: false`)" not in text:
+            raise SystemExit(f"{label} must say verify_email and verify_emails_batch consume credits")
+        if "verify_email" not in text or "verify_emails_batch" not in text:
+            raise SystemExit(f"{label} must name both credit-consuming tools")
+    codex_section = clients_doc.split("## Codex and ChatGPT", 1)[-1].split("\n## ", 1)[0]
+    if 'bearer_token_env_var = "BOUNCEIQ_API_KEY"' not in codex_section:
+        raise SystemExit('clients.md Codex section must show bearer_token_env_var = "BOUNCEIQ_API_KEY"')
+    if "Authorization:" in codex_section:
+        raise SystemExit("clients.md Codex section must not show an Authorization header example")
+    if clients_doc.count('bearer_token_env_var = "BOUNCEIQ_API_KEY"') < 3:
+        raise SystemExit("clients.md must use the same Codex bearer_token_env_var assignment as the config files")
     registry = (plugin_dir / "server.json").read_text()
     if "Bearer {BOUNCEIQ_API_KEY}" not in registry or '"BOUNCEIQ_API_KEY"' not in registry:
         raise SystemExit("server.json must declare the registry {BOUNCEIQ_API_KEY} variable")
