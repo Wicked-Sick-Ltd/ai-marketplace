@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/estate-maintenance",
-        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
+        "sha": "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -68,7 +68,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/session-lifecycle",
-        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
+        "sha": "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -83,7 +83,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "d55f2c14259f3079aad43763d46a25bc4b06edfd"
+        "sha": "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -106,7 +106,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/Wicked-Sick-Ltd/token-usage.git",
-        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
+        "sha": "a5b2ce748f6cb2019be68c93bbd6df4f115c1e85"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -120,7 +120,7 @@
       "source": {
         "source": "url",
         "url": "https://github.com/DietrichGebert/ponytail.git",
-        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
+        "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -224,7 +224,7 @@
     {
       "name": "helioadditive-dragon",
       "description": "Prepare, run, monitor, and retrieve Helio Dragon thermal workflows. Companion slicing and G-code timing use Helio slicer-cli. Slicer source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Helio-Additive",
         "url": "https://www.helioadditive.com"
@@ -237,7 +237,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/dragon/_generated/codex",
         "ref": "main",
-        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+        "sha": "5eb63986457dcbfae9ffc29ec3be6acca6174135"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -260,7 +260,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/scripting/_generated/codex",
         "ref": "main",
-        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+        "sha": "5eb63986457dcbfae9ffc29ec3be6acca6174135"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -271,7 +271,7 @@
     {
       "name": "helioadditive-slicing",
       "description": "Create, monitor, and retrieve Helio Additive slicing jobs. Powered by Helio slicer-cli with Bambu Studio, OrcaSlicer and Snapmaker Orca engines. Source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Helio-Additive",
         "url": "https://www.helioadditive.com"
@@ -284,7 +284,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/slicing/_generated/codex",
         "ref": "main",
-        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+        "sha": "5eb63986457dcbfae9ffc29ec3be6acca6174135"
       },
       "policy": {
         "installation": "AVAILABLE",
