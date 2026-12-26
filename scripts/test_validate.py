@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATE = ROOT / "scripts" / "validate.py"
@@ -1170,6 +1171,14 @@ BOUNCEIQ_TOOLS = (
 )
 
 
+def _links_host(text: str, host: str) -> bool:
+    """True when a URL in text has this hostname, not a lookalike substring."""
+    for raw in re.findall(r"https?://[^\s)>\"']+", text):
+        if urlparse(raw).hostname == host:
+            return True
+    return False
+
+
 def bounceiq_is_registered() -> None:
     """The first-party BounceIQ package is on every host and pins the remote MCP contract."""
     for key, path in validate.INDEXES.items():
@@ -1251,6 +1260,80 @@ def bounceiq_is_registered() -> None:
         raise SystemExit("Codex tools-only config must set bearer_token_env_var")
     if "${BOUNCEIQ_API_KEY}" in codex_toml:
         raise SystemExit("Codex tools-only config must not use an unexpanded placeholder")
+    if "Authorization" in codex_toml:
+        raise SystemExit("Codex tools-only config must not set an Authorization header")
+    catalogue = (ROOT / "docs" / "bounceiq.md").read_text()
+    clients_doc = (plugin_dir / "docs" / "clients.md").read_text()
+    key_docs = {
+        "docs/bounceiq.md": catalogue,
+        "plugins/bounceiq/docs/clients.md": clients_doc,
+        "plugins/bounceiq/README.md": (plugin_dir / "README.md").read_text(),
+        "plugins/bounceiq/.cursor-plugin/plugin.json": (
+            plugin_dir / ".cursor-plugin" / "plugin.json"
+        ).read_text(),
+        "plugins/bounceiq/server.json": (plugin_dir / "server.json").read_text(),
+        "plugins/bounceiq/plugin.json": (plugin_dir / "plugin.json").read_text(),
+        "plugins/bounceiq/.codex-plugin/plugin.json": (
+            plugin_dir / ".codex-plugin" / "plugin.json"
+        ).read_text(),
+        "gemini/README.md": (ROOT / "gemini" / "README.md").read_text(),
+        "README.md": (ROOT / "README.md").read_text(),
+    }
+    tool_docs = {
+        "docs/bounceiq.md": catalogue,
+        "plugins/bounceiq/docs/clients.md": clients_doc,
+        "plugins/bounceiq/README.md": key_docs["plugins/bounceiq/README.md"],
+        "plugins/bounceiq/VENDORED.md": (plugin_dir / "VENDORED.md").read_text(),
+        "plugins/bounceiq/server.json": key_docs["plugins/bounceiq/server.json"],
+        "plugins/bounceiq/plugin.json": key_docs["plugins/bounceiq/plugin.json"],
+        "plugins/bounceiq/.codex-plugin/plugin.json": key_docs[
+            "plugins/bounceiq/.codex-plugin/plugin.json"
+        ],
+        "gemini/README.md": key_docs["gemini/README.md"],
+        "docs/cursor-integration.md": (ROOT / "docs" / "cursor-integration.md").read_text(),
+    }
+    blanket_read_only = (
+        "all four tools are read-only",
+        "four read-only tools",
+        "four tools are read-only",
+        "every tool is read-only",
+        "tools are read-only",
+    )
+    for label, text in key_docs.items():
+        folded = text.lower()
+        if "self-serve" in folded or _links_host(text, "app.bounceiq.com"):
+            raise SystemExit(f"{label} must not claim self-serve dashboard API keys")
+        if "php artisan bounceiq:api-key:create" not in text or "BounceIQ support" not in text:
+            raise SystemExit(f"{label} must say BounceIQ support and the CLI issue keys")
+        if "biq_live_" not in text:
+            raise SystemExit(f"{label} must name the biq_live_ prefix")
+    for label, text in tool_docs.items():
+        folded = text.lower()
+        if any(phrase in folded for phrase in blanket_read_only):
+            raise SystemExit(f"{label} must not claim every BounceIQ tool is read-only")
+        if "check_domain_deliverability" not in text or "get_credits" not in text:
+            raise SystemExit(f"{label} must name the read-only BounceIQ tools")
+        if "read-only" not in folded:
+            raise SystemExit(f"{label} must say which BounceIQ tools are read-only")
+        if "verify_email" not in text or "verify_emails_batch" not in text:
+            raise SystemExit(f"{label} must name both credit-consuming tools")
+        if "consume credits" not in folded:
+            raise SystemExit(f"{label} must say verify_email and verify_emails_batch consume credits")
+    for label in (
+        "docs/bounceiq.md",
+        "plugins/bounceiq/docs/clients.md",
+        "plugins/bounceiq/README.md",
+        "gemini/README.md",
+    ):
+        if "readOnlyHint: false" not in tool_docs[label]:
+            raise SystemExit(f"{label} must record readOnlyHint: false on credit-consuming tools")
+    codex_section = clients_doc.split("## Codex and ChatGPT", 1)[-1].split("\n## ", 1)[0]
+    if 'bearer_token_env_var = "BOUNCEIQ_API_KEY"' not in codex_section:
+        raise SystemExit('clients.md Codex section must show bearer_token_env_var = "BOUNCEIQ_API_KEY"')
+    if "Authorization:" in codex_section:
+        raise SystemExit("clients.md Codex section must not show an Authorization header example")
+    if clients_doc.count('bearer_token_env_var = "BOUNCEIQ_API_KEY"') < 3:
+        raise SystemExit("clients.md must use the same Codex bearer_token_env_var assignment as the config files")
     registry = (plugin_dir / "server.json").read_text()
     if "Bearer {BOUNCEIQ_API_KEY}" not in registry or '"BOUNCEIQ_API_KEY"' not in registry:
         raise SystemExit("server.json must declare the registry {BOUNCEIQ_API_KEY} variable")

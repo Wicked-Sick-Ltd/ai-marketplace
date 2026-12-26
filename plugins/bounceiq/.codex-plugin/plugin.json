@@ -34,7 +34,7 @@
       "Clean this contact list and tell me what to suppress.",
       "Does this domain have MX, SPF and DMARC?"
     ],
-    "longDescription": "Validate a single address, clean a contact list in batches of 50, or audit a domain's MX, SPF, DMARC, disposable and free-provider status. Every tool is read-only. Calls use a BounceIQ API key sent as a bearer token and are not stored in this package.",
+    "longDescription": "Validate a single address, clean a contact list in batches of 50, or audit a domain's MX, SPF, DMARC, disposable and free-provider status. check_domain_deliverability and get_credits are read-only. verify_email and verify_emails_batch consume credits. Calls use a biq_live_ BounceIQ API key issued by BounceIQ support or php artisan bounceiq:api-key:create, sent as a bearer token, and the key is not stored in this package.",
     "logo": "./assets/icon.svg",
     "composerIcon": "./assets/icon.svg"
   }

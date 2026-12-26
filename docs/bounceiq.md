@@ -7,10 +7,10 @@ Package name `bounceiq`. Website: https://bounceiq.com. The plugin directory in 
 | URL | `https://mcp.bounceiq.com/mcp` |
 | Transport | Streamable HTTP |
 | Auth | `Authorization: Bearer ${BOUNCEIQ_API_KEY}` |
-| Key | Self-serve at https://app.bounceiq.com. Prefix `biq_live_`. Not stored in this repository. |
+| Key | Issued by BounceIQ support or `php artisan bounceiq:api-key:create`. Prefix `biq_live_`. Not stored in this repository. |
 | Tools | `verify_email`, `verify_emails_batch`, `check_domain_deliverability`, `get_credits` |
 
-All four tools are read-only. `check_domain_deliverability` reports MX, SPF, DMARC, disposable and free-provider signals. It does not probe a mailbox. `verify_emails_batch` accepts 1 to 50 addresses.
+`check_domain_deliverability` and `get_credits` are read-only. `verify_email` and `verify_emails_batch` consume credits (`readOnlyHint: false`). `check_domain_deliverability` reports MX, SPF, DMARC, disposable and free-provider signals. It does not probe a mailbox. `verify_emails_batch` accepts 1 to 50 addresses.
 
 OAuth 2.1 discovery is advertised at `/.well-known/oauth-protected-resource` for a later release. This package sends the bearer API key.
 

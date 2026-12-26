@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.bounceiq/bounceiq",
   "title": "BounceIQ",
-  "description": "Read-only email, batch, domain, and credit checks.",
+  "description": "Email and domain checks. verify_email and verify_emails_batch consume credits. check_domain_deliverability and get_credits are read-only.",
   "version": "1.0.0",
   "websiteUrl": "https://bounceiq.com",
   "repository": {
@@ -16,13 +16,13 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer token. The value is a self-serve BounceIQ API key. Keys use the biq_live_ prefix.",
+          "description": "Bearer token. BounceIQ support or php artisan bounceiq:api-key:create issues the key. Keys use the biq_live_ prefix.",
           "isRequired": true,
           "isSecret": true,
           "value": "Bearer {BOUNCEIQ_API_KEY}",
           "variables": {
             "BOUNCEIQ_API_KEY": {
-              "description": "Self-serve BounceIQ API key from https://app.bounceiq.com.",
+              "description": "biq_live_ key issued by BounceIQ support or php artisan bounceiq:api-key:create.",
               "isRequired": true,
               "isSecret": true
             }

@@ -1,15 +1,15 @@
 # Connect BounceIQ
 
-The full plugin installs three skills and the `bounceiq` MCP server. An MCP-only connection supplies the four read-only tools and does not install the skills. Use one route per client so the tools are not registered twice.
+The full plugin installs three skills and the `bounceiq` MCP server. An MCP-only connection supplies the four tools and does not install the skills. `check_domain_deliverability` and `get_credits` are read-only. `verify_email` and `verify_emails_batch` consume credits (`readOnlyHint: false`). Use one route per client so the tools are not registered twice.
 
-The key always comes from `BOUNCEIQ_API_KEY`. It is a self-serve key from https://app.bounceiq.com. Committed files name that variable. They do not contain a key. Each host expands it differently:
+The key always comes from `BOUNCEIQ_API_KEY`. `biq_live_` keys are issued by BounceIQ support or created with `php artisan bounceiq:api-key:create`. Committed files name that variable. They do not contain a key. Each host expands it differently:
 
 | Host | Where | How the key is read |
 | --- | --- | --- |
 | Claude Code, and the Cursor plugin | `.mcp.json` | `Bearer ${BOUNCEIQ_API_KEY}`. Cursor only substitutes that name because `.cursor-plugin/plugin.json` declares it under `variables`. |
 | Cursor tools only | `clients/cursor.json` | `Bearer ${env:BOUNCEIQ_API_KEY}` in `~/.cursor/mcp.json` |
-| Codex plugin | `.mcp-codex.json` | `bearer_token_env_var`: `BOUNCEIQ_API_KEY` (Codex adds the Bearer prefix). The portable `mcp.json` stays on the Agent Plugins schema and does not use this field. |
-| Codex tools only | `clients/codex.toml` | the same `bearer_token_env_var` |
+| Codex plugin | `.mcp-codex.json` | `bearer_token_env_var = "BOUNCEIQ_API_KEY"`. Codex reads that variable. The portable `mcp.json` stays on the Agent Plugins schema and does not use this field. |
+| Codex tools only | `clients/codex.toml` | the same `bearer_token_env_var = "BOUNCEIQ_API_KEY"` |
 | VS Code | `clients/vscode.json` | `Bearer ${env:BOUNCEIQ_API_KEY}` |
 | MCP registry | `server.json` | `Bearer {BOUNCEIQ_API_KEY}` with a `variables` entry |
 
@@ -43,9 +43,9 @@ codex plugin marketplace add Wicked-Sick-Ltd/ai-marketplace
 codex plugin add bounceiq@wickedsick
 ```
 
-The Codex plugin reads [.mcp-codex.json](../.mcp-codex.json), which sets `bearer_token_env_var` to `BOUNCEIQ_API_KEY`. Codex sends `Authorization: Bearer` plus that value. It does not expand a `${...}` header. The portable [mcp.json](../mcp.json) stays limited to `type`, `url`, and `headers`.
+The Codex plugin reads [.mcp-codex.json](../.mcp-codex.json). That file and [clients/codex.toml](../clients/codex.toml) both set `bearer_token_env_var = "BOUNCEIQ_API_KEY"`. Codex reads the key from that variable. Leave both Codex files without an Authorization header. The portable [mcp.json](../mcp.json) stays limited to `type`, `url`, and `headers`.
 
-Tools only: merge [clients/codex.toml](../clients/codex.toml) into `~/.codex/config.toml`. That file uses the same `bearer_token_env_var`. ChatGPT custom connectors use the Streamable HTTP URL and a bearer header supplied in the connector, not a committed key.
+Tools only: merge [clients/codex.toml](../clients/codex.toml) into `~/.codex/config.toml`. That file uses the same `bearer_token_env_var = "BOUNCEIQ_API_KEY"`. ChatGPT custom connectors use the Streamable HTTP URL and a bearer token supplied in the connector, not a committed key.
 
 ## GitHub Copilot
 

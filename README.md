@@ -34,7 +34,7 @@ Claude, Codex and Copilot do not install the token-usage or publicuniverse direc
 
 Detailed Cursor notes (formats, vendoring rationale, Cloud Agents, verification): [`docs/cursor-integration.md`](docs/cursor-integration.md).
 
-**Requirements:** Python 3.9+ on the PATH for **token-usage** (stdio MCP and hooks) and for **asana-work-picker**. **publicuniverse** uses the remote HTTP MCP server in the plugin README. **bounceiq** uses `https://mcp.bounceiq.com/mcp` and `BOUNCEIQ_API_KEY` (a self-serve key from the BounceIQ app; the prefix is `biq_live_`). **pr-flow** needs authenticated `gh`, Bash, `jq`, and GitHub access to `Wicked-Sick-Ltd/pr-flow`. **asana-work-picker** also needs `gh` and `ASANA_ACCESS_TOKEN` in the environment for a live run; `plan` is read-only. **amiga-decoding**, **obsidian**, and **red-team-review** are instructions only.
+**Requirements:** Python 3.9+ on the PATH for **token-usage** (stdio MCP and hooks) and for **asana-work-picker**. **publicuniverse** uses the remote HTTP MCP server in the plugin README. **bounceiq** uses `https://mcp.bounceiq.com/mcp` and `BOUNCEIQ_API_KEY` (a `biq_live_` key issued by BounceIQ support or `php artisan bounceiq:api-key:create`). **pr-flow** needs authenticated `gh`, Bash, `jq`, and GitHub access to `Wicked-Sick-Ltd/pr-flow`. **asana-work-picker** also needs `gh` and `ASANA_ACCESS_TOKEN` in the environment for a live run; `plan` is read-only. **amiga-decoding**, **obsidian**, and **red-team-review** are instructions only.
 
 Cloud Agents do not inherit a laptop's Cursor plugins. See [Token usage and Cloud Agents](docs/token-usage.md#cursor-cloud-agents).
 
