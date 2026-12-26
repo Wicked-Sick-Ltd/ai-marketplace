@@ -16,11 +16,11 @@ Email and domain validation for **Claude Code, Cursor, Codex, ChatGPT, Gemini CL
 | URL | `https://mcp.bounceiq.com/mcp` |
 | Auth | `BOUNCEIQ_API_KEY`, sent as `Authorization: Bearer`. Each client file uses that host's own substitution. See [docs/clients.md](docs/clients.md). |
 
-Create a self-serve API key at [app.bounceiq.com](https://app.bounceiq.com). Keys use the `biq_live_` prefix. Put the key in `BOUNCEIQ_API_KEY` for the client that connects. Do not paste the key into chat or into a file in this repository.
+`biq_live_` keys are issued by BounceIQ support or created with `php artisan bounceiq:api-key:create`. Put the key in `BOUNCEIQ_API_KEY` for the client that connects. Do not paste the key into chat or into a file in this repository.
 
 `GET /.well-known/oauth-protected-resource` on the MCP host is the OAuth 2.1 discovery scaffold for a later release. This package authenticates with the bearer API key.
 
-All four tools are read-only:
+`check_domain_deliverability` and `get_credits` are read-only. `verify_email` and `verify_emails_batch` consume credits (`readOnlyHint: false`):
 
 | Tool | Arguments | What it returns |
 | --- | --- | --- |

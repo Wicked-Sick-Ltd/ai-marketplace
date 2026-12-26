@@ -133,7 +133,7 @@ Requires authenticated `gh`, Bash and `jq`. Review comments from Claude, Bugbot,
 
 ### bounceiq (1.0.0)
 
-- **Purpose:** Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC. Skills: `validate-email`, `clean-contact-list`, `check-domain`. Tools are read-only.
+- **Purpose:** Validate one email, clean a contact list, or check a domain's MX, SPF and DMARC. Skills: `validate-email`, `clean-contact-list`, `check-domain`. `check_domain_deliverability` and `get_credits` are read-only. `verify_email` and `verify_emails_batch` consume credits.
 - **Path:** `plugins/bounceiq/`
 - **Manifest:** `plugins/bounceiq/.cursor-plugin/plugin.json` (version 1.0.0)
 - **Provenance:** `plugins/bounceiq/VENDORED.md`. First-party package published in this repository. There is no separate upstream pin. Claude, Codex, Copilot and Gemini install this same directory.

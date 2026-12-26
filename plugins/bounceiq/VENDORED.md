@@ -6,7 +6,7 @@ Their catalog entries point here.
 
 Provenance: first-party package published in this repository. There is no separate upstream pin.
 
-The remote MCP server is the public contract from [Wicked-Sick-Ltd/bounceiq#232](https://github.com/Wicked-Sick-Ltd/bounceiq/pull/232): Streamable HTTP at `https://mcp.bounceiq.com/mcp`, bearer auth with `BOUNCEIQ_API_KEY`, and the four read-only tools `verify_email`, `verify_emails_batch`, `check_domain_deliverability` and `get_credits`. That repository is private. This package does not vendor its Worker source and does not invent a commit pin for it.
+The remote MCP server is the public contract from [Wicked-Sick-Ltd/bounceiq#232](https://github.com/Wicked-Sick-Ltd/bounceiq/pull/232): Streamable HTTP at `https://mcp.bounceiq.com/mcp`, bearer auth with `BOUNCEIQ_API_KEY`, and the tools `verify_email` and `verify_emails_batch` (both consume credits) plus `check_domain_deliverability` and `get_credits` (both read-only). That repository is private. This package does not vendor its Worker source and does not invent a commit pin for it.
 
 - Version on every manifest and on the Claude, Cursor and Copilot catalog entries: `1.0.0`. The Codex catalog entry has no version field.
 - The skill text in this directory is the published copy.

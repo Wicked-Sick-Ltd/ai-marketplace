@@ -143,7 +143,7 @@ gemini extensions list
 
 ## BounceIQ
 
-`bounceiq` 1.0.0 is the directory `plugins/bounceiq/` in this repository (skills `validate-email`, `clean-contact-list`, and `check-domain`). `plugin.json` and `gemini-extension.json` are at the root of that directory. The remote MCP server is `https://mcp.bounceiq.com/mcp` (Streamable HTTP). Set `BOUNCEIQ_API_KEY` in the environment the extension inherits. The header is `Authorization: Bearer ${BOUNCEIQ_API_KEY}`. Keys are self-serve from the BounceIQ app and use the `biq_live_` prefix. Do not commit a key. The four tools are read-only: `verify_email`, `verify_emails_batch`, `check_domain_deliverability`, and `get_credits`. See [catalogue notes](../docs/bounceiq.md).
+`bounceiq` 1.0.0 is the directory `plugins/bounceiq/` in this repository (skills `validate-email`, `clean-contact-list`, and `check-domain`). `plugin.json` and `gemini-extension.json` are at the root of that directory. The remote MCP server is `https://mcp.bounceiq.com/mcp` (Streamable HTTP). Set `BOUNCEIQ_API_KEY` in the environment the extension inherits. The header is `Authorization: Bearer ${BOUNCEIQ_API_KEY}`. `biq_live_` keys are issued by BounceIQ support or created with `php artisan bounceiq:api-key:create`. Do not commit a key. `check_domain_deliverability` and `get_credits` are read-only. `verify_email` and `verify_emails_batch` consume credits (`readOnlyHint: false`). See [catalogue notes](../docs/bounceiq.md).
 
 Clone this repository, then install that directory on the host you use.
 
