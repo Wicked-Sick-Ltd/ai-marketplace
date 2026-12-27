@@ -30,13 +30,13 @@
       "source": {
         "source": "github",
         "repo": "Wicked-Sick-Ltd/token-usage",
-        "sha": "9328abf0e012d9ac31d4db60b21252ba81028298"
+        "sha": "a5b2ce748f6cb2019be68c93bbd6df4f115c1e85"
       }
     },
     {
       "name": "wizzo-fleet-presence",
       "description": "Fleet presence for Claude Code: four hooks (SessionStart/UserPromptSubmit/Stop/SessionEnd) call acsendr's coordctl with --vendor claude-code, so every session on a box appears on the Agent Mesh and in Jarvis. Supersedes per-repo .claude/settings.json wiring. Fail-open; no secrets \u2014 the hub bearer stays in ~/.config/wizzo-coordination/.env as an op:// reference.",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "author": {
         "name": "Craig Fletcher",
         "email": "craig@wickedsick.com"
@@ -59,13 +59,13 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/wizzo-fleet-presence",
         "ref": "main",
-        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
+        "sha": "c5be6946f47befc05d755806835d3011d679e9a2"
       }
     },
     {
       "name": "ponytail",
       "description": "Prefer existing code, the standard library and native platform features; keep the smallest correct implementation without dropping validation, security or accessibility.",
-      "version": "5.3.3",
+      "version": "5.4.0",
       "author": {
         "name": "Dietrich Gebert",
         "url": "https://github.com/DietrichGebert"
@@ -77,7 +77,7 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail",
-        "sha": "ebd1742556064e4e87d94a8060ab19626d48bef8"
+        "sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
       }
     },
     {
@@ -271,7 +271,7 @@
     {
       "name": "estate-maintenance",
       "description": "Repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
-      "version": "1.0.0",
+      "version": "0.1.4",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
@@ -283,7 +283,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/estate-maintenance",
         "ref": "main",
-        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
+        "sha": "c5be6946f47befc05d755806835d3011d679e9a2"
       }
     },
     {
@@ -313,7 +313,7 @@
     {
       "name": "session-lifecycle",
       "description": "Startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
-      "version": "1.0.1",
+      "version": "0.2.2",
       "author": {
         "name": "Wicked Sick Ltd",
         "email": "hello@wickedsick.com"
@@ -325,7 +325,7 @@
         "url": "https://github.com/Wicked-Sick-Ltd/ai-claude-repo.git",
         "path": "plugins/session-lifecycle",
         "ref": "main",
-        "sha": "f28654613475b47fb33ed3793faf4db7135a2cc4"
+        "sha": "c5be6946f47befc05d755806835d3011d679e9a2"
       }
     },
     {
@@ -356,7 +356,7 @@
     {
       "name": "helioadditive-dragon",
       "description": "Prepare, run, monitor, and retrieve Helio Dragon thermal workflows. Companion slicing and G-code timing use Helio slicer-cli. Slicer source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Helio-Additive",
         "url": "https://www.helioadditive.com"
@@ -376,7 +376,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/dragon/_generated/anthropic",
         "ref": "main",
-        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+        "sha": "5eb63986457dcbfae9ffc29ec3be6acca6174135"
       }
     },
     {
@@ -401,13 +401,13 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/scripting/_generated/anthropic",
         "ref": "main",
-        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+        "sha": "5eb63986457dcbfae9ffc29ec3be6acca6174135"
       }
     },
     {
       "name": "helioadditive-slicing",
       "description": "Create, monitor, and retrieve Helio Additive slicing jobs. Powered by Helio slicer-cli with Bambu Studio, OrcaSlicer and Snapmaker Orca engines. Source code, licences and acknowledgements: https://github.com/Helio-Additive/slicer-cli/blob/main/docs/open-source.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": {
         "name": "Helio-Additive",
         "url": "https://www.helioadditive.com"
@@ -429,7 +429,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/slicing/_generated/anthropic",
         "ref": "main",
-        "sha": "8bc7a5fb50a80e609ce73544b081219a901041ec"
+        "sha": "5eb63986457dcbfae9ffc29ec3be6acca6174135"
       }
     }
   ]
