@@ -971,7 +971,7 @@ def public_setup_plugins_are_local() -> None:
             raise SystemExit("codex install-failure list must continue with red-team-review")
         if "those seven" not in failure:
             raise SystemExit("codex install-failure section must count the seven local installs")
-        if "d55f2c14259f3079aad43763d46a25bc4b06edfd" not in codex_doc:
+        if "15e471147d7a1f61cdec5fc77b2be23a415e79d9" not in codex_doc:
             raise SystemExit("codex-integration dropped the session-lifecycle pin from main")
         private_line = "Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`"
         if private_line in cursor_doc:
@@ -987,12 +987,13 @@ def public_setup_plugins_are_local() -> None:
                 raise SystemExit(f"{name} VENDORED.md is missing {sha}")
 
 
-HELIO_SHA = "8bc7a5fb50a80e609ce73544b081219a901041ec"
+HELIO_SHA = "5eb63986457dcbfae9ffc29ec3be6acca6174135"
 HELIO_PLUGINS = {
     "helioadditive-dragon": "dragon",
     "scripting": "scripting",
     "helioadditive-slicing": "slicing",
 }
+HELIO_VERSIONS = {"helioadditive-dragon": "0.1.2", "scripting": "0.1.1", "helioadditive-slicing": "0.1.2"}
 HELIO_CURSOR_REASON = "no Cursor variant in Helio-Additive/ai-plugins"
 HELIO_COPILOT_REASON = "no Copilot package in Helio-Additive/ai-plugins"
 
@@ -1023,7 +1024,7 @@ def helio_plugins_are_pinned() -> None:
                 continue
             if plugin is None:
                 raise SystemExit(f"{key} is missing {name}")
-            if plugin.get("version") != "0.1.1":
+            if plugin.get("version") != HELIO_VERSIONS[name]:
                 raise SystemExit(f"{key} {name} version is {plugin.get('version')!r}")
             author = plugin.get("author") or {}
             if author.get("name") != "Helio-Additive":
