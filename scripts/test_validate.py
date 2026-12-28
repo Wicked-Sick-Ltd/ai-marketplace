@@ -987,11 +987,16 @@ def public_setup_plugins_are_local() -> None:
                 raise SystemExit(f"{name} VENDORED.md is missing {sha}")
 
 
-HELIO_SHA = "8bc7a5fb50a80e609ce73544b081219a901041ec"
+HELIO_SHA = "28ea7e7254c7a778f635185805badd09b9568721"
 HELIO_PLUGINS = {
     "helioadditive-dragon": "dragon",
     "scripting": "scripting",
     "helioadditive-slicing": "slicing",
+}
+HELIO_VERSIONS = {
+    "helioadditive-dragon": "0.1.2",
+    "scripting": "0.1.1",
+    "helioadditive-slicing": "0.1.2",
 }
 HELIO_CURSOR_REASON = "no Cursor variant in Helio-Additive/ai-plugins"
 HELIO_COPILOT_REASON = "no Copilot package in Helio-Additive/ai-plugins"
@@ -1023,7 +1028,7 @@ def helio_plugins_are_pinned() -> None:
                 continue
             if plugin is None:
                 raise SystemExit(f"{key} is missing {name}")
-            if plugin.get("version") != "0.1.1":
+            if plugin.get("version") != HELIO_VERSIONS[name]:
                 raise SystemExit(f"{key} {name} version is {plugin.get('version')!r}")
             author = plugin.get("author") or {}
             if author.get("name") != "Helio-Additive":
