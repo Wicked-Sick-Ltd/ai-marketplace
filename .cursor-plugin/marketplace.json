@@ -214,7 +214,7 @@
         "source": "github",
         "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
         "path": "plugins/estate-maintenance",
-        "sha": "b4c46a3a9fe541daee41b5bc46e31a7e246b76c7"
+        "sha": "d444654f4d24921c539741b5d1413eadcd772f96"
       },
       "description": "Cursor skills for repository maintenance, findings triage and scanning setup using the existing inventory tooling. Dry-run by default.",
       "version": "1.0.0",
@@ -255,7 +255,7 @@
         "source": "github",
         "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
         "path": "plugins/session-lifecycle",
-        "sha": "b4c46a3a9fe541daee41b5bc46e31a7e246b76c7"
+        "sha": "d444654f4d24921c539741b5d1413eadcd772f96"
       },
       "description": "Cursor startup and shutdown skills, a portable handoff log and native lifecycle hooks for resuming work across sessions.",
       "version": "1.1.0",
@@ -272,7 +272,7 @@
         "source": "github",
         "repo": "Wicked-Sick-Ltd/ai-cursor-repo",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "b4c46a3a9fe541daee41b5bc46e31a7e246b76c7"
+        "sha": "d444654f4d24921c539741b5d1413eadcd772f96"
       },
       "description": "Native Cursor lifecycle hooks for optional fleet presence through coordctl. Presence is self-reported; install and trust on each participating machine.",
       "version": "1.0.0",

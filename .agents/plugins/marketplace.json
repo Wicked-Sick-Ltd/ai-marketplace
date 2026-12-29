@@ -11,7 +11,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/estate-maintenance",
-        "sha": "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
+        "sha": "7bc5dbf81a5d22a06e69d05e0e84ba7403e10920"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -68,7 +68,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/session-lifecycle",
-        "sha": "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
+        "sha": "7bc5dbf81a5d22a06e69d05e0e84ba7403e10920"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -83,7 +83,7 @@
         "source": "git-subdir",
         "url": "https://github.com/Wicked-Sick-Ltd/ai-codex-repo.git",
         "path": "plugins/wizzo-fleet-presence",
-        "sha": "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
+        "sha": "7bc5dbf81a5d22a06e69d05e0e84ba7403e10920"
       },
       "policy": {
         "installation": "AVAILABLE",
