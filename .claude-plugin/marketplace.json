@@ -376,7 +376,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/dragon/_generated/anthropic",
         "ref": "main",
-        "sha": "28ea7e7254c7a778f635185805badd09b9568721"
+        "sha": "aa2edace498bef4ffef627ea6eb824481ca8daff"
       }
     },
     {
@@ -401,7 +401,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/scripting/_generated/anthropic",
         "ref": "main",
-        "sha": "28ea7e7254c7a778f635185805badd09b9568721"
+        "sha": "aa2edace498bef4ffef627ea6eb824481ca8daff"
       }
     },
     {
@@ -429,7 +429,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/slicing/_generated/anthropic",
         "ref": "main",
-        "sha": "28ea7e7254c7a778f635185805badd09b9568721"
+        "sha": "aa2edace498bef4ffef627ea6eb824481ca8daff"
       }
     }
   ]

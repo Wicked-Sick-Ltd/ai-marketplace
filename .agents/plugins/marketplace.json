@@ -237,7 +237,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/dragon/_generated/codex",
         "ref": "main",
-        "sha": "28ea7e7254c7a778f635185805badd09b9568721"
+        "sha": "aa2edace498bef4ffef627ea6eb824481ca8daff"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -260,7 +260,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/scripting/_generated/codex",
         "ref": "main",
-        "sha": "28ea7e7254c7a778f635185805badd09b9568721"
+        "sha": "aa2edace498bef4ffef627ea6eb824481ca8daff"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -284,7 +284,7 @@
         "url": "https://github.com/Helio-Additive/ai-plugins.git",
         "path": "plugins/slicing/_generated/codex",
         "ref": "main",
-        "sha": "28ea7e7254c7a778f635185805badd09b9568721"
+        "sha": "aa2edace498bef4ffef627ea6eb824481ca8daff"
       },
       "policy": {
         "installation": "AVAILABLE",
