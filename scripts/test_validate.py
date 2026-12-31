@@ -48,8 +48,8 @@ def run_validate() -> None:
 
 PR_FLOW_SHA = "4d1dc387bc618b32ae2120aa6603bf9914ff5218"
 PR_FLOW_VERSION = "1.1.5"
-PONYTAIL_SHA = "ebd1742556064e4e87d94a8060ab19626d48bef8"
-PONYTAIL_VERSION = "5.3.3"
+PONYTAIL_SHA = "c01848810e995f356b91dfcf5d1d24fa8c5dda67"
+PONYTAIL_VERSION = "5.4.0"
 
 
 def cursor_accepts_pr_flow_github_pin() -> None:
@@ -971,8 +971,15 @@ def public_setup_plugins_are_local() -> None:
             raise SystemExit("codex install-failure list must continue with red-team-review")
         if "those seven" not in failure:
             raise SystemExit("codex install-failure section must count the seven local installs")
-        if "d55f2c14259f3079aad43763d46a25bc4b06edfd" not in codex_doc:
-            raise SystemExit("codex-integration dropped the session-lifecycle pin from main")
+        codex_private_sha = "15e471147d7a1f61cdec5fc77b2be23a415e79d9"
+        if "d55f2c14259f3079aad43763d46a25bc4b06edfd" in codex_doc or "d55f2c14259f3079aad43763d46a25bc4b06edfd" in readme:
+            raise SystemExit("stale Codex session-lifecycle pin remains in the docs")
+        for plugin in ("estate-maintenance", "session-lifecycle", "wizzo-fleet-presence"):
+            codex_row = f"| {plugin} |"
+            if not any(line.startswith(codex_row) and codex_private_sha in line for line in codex_doc.splitlines()):
+                raise SystemExit(f"codex-integration {plugin} row is not pinned to {codex_private_sha}")
+            if not any(line.startswith(codex_row) and codex_private_sha in line for line in readme.splitlines()):
+                raise SystemExit(f"README {plugin} row is not pinned to {codex_private_sha}")
         private_line = "Private host plugins (`estate-maintenance`, `onboarding`, `product-lifecycle`"
         if private_line in cursor_doc:
             raise SystemExit("cursor-integration still requires a private marketplace import for public plugins")
@@ -987,11 +994,16 @@ def public_setup_plugins_are_local() -> None:
                 raise SystemExit(f"{name} VENDORED.md is missing {sha}")
 
 
-HELIO_SHA = "8bc7a5fb50a80e609ce73544b081219a901041ec"
+HELIO_SHA = "28ea7e7254c7a778f635185805badd09b9568721"
 HELIO_PLUGINS = {
     "helioadditive-dragon": "dragon",
     "scripting": "scripting",
     "helioadditive-slicing": "slicing",
+}
+HELIO_VERSIONS = {
+    "helioadditive-dragon": "0.1.2",
+    "scripting": "0.1.1",
+    "helioadditive-slicing": "0.1.2",
 }
 HELIO_CURSOR_REASON = "no Cursor variant in Helio-Additive/ai-plugins"
 HELIO_COPILOT_REASON = "no Copilot package in Helio-Additive/ai-plugins"
@@ -1000,7 +1012,20 @@ HELIO_COPILOT_REASON = "no Copilot package in Helio-Additive/ai-plugins"
 def helio_plugins_are_pinned() -> None:
     """Third-party Helio plugins are pinned on Claude and Codex, and omitted elsewhere."""
     allow = json.loads((ROOT / "scripts" / "catalog_allowlist.json").read_text())
-    readme_lines = (ROOT / "README.md").read_text().splitlines()
+    readme = (ROOT / "README.md").read_text()
+    readme_lines = readme.splitlines()
+    codex_doc = (ROOT / "docs" / "codex-integration.md").read_text()
+    cursor_doc = (ROOT / "docs" / "cursor-integration.md").read_text()
+    stale_sha = "8bc7a5fb50a80e609ce73544b081219a901041ec"
+    for label, text in (
+        ("README", readme),
+        ("docs/codex-integration.md", codex_doc),
+        ("docs/cursor-integration.md", cursor_doc),
+    ):
+        if stale_sha in text:
+            raise SystemExit(f"{label} still pins Helio plugins to {stale_sha}")
+        if HELIO_SHA not in text:
+            raise SystemExit(f"{label} must pin Helio plugins to {HELIO_SHA}")
     for name, slug in HELIO_PLUGINS.items():
         if allow.get("cursor", {}).get(name) != HELIO_CURSOR_REASON:
             raise SystemExit(f"cursor allowlist for {name} is {allow.get('cursor', {}).get(name)!r}")
@@ -1010,8 +1035,12 @@ def helio_plugins_are_pinned() -> None:
             raise SystemExit(f"README must name {name} and the Cursor allowlist reason on one line")
         if not any(name in line and HELIO_COPILOT_REASON in line for line in readme_lines):
             raise SystemExit(f"README must name {name} and the Copilot allowlist reason on one line")
-        if not any(name in line and HELIO_SHA in line for line in readme_lines):
-            raise SystemExit(f"README must pin {name} to {HELIO_SHA}")
+        expected_version = HELIO_VERSIONS[name]
+        if not any(
+            line.startswith(f"| {name} |") and expected_version in line and HELIO_SHA in line
+            for line in readme_lines
+        ):
+            raise SystemExit(f"README must pin {name} {expected_version} to {HELIO_SHA}")
     for key, path in validate.INDEXES.items():
         data = json.loads(path.read_text())
         by_name = {plugin.get("name"): plugin for plugin in data["plugins"]}
@@ -1023,8 +1052,10 @@ def helio_plugins_are_pinned() -> None:
                 continue
             if plugin is None:
                 raise SystemExit(f"{key} is missing {name}")
-            if plugin.get("version") != "0.1.1":
-                raise SystemExit(f"{key} {name} version is {plugin.get('version')!r}")
+            if plugin.get("version") != HELIO_VERSIONS[name]:
+                raise SystemExit(
+                    f"{key} {name} version is {plugin.get('version')!r}, expected {HELIO_VERSIONS[name]}"
+                )
             author = plugin.get("author") or {}
             if author.get("name") != "Helio-Additive":
                 raise SystemExit(f"{key} {name} author is {author!r}")
